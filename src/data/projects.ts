@@ -1,5 +1,7 @@
+export type ProjectId = "bitewise" | "floou" | "medic" | "orchestrator";
+
 export interface Project {
-  id: string;
+  id: ProjectId;
   name: string;
   summary: string;
   tech: string[];

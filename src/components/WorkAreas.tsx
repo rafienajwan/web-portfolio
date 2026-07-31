@@ -1,34 +1,37 @@
-"use client";
-
-import { motion } from "framer-motion";
 import SectionContainer from "./SectionContainer";
 import TechPill from "./TechPill";
 import { workAreas } from "@/data/workAreas";
 
 export default function WorkAreas() {
   return (
-    <div className="bg-[#0d1117]" id="work">
+    <div className="border-y border-line bg-surface-low" id="work">
       <SectionContainer className="py-14 lg:py-16">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-bold tracking-tight text-[#f9fafb] sm:text-[28px]">
-            Technical Ecosystem
-          </h2>
-          <span className="hidden font-mono text-[11px] text-[#6b7280] sm:inline">
-            grep -r &quot;tech&quot; ./stack
-          </span>
+        <div className="mb-8 grid gap-3 sm:grid-cols-[0.8fr_1.2fr] sm:items-end">
+          <div>
+            <p className="mb-3 text-[11px] font-semibold uppercase text-project-cyan">
+              Working stack
+            </p>
+            <h2 className="text-2xl font-semibold text-foreground sm:text-[28px]">
+              Technical Ecosystem
+            </h2>
+          </div>
+          <p className="max-w-xl text-sm leading-relaxed text-foreground-muted sm:justify-self-end">
+            Technologies I have used across backend services, databases,
+            deployment, and system integration work.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {workAreas.map((area, i) => (
-            <motion.div
+        <ul
+          data-stack-region
+          className="grid border-t border-line sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {workAreas.map((area) => (
+            <li
               key={area.id}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-30px" }}
-              transition={{ duration: 0.4, delay: i * 0.07, ease: "easeOut" }}
-              className="rounded-xl border border-[rgba(255,255,255,0.06)] bg-[#161b22] p-5 transition-all duration-300 hover:border-[rgba(167,139,250,0.18)]"
+              data-stack-group
+              className="border-b border-line py-5 sm:px-5 sm:odd:border-r sm:first:pl-0 lg:border-b-0 lg:border-r lg:odd:border-r lg:last:border-r-0 lg:last:pr-0"
             >
-              <h3 className="mb-4 text-sm font-semibold text-[#f9fafb]">
+              <h3 className="mb-4 text-sm font-semibold text-foreground">
                 {area.title}
               </h3>
 
@@ -37,9 +40,9 @@ export default function WorkAreas() {
                   <TechPill key={tag} label={tag} variant="subtle" />
                 ))}
               </div>
-            </motion.div>
+            </li>
           ))}
-        </div>
+        </ul>
       </SectionContainer>
     </div>
   );

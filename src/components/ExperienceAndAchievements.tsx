@@ -1,81 +1,87 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { GraduationCap, Code2, FolderGit2 } from "lucide-react";
+import { Code2, FolderGit2, GraduationCap } from "lucide-react";
 import SectionContainer from "./SectionContainer";
 import ExperienceCard from "./ExperienceCard";
+import { achievements } from "@/data/achievements";
 import { experiences } from "@/data/experience";
 
-const achievementsList = [
-  {
-    title: "Bangkit Academy Graduate",
-    desc: "Completed the Bangkit Academy 2024 Batch 2 Cloud Computing learning path.",
-    icon: GraduationCap,
-  },
-  {
-    title: "Capstone Contributor",
-    desc: "Contributed to BiteWise, a health and nutrition product involving backend, cloud, and cross-platform collaboration.",
-    icon: Code2,
-  },
-  {
-    title: "Public Portfolio Builder",
-    desc: "Built public repositories covering Laravel, Node.js, FastAPI, Docker, and database systems.",
-    icon: FolderGit2,
-  },
-];
+const featuredAchievementIds = ["bangkit-grad", "capstone", "portfolio"] as const;
+
+const iconByAchievementId = {
+  "bangkit-grad": GraduationCap,
+  capstone: Code2,
+  portfolio: FolderGit2,
+} satisfies Record<(typeof featuredAchievementIds)[number], typeof GraduationCap>;
+
+const featuredAchievements = featuredAchievementIds.map((id) => {
+  const achievement = achievements.find((item) => item.id === id);
+
+  if (!achievement) {
+    throw new Error(`Missing featured achievement data for "${id}".`);
+  }
+
+  return {
+    ...achievement,
+    icon: iconByAchievementId[id],
+  };
+});
 
 export default function ExperienceAndAchievements() {
   return (
-    <div className="bg-[#0d1117]" id="experience">
+    <div className="bg-canvas" id="experience">
       <SectionContainer>
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.5fr_0.8fr] lg:gap-14">
-          {/* Experience column */}
+        <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1.5fr_0.72fr] lg:gap-16">
           <div>
-            <h2 className="mb-8 text-2xl font-bold tracking-tight text-[#f9fafb] sm:text-[28px]">
+            <p className="mb-3 text-[11px] font-semibold uppercase text-action">
+              Path so far
+            </p>
+            <h2 className="text-2xl font-semibold text-foreground sm:text-[28px]">
               Experience
             </h2>
 
-            <div className="space-y-0">
-              {experiences.map((exp, i) => (
-                <ExperienceCard key={exp.id} exp={exp} index={i} />
+            <ol data-experience-timeline className="mt-9">
+              {experiences.map((exp) => (
+                <ExperienceCard key={exp.id} exp={exp} />
               ))}
-            </div>
+            </ol>
           </div>
 
-          {/* Achievements column */}
-          <div>
-            <h2 className="mb-8 text-2xl font-bold tracking-tight text-[#f9fafb] sm:text-[28px]">
+          <aside aria-labelledby="achievements-heading">
+            <p className="mb-3 text-[11px] font-semibold uppercase text-project-cyan">
+              Supporting milestones
+            </p>
+            <h2
+              id="achievements-heading"
+              className="text-xl font-semibold text-foreground"
+            >
               Achievements
             </h2>
 
-            <div className="space-y-3 rounded-xl border border-[rgba(255,255,255,0.06)] bg-[#161b22] p-5">
-              {achievementsList.map((item, i) => {
+            <ul className="mt-6 border-t border-line">
+              {featuredAchievements.map((item) => {
                 const Icon = item.icon;
+
                 return (
-                  <motion.div
-                    key={item.title}
-                    initial={{ opacity: 0, x: 12 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.35, delay: i * 0.08 }}
-                    className="flex items-start gap-4 rounded-lg p-2"
+                  <li
+                    key={item.id}
+                    className="flex gap-3 border-b border-line py-4"
                   >
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[rgba(167,139,250,0.1)]">
-                      <Icon className="h-4 w-4 text-[#a78bfa]" />
-                    </div>
+                    <Icon
+                      aria-hidden="true"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-project-cyan"
+                    />
                     <div>
-                      <h3 className="mb-1 text-sm font-semibold text-[#f9fafb]">
+                      <h3 className="text-sm font-semibold text-foreground">
                         {item.title}
                       </h3>
-                      <p className="text-xs leading-relaxed text-[#9ca3af]">
-                        {item.desc}
+                      <p className="mt-1 text-xs leading-relaxed text-foreground-muted">
+                        {item.description}
                       </p>
                     </div>
-                  </motion.div>
+                  </li>
                 );
               })}
-            </div>
-          </div>
+            </ul>
+          </aside>
         </div>
       </SectionContainer>
     </div>

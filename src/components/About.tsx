@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { Braces, Cloud, Lightbulb } from "lucide-react";
 import SectionContainer from "./SectionContainer";
 
@@ -27,44 +24,51 @@ const principles = [
 
 export default function About() {
   return (
-    <div className="bg-[#0d1117]" id="about">
+    <div className="bg-canvas" id="about">
       <SectionContainer>
-        <div className="mb-10 max-w-3xl">
-          <h2 className="mb-3 text-2xl font-bold leading-tight tracking-tight text-[#f9fafb] sm:text-[28px]">
-            How I Work
-          </h2>
-          <p className="text-sm leading-relaxed text-[#9ca3af] sm:text-[15px]">
-            I like working on the part of software that users rarely see but
-            always depend on: APIs, databases, deployment flows, and system
-            reliability. My recent work connects backend services, cloud
-            deployment, and data flows into usable product workflows.
-          </p>
-        </div>
+        <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
+          <div className="max-w-xl">
+            <p className="mb-3 text-[11px] font-semibold uppercase text-action">
+              Engineering principles
+            </p>
+            <h2 className="text-2xl font-semibold leading-tight text-foreground sm:text-[28px]">
+              How I Work
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-foreground-muted sm:text-[15px]">
+              I like working on the part of software that users rarely see but
+              always depend on: APIs, databases, deployment flows, and system
+              reliability. My recent work connects backend services, cloud
+              deployment, and data flows into usable product workflows.
+            </p>
+          </div>
 
-        <div className="grid gap-4 sm:grid-cols-3 sm:gap-5">
-          {principles.map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <motion.article
-                key={item.title}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.35, delay: index * 0.07 }}
-                className="rounded-xl border border-[rgba(255,255,255,0.06)] bg-[#161b22] p-5 transition-colors duration-300 hover:border-[rgba(167,139,250,0.2)] sm:p-6"
-              >
-                <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-lg bg-[rgba(167,139,250,0.1)]">
-                  <Icon className="h-[18px] w-[18px] text-[#a78bfa]" />
-                </div>
-                <h3 className="mb-2 text-[15px] font-semibold text-[#f9fafb]">
-                  {item.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-[#9ca3af]">
-                  {item.description}
-                </p>
-              </motion.article>
-            );
-          })}
+          <ul
+            data-principles-region
+            className="border-y border-line sm:grid sm:grid-cols-3"
+          >
+            {principles.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <li
+                  key={item.title}
+                  data-engineering-principle
+                  className="border-b border-line py-6 last:border-b-0 sm:border-b-0 sm:border-r sm:px-6 sm:last:border-r-0 sm:first:pl-0 sm:last:pr-0"
+                >
+                  <Icon
+                    aria-hidden="true"
+                    className="mb-5 h-5 w-5 text-action"
+                  />
+                  <h3 className="text-[15px] font-semibold text-foreground">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-foreground-muted">
+                    {item.description}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </SectionContainer>
     </div>

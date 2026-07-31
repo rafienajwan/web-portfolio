@@ -1,65 +1,51 @@
-"use client";
-
-import { motion } from "framer-motion";
 import TechPill from "./TechPill";
-import { Experience } from "@/data/experience";
+import ExperienceResponsibilities from "./ExperienceResponsibilities";
+import type { Experience } from "@/data/experience";
 
 interface ExperienceCardProps {
   exp: Experience;
-  index?: number;
 }
 
-export default function ExperienceCard({
-  exp,
-  index = 0,
-}: ExperienceCardProps) {
+export default function ExperienceCard({ exp }: ExperienceCardProps) {
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.4, delay: index * 0.08, ease: "easeOut" }}
-      className="relative flex gap-5"
+    <li
+      data-experience-entry
+      className="group relative pb-10 pl-8 last:pb-0"
     >
-      {/* Timeline indicator */}
-      <div className="flex flex-col items-center pt-2">
-        <div className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#a78bfa] ring-4 ring-[rgba(167,139,250,0.1)]" />
-        <div className="mt-2 w-px flex-1 bg-[rgba(255,255,255,0.06)]" />
-      </div>
+      <span
+        aria-hidden="true"
+        className="absolute bottom-0 left-[5px] top-6 w-px bg-line group-last:hidden"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute left-0 top-2 h-3 w-3 rounded-full border-2 border-action bg-canvas ring-4 ring-action-soft"
+      />
 
-      {/* Card */}
-      <div className="flex-1 pb-6">
-        <div className="rounded-xl border border-[rgba(255,255,255,0.06)] bg-[#161b22] p-5 transition-colors duration-300 hover:border-[rgba(167,139,250,0.18)] sm:p-6">
-          <div className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <p className="mb-1 text-[11px] font-semibold text-[#9ca3af]">
-                {exp.period}
-              </p>
-              <h3 className="text-base font-semibold leading-snug text-[#f9fafb] sm:text-lg">
-                {exp.role}
-              </h3>
-              <p className="text-sm text-[#a78bfa]">
-                {exp.company}
-              </p>
-            </div>
-          </div>
-
-          <ul className="mt-4 space-y-2">
-            {exp.bullets.map((bullet) => (
-              <li key={bullet} className="flex items-start gap-2 text-sm text-[#9ca3af]">
-                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#9ca3af]" />
-                <span className="leading-relaxed">{bullet}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {exp.tags.map((tag) => (
-              <TechPill key={tag} label={tag} variant="subtle" />
-            ))}
+      <article className="border-b border-line pb-8 group-last:border-b-0 group-last:pb-0">
+        <p className="text-xs font-semibold text-action">{exp.period}</p>
+        <div className="mt-2 sm:flex sm:items-start sm:justify-between sm:gap-5">
+          <div>
+            <h3 className="text-base font-semibold leading-snug text-foreground sm:text-lg">
+              {exp.role}
+            </h3>
+            <p className="mt-1 text-sm text-foreground-secondary">
+              {exp.company}
+            </p>
           </div>
         </div>
-      </div>
-    </motion.article>
+
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground-muted">
+          {exp.description}
+        </p>
+
+        <ExperienceResponsibilities bullets={exp.bullets} />
+
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {exp.tags.map((tag) => (
+            <TechPill key={tag} label={tag} variant="subtle" />
+          ))}
+        </div>
+      </article>
+    </li>
   );
 }

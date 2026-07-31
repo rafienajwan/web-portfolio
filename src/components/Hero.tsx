@@ -1,119 +1,93 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
-import { GithubIcon } from "./icons/LinkedinIcon";
+import { ArrowRight, Mail, Terminal } from "lucide-react";
 import Button from "./Button";
+
+const profileRows = [
+  { label: "role", value: '"Backend developer"' },
+  { label: "focus", value: '"APIs, cloud, reliability"' },
+  { label: "stack", value: '["Node.js", "Laravel", "Docker"]' },
+  { label: "based", value: '"Indonesia"' },
+];
 
 export default function Hero() {
   return (
     <section
-      className="flex min-h-[680px] w-full items-center pb-12 pt-20 sm:min-h-screen sm:pb-16"
-      aria-label="Hero section"
       id="hero"
+      aria-labelledby="hero-title"
+      className="w-full pb-8 pt-[72px] sm:pb-10 sm:pt-20 lg:flex lg:min-h-[calc(100svh-8rem)] lg:items-center lg:py-14"
     >
       <div className="mx-auto w-full max-w-[1120px] px-5 sm:px-8 lg:px-6">
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
-          {/* Left — Text */}
-          <div className="max-w-2xl">
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1 }}
-              className="mb-6 inline-flex items-center gap-2 rounded-full border border-[rgba(167,139,250,0.2)] bg-[rgba(167,139,250,0.08)] px-3 py-1"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              <span className="text-[11px] font-medium text-[#d1d5db]">
-                Open for opportunities
+        <div className="grid gap-5 sm:gap-7 lg:grid-cols-[minmax(0,1.12fr)_minmax(320px,0.88fr)] lg:items-center lg:gap-12">
+          <div className="max-w-[620px]">
+            <div className="mb-3 inline-flex min-h-6 items-center gap-2 rounded-full border border-line bg-status-soft px-2.5 py-0.5">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-status" aria-hidden="true" />
+              <span className="text-[11px] font-medium text-status sm:text-xs">
+                Available for backend opportunities
               </span>
-            </motion.div>
+            </div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.18 }}
-              className="mb-5 text-4xl font-bold leading-[1.08] tracking-tight text-[#f9fafb] sm:text-5xl lg:text-[56px]"
+            <h1
+              id="hero-title"
+              data-hero-title
+              className="text-[38px] font-bold leading-[1.05] text-foreground sm:text-5xl lg:text-[56px]"
             >
-              Hi, I&apos;m <span className="text-[#a78bfa]">Jasss.</span>
-            </motion.h1>
+              Jasss<span className="text-action">.</span>
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.26 }}
-              className="mb-8 max-w-[520px] text-[15px] leading-relaxed text-[#9ca3af]"
-            >
-              Backend-focused developer building reliable APIs and cloud
-              infrastructure to turn product ideas into working software.
-            </motion.p>
+            <p className="mt-1.5 max-w-[620px] text-[22px] font-semibold leading-[1.2] text-foreground-secondary sm:mt-2 sm:text-3xl">
+              Engineering reliable backend systems.
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.42 }}
-              className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
-            >
-              <Button href="#projects" variant="primary" className="w-full sm:w-auto">
+            <p className="mt-2.5 max-w-[540px] text-[13px] leading-5 text-foreground-muted sm:mt-3 sm:text-[15px] sm:leading-6">
+              Backend-focused developer building dependable APIs and cloud infrastructure that stay
+              fast, maintainable, and ready to grow.
+            </p>
+
+            <div className="mt-4 flex w-full flex-row flex-wrap gap-2 sm:w-auto">
+              <Button href="#projects" variant="primary" className="grow basis-[148px] sm:grow-0">
                 View My Work
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button
-                href="https://github.com/rafienajwan"
-                variant="secondary"
-                external
-                className="w-full sm:w-auto"
-              >
-                <GithubIcon className="h-4 w-4" />
-                GitHub
+              <Button href="#contact" variant="secondary" className="grow basis-[148px] sm:grow-0">
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                Get in Touch
               </Button>
-            </motion.div>
+            </div>
           </div>
 
-          {/* Right — Terminal card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.35 }}
-            className="hidden w-full lg:block lg:justify-self-end lg:max-w-[400px]"
-            aria-hidden="true"
+          <aside
+            data-hero-profile
+            aria-label="Technical profile"
+            className="w-full min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-[var(--shadow-action)] lg:max-w-[400px] lg:justify-self-end"
           >
-            <div className="overflow-hidden rounded-xl border border-[rgba(255,255,255,0.06)] bg-[#161b22] shadow-[0_16px_48px_rgba(0,0,0,0.25)]">
-              {/* Terminal titlebar */}
-              <div className="flex items-center gap-1.5 border-b border-[rgba(255,255,255,0.04)] px-4 py-3">
-                <div className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-                <div className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-                <div className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+            <div className="flex min-h-9 items-center justify-between border-b border-line px-3 py-2 sm:min-h-10 sm:px-4">
+              <div className="flex min-w-0 items-center gap-2 text-xs font-medium text-foreground-secondary">
+                <Terminal className="h-3.5 w-3.5 shrink-0 text-action" aria-hidden="true" />
+                <span className="truncate">technical-profile.ts</span>
               </div>
-
-              {/* Terminal content */}
-              <div className="px-5 pb-5 pt-4 font-mono text-[13px] leading-relaxed">
-                <div className="text-[#a78bfa]">const profile = {"{"}</div>
-                <div className="space-y-1 pl-4">
-                  <div>
-                    <span className="text-[#d1d5db]">name:</span>{" "}
-                    <span className="text-[#7ee787]">&quot;Rafie Najwan Anjasmara&quot;</span>,
-                  </div>
-                  <div>
-                    <span className="text-[#d1d5db]">role:</span>{" "}
-                    <span className="text-[#7ee787]">&quot;Backend & Systems&quot;</span>,
-                  </div>
-                  <div>
-                    <span className="text-[#d1d5db]">stack:</span>{" "}
-                    <span className="text-[#7ee787]">[&quot;Node.js&quot;, &quot;Laravel&quot;, &quot;Docker&quot;]</span>,
-                  </div>
-                  <div>
-                    <span className="text-[#d1d5db]">status:</span>{" "}
-                    <span className="text-[#7ee787]">&quot;Building...&quot;</span>
-                  </div>
-                </div>
-                <div className="text-[#a78bfa]">{"}"}</div>
-                <div className="mt-4 flex items-center gap-2 text-[#9ca3af]">
-                  <GithubIcon className="h-3.5 w-3.5" />
-                  <span className="text-xs">github.com/rafienajwan</span>
-                </div>
-              </div>
+              <span className="ms-2 flex items-center gap-1.5 text-[11px] text-status">
+                <span className="h-1.5 w-1.5 rounded-full bg-status" aria-hidden="true" />
+                available
+              </span>
             </div>
-          </motion.div>
+
+            <div className="min-w-0 px-3 py-3 font-mono text-[11px] leading-[17px] text-foreground-muted sm:px-4 sm:py-3.5 sm:text-xs sm:leading-5">
+              <div className="text-action">profile {"{"}</div>
+              <dl className="mt-1 space-y-0.5 pl-2 sm:pl-3">
+                {profileRows.map((row) => (
+                  <div
+                    key={row.label}
+                    className="grid min-w-0 grid-cols-[3.25rem_minmax(0,1fr)] gap-1.5 sm:grid-cols-[3.75rem_minmax(0,1fr)]"
+                  >
+                    <dt className="text-foreground-subtle">{row.label}:</dt>
+                    <dd className="min-w-0 whitespace-normal break-words text-foreground-secondary [overflow-wrap:anywhere]">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-1 text-action">{"}"}</div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>

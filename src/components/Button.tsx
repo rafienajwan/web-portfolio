@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { ReactNode } from "react";
 
 interface ButtonProps {
@@ -25,46 +22,43 @@ export default function Button({
   id,
 }: ButtonProps) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-all duration-200 cursor-pointer select-none min-h-11 px-5";
+    "inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-control border px-5 text-sm font-semibold transition-colors duration-150";
 
   const variants = {
     primary:
-      "bg-[#a78bfa] text-[#0d1117] hover:bg-[#c4b5fd] active:scale-95 shadow-[0_8px_24px_rgba(167,139,250,0.15)]",
+      "border-action bg-action text-action-contrast shadow-[var(--shadow-action)] hover:border-action-hover hover:bg-action-hover",
     secondary:
-      "border border-[rgba(255,255,255,0.08)] bg-[#161b22] text-[#d1d5db] hover:border-[rgba(167,139,250,0.25)] hover:text-[#f9fafb] active:scale-95",
+      "border-line-strong bg-surface text-foreground-secondary hover:border-action-border hover:bg-surface-raised hover:text-foreground",
     ghost:
-      "text-[#9ca3af] hover:text-[#f9fafb] hover:bg-[rgba(255,255,255,0.06)] active:scale-95",
+      "border-transparent text-foreground-muted hover:bg-surface hover:text-foreground",
   };
 
   const classes = `${base} ${variants[variant]} ${className}`;
 
   if (href) {
     return (
-      <motion.a
+      <a
         href={href}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
         className={classes}
         aria-label={ariaLabel}
         id={id}
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.97 }}
       >
         {children}
-      </motion.a>
+      </a>
     );
   }
 
   return (
-    <motion.button
+    <button
+      type="button"
       onClick={onClick}
       className={classes}
       aria-label={ariaLabel}
       id={id}
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.97 }}
     >
       {children}
-    </motion.button>
+    </button>
   );
 }

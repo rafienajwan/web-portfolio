@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 
 const navLinks = [
@@ -12,175 +11,230 @@ const navLinks = [
   { href: "#contact", label: "Contact" },
 ];
 
+const focusableSelector = [
+  "a[href]",
+  "button:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+].join(",");
+
+function getFocusableElements(container: HTMLElement) {
+  return Array.from(container.querySelectorAll<HTMLElement>(focusableSelector)).filter(
+    (element) => !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true",
+  );
+}
+
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const logoRef = useRef<HTMLAnchorElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  const closeMobileMenu = (focusTarget: "trigger" | "logo" = "trigger") => {
+    returnFocusRef.current = focusTarget === "logo" ? logoRef.current : toggleRef.current;
+    setMobileOpen(false);
+  };
+
+  const toggleMobileMenu = () => {
+    if (mobileOpen) {
+      closeMobileMenu();
+      return;
+    }
+
+    returnFocusRef.current = toggleRef.current;
+    setMobileOpen(true);
+  };
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handler, { passive: true });
-    return () => window.removeEventListener("scroll", handler);
-  }, []);
-
-  useEffect(() => {
-    const handler = () => {
-      if (window.innerWidth >= 768) setMobileOpen(false);
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        returnFocusRef.current = logoRef.current;
+        setMobileOpen(false);
+      }
     };
-    window.addEventListener("resize", handler);
-    return () => window.removeEventListener("resize", handler);
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    if (!mobileOpen) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    const dialog = dialogRef.current;
+    const returnFocus = returnFocusRef;
+    document.body.style.overflow = "hidden";
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      dialog?.querySelector<HTMLElement>("[data-menu-initial-focus]")?.focus();
+    });
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        returnFocus.current = toggleRef.current;
+        setMobileOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab" || !dialog) {
+        return;
+      }
+
+      const focusableElements = getFocusableElements(dialog);
+      const firstElement = focusableElements.at(0);
+      const lastElement = focusableElements.at(-1);
+
+      if (!firstElement || !lastElement) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const activeElement = document.activeElement;
+      const focusIsOutside = !activeElement || !dialog.contains(activeElement);
+
+      if (event.shiftKey && (focusIsOutside || activeElement === firstElement)) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && (focusIsOutside || activeElement === lastElement)) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
     return () => {
-      document.body.style.overflow = "";
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      returnFocus.current?.focus({ preventScroll: true });
+      returnFocus.current = null;
     };
   }, [mobileOpen]);
-
-  const handleNavClick = (href: string) => {
-    setMobileOpen(false);
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
 
   return (
     <>
       <header
-        role="banner"
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "border-b border-[rgba(255,255,255,0.06)] bg-[#0d1117]/85 shadow-[0_1px_20px_rgba(0,0,0,0.3)] backdrop-blur-md"
-            : "border-b border-transparent bg-transparent"
-        }`}
+        data-navigation-shell
+        className="fixed inset-x-0 top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md"
       >
         <nav
           className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between px-5 sm:px-8 lg:px-6"
           aria-label="Main navigation"
         >
           <a
-            href="#"
-            id="nav-logo"
-            className="text-[15px] font-semibold tracking-tight text-[#f9fafb] transition-colors duration-200 hover:text-[#a78bfa]"
-            aria-label="Jasss — back to top"
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
+            ref={logoRef}
+            href="#hero"
+            className="text-[15px] font-semibold text-foreground transition-colors duration-150 hover:text-action"
+            aria-label="Jasss - back to top"
           >
             Jasss
           </a>
 
-          {/* Desktop links */}
           <div className="hidden items-center gap-7 md:flex">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick(link.href);
-                }}
-                className="cursor-pointer text-[13px] text-[#9ca3af] transition-colors duration-200 hover:text-[#f9fafb]"
+                className="text-[13px] text-foreground-muted transition-colors duration-150 hover:text-foreground"
               >
                 {link.label}
               </a>
             ))}
           </div>
 
-          {/* Desktop CTA */}
           <a
-            href="#contact"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick("#contact");
-            }}
-            className="hidden items-center gap-2 rounded-lg bg-[#a78bfa] px-4 py-1.5 text-[13px] font-semibold text-[#0d1117] transition-all duration-200 hover:bg-[#c4b5fd] active:scale-95 md:inline-flex"
+            href="https://github.com/rafienajwan"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden min-h-9 items-center gap-2 rounded-control border border-line-strong bg-surface px-3.5 text-[13px] font-semibold text-foreground-secondary transition-colors duration-150 hover:border-action-border hover:bg-surface-raised hover:text-foreground md:inline-flex"
+            aria-label="View Jasss on GitHub"
           >
-            Get in Touch
+            GitHub
           </a>
 
-          {/* Mobile hamburger */}
           <button
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-[#9ca3af] transition-all duration-200 hover:bg-[rgba(255,255,255,0.06)] hover:text-[#f9fafb] md:hidden"
-            onClick={() => setMobileOpen((v) => !v)}
+            ref={toggleRef}
+            type="button"
+            className="flex h-10 w-10 items-center justify-center rounded-control border border-transparent text-foreground-muted transition-colors duration-150 hover:border-line hover:bg-surface hover:text-foreground md:hidden"
+            onClick={toggleMobileMenu}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
-            id="nav-mobile-toggle"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </nav>
       </header>
 
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-40 bg-[rgba(13,17,23,0.7)] backdrop-blur-sm md:hidden"
-              onClick={() => setMobileOpen(false)}
-              aria-hidden="true"
-            />
+      {mobileOpen && (
+        <>
+          <div
+            data-mobile-menu-backdrop
+            aria-hidden="true"
+            className="fixed inset-0 z-40 cursor-default bg-canvas/80 backdrop-blur-sm md:hidden"
+            onClick={() => closeMobileMenu()}
+          />
 
-            <motion.div
-              id="mobile-menu"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Navigation menu"
-              initial={{ opacity: 0, x: "100%" }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: "100%" }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
-              className="fixed bottom-0 right-0 top-0 z-50 flex w-[260px] flex-col border-l border-[rgba(167,139,250,0.12)] bg-[#111827] shadow-2xl md:hidden"
-            >
-              <div className="flex h-14 items-center justify-between border-b border-[rgba(255,255,255,0.06)] px-5">
-                <span className="text-sm font-semibold text-[#f9fafb]">Navigation</span>
-                <button
-                  onClick={() => setMobileOpen(false)}
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#9ca3af] transition-all hover:bg-[rgba(255,255,255,0.06)] hover:text-[#f9fafb]"
-                  aria-label="Close navigation menu"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+          <div
+            ref={dialogRef}
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-menu-title"
+            tabIndex={-1}
+            className="fixed bottom-0 right-0 top-0 z-[60] flex w-[min(82vw,280px)] flex-col border-l border-line bg-surface-low shadow-[0_20px_60px_rgba(0,0,0,0.36)] md:hidden"
+          >
+            <div className="flex h-14 items-center justify-between border-b border-line px-4">
+              <span id="mobile-menu-title" className="text-sm font-semibold text-foreground">
+                Navigation
+              </span>
+              <button
+                data-menu-initial-focus
+                type="button"
+                onClick={() => closeMobileMenu()}
+                className="flex h-9 w-9 items-center justify-center rounded-control border border-transparent text-foreground-muted transition-colors duration-150 hover:border-line hover:bg-surface hover:text-foreground"
+                aria-label="Close navigation menu"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
 
-              <nav className="flex-1 space-y-1 px-4 py-6" aria-label="Mobile navigation">
-                {navLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavClick(link.href);
-                    }}
-                    className="flex cursor-pointer items-center rounded-lg px-3 py-2.5 text-sm text-[#d1d5db] transition-all duration-150 hover:bg-[rgba(255,255,255,0.06)] hover:text-[#f9fafb]"
-                  >
-                    {link.label}
-                  </a>
-                ))}
-              </nav>
-
-              <div className="border-t border-[rgba(255,255,255,0.06)] px-4 pb-6 pt-4">
+            <nav className="flex-1 space-y-1 px-4 py-5" aria-label="Mobile navigation">
+              {navLinks.map((link) => (
                 <a
-                  href="#contact"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick("#contact");
-                  }}
-                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#a78bfa] px-4 py-2.5 text-center text-sm font-semibold text-[#0d1117] shadow-md transition-all duration-200 hover:bg-[#c4b5fd] active:scale-95"
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => closeMobileMenu()}
+                  className="flex min-h-11 items-center rounded-control px-3 text-sm text-foreground-secondary transition-colors duration-150 hover:bg-surface hover:text-foreground"
                 >
-                  Get in Touch
+                  {link.label}
                 </a>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+              ))}
+            </nav>
+
+            <div className="border-t border-line p-4">
+              <a
+                href="https://github.com/rafienajwan"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => closeMobileMenu()}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-line-strong bg-surface text-sm font-semibold text-foreground-secondary transition-colors duration-150 hover:border-action-border hover:bg-surface-raised hover:text-foreground"
+              >
+                GitHub
+              </a>
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 }

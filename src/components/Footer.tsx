@@ -1,54 +1,49 @@
 import { Mail } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "./icons/LinkedinIcon";
+
+const footerLinkClass =
+  "inline-flex min-h-10 items-center gap-2 text-xs font-medium text-foreground-muted transition-colors duration-150 hover:text-foreground";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer
-      className="border-t border-[rgba(255,255,255,0.04)] bg-[#0d1117] py-8"
-      role="contentinfo"
-    >
-      <div className="mx-auto flex max-w-[1120px] flex-col items-center justify-between gap-5 px-5 text-center sm:px-8 md:flex-row md:text-left lg:px-6">
+    <footer className="border-t border-line bg-canvas py-6">
+      <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-4 px-5 text-center sm:px-8 md:flex-row md:justify-between md:text-left lg:px-6">
         <div>
-          <h2 className="text-[15px] font-semibold text-[#f9fafb]">Jasss</h2>
-          <p className="mt-1 text-xs text-[#9ca3af]">
-            Backend developer — Indonesia
+          <p className="text-sm font-semibold text-foreground">Jasss</p>
+          <p className="mt-1 text-xs text-foreground-muted">
+            Backend developer - Indonesia
           </p>
         </div>
 
-        <div className="flex items-center gap-5 text-[#9ca3af]">
+        <nav aria-label="Footer links" className="flex flex-wrap justify-center gap-x-5">
           <a
-            href="https://github.com/rafienajwan"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub profile"
-            className="flex items-center gap-1.5 text-xs transition-colors hover:text-[#f9fafb]"
+            href="mailto:rafienajwan@gmail.com"
+            aria-label="Email Jasss"
+            className={footerLinkClass}
           >
-            <GithubIcon className="h-3.5 w-3.5" />
-            GitHub
+            <Mail aria-hidden="true" className="h-3.5 w-3.5" />
+            Email
           </a>
           <a
             href="https://linkedin.com/in/rafieanjasmara"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="LinkedIn profile"
-            className="flex items-center gap-1.5 text-xs transition-colors hover:text-[#f9fafb]"
+            className={footerLinkClass}
           >
-            <LinkedinIcon className="h-3.5 w-3.5" />
             LinkedIn
           </a>
           <a
-            href="mailto:rafienajwan@gmail.com"
-            aria-label="Email"
-            className="flex items-center gap-1.5 text-xs transition-colors hover:text-[#f9fafb]"
+            href="https://github.com/rafienajwan"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={footerLinkClass}
           >
-            <Mail className="h-3.5 w-3.5" />
-            Email
+            GitHub
           </a>
-        </div>
+        </nav>
 
-        <p className="text-[11px] text-[#6b7280]">
+        <p className="text-[11px] text-foreground-subtle">
           &copy; {currentYear} Jasss
         </p>
       </div>

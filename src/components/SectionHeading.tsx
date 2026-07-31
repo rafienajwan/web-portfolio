@@ -12,17 +12,17 @@ export default function SectionHeading({
   className = "",
 }: SectionHeadingProps) {
   return (
-    <div className={`mb-10 lg:mb-12 ${className}`}>
+    <div className={`mb-9 lg:mb-11 ${className}`}>
       {label && (
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#a78bfa] opacity-80">
+        <p className="mb-3 text-[11px] font-semibold uppercase text-action">
           {label}
         </p>
       )}
-      <h2 className="text-2xl font-bold leading-tight tracking-tight text-[#f9fafb] sm:text-[28px]">
+      <h2 className="text-2xl font-semibold leading-tight text-foreground sm:text-[28px]">
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#9ca3af] sm:text-[15px]">
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-foreground-muted sm:text-[15px]">
           {subtitle}
         </p>
       )}

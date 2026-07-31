@@ -1,0 +1,536 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import test from "node:test";
+
+const homepageArtifact = path.resolve(".next/server/app/index.html");
+const globalsCssSource = path.resolve("src/app/globals.css");
+const navbarSource = path.resolve("src/components/Navbar.tsx");
+const screenVariants = new Set([
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+  "max-sm",
+  "max-md",
+  "max-lg",
+  "max-xl",
+  "max-2xl",
+]);
+
+function isBaseOrScreenHidingUtility(token) {
+  const segments = token.split(":");
+  const utility = segments.pop();
+
+  if (!["hidden", "invisible", "opacity-0", "sr-only"].includes(utility)) {
+    return false;
+  }
+
+  if (segments.includes("print")) {
+    return false;
+  }
+
+  return segments.length === 0 || segments.some((variant) => screenVariants.has(variant));
+}
+
+async function readHomepage() {
+  return readFile(homepageArtifact, "utf8").catch((error) => {
+    throw new Error("Build artifact is missing. Run npm run build first.", {
+      cause: error,
+    });
+  });
+}
+
+function getMarkedList(html, tagName, marker) {
+  const openingTagPattern = new RegExp(
+    `<${tagName}\\b(?=[^>]*\\b${marker}(?:=(?:"[^"]*"|'[^']*'|[^\\s>]+))?)[^>]*>`,
+    "i",
+  );
+  const openingTag = openingTagPattern.exec(html);
+
+  assert.ok(
+    openingTag,
+    `Render contract: expected one ${tagName} marked with ${marker}.`,
+  );
+
+  const contentStart = openingTag.index + openingTag[0].length;
+  const sameTagPattern = new RegExp(`<\\/?${tagName}\\b[^>]*>`, "gi");
+  let depth = 1;
+  let tag;
+
+  sameTagPattern.lastIndex = contentStart;
+
+  while ((tag = sameTagPattern.exec(html)) !== null) {
+    const isClosingTag = /^<\//.test(tag[0]);
+    const isSelfClosingTag = /\/>$/.test(tag[0]);
+
+    if (isClosingTag) {
+      depth -= 1;
+    } else if (!isSelfClosingTag) {
+      depth += 1;
+    }
+
+    if (depth === 0) {
+      return html.slice(contentStart, tag.index);
+    }
+  }
+
+  assert.fail(
+    `Render contract: expected the ${tagName} marked with ${marker} to be closed.`,
+  );
+}
+
+function countMarkedListItems(listHtml, marker) {
+  return [
+    ...listHtml.matchAll(
+      new RegExp(
+        `<li\\b(?=[^>]*\\b${marker}(?:=(?:"[^"]*"|'[^']*'|[^\\s>]+))?)[^>]*>`,
+        "gi",
+      ),
+    ),
+  ].length;
+}
+
+function getAttribute(openingTag, attributeName) {
+  const attribute = openingTag.match(
+    new RegExp(
+      `\\s${attributeName}(?:\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+)))?`,
+      "i",
+    ),
+  );
+
+  if (!attribute) {
+    return undefined;
+  }
+
+  return attribute.slice(1).find((value) => value !== undefined) ?? "";
+}
+
+function getMarkedElements(html, tagName, marker) {
+  const openingTagPattern = new RegExp(
+    `<${tagName}\\b(?=[^>]*\\b${marker}(?:\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+))?)[^>]*>`,
+    "gi",
+  );
+  const elements = [];
+  let searchIndex = 0;
+
+  while (searchIndex < html.length) {
+    openingTagPattern.lastIndex = searchIndex;
+    const openingTag = openingTagPattern.exec(html);
+
+    if (!openingTag) {
+      break;
+    }
+
+    const contentStart = openingTag.index + openingTag[0].length;
+    const sameTagPattern = new RegExp(`<\\/?${tagName}\\b[^>]*>`, "gi");
+    let depth = 1;
+    let tag;
+    let closingTagEnd;
+
+    sameTagPattern.lastIndex = contentStart;
+
+    while ((tag = sameTagPattern.exec(html)) !== null) {
+      if (/^<\//.test(tag[0])) {
+        depth -= 1;
+      } else if (!/\/>$/.test(tag[0])) {
+        depth += 1;
+      }
+
+      if (depth === 0) {
+        closingTagEnd = sameTagPattern.lastIndex;
+        elements.push({
+          content: html.slice(contentStart, tag.index),
+          html: html.slice(openingTag.index, closingTagEnd),
+          openingTag: openingTag[0],
+        });
+        searchIndex = closingTagEnd;
+        break;
+      }
+    }
+
+    assert.ok(
+      closingTagEnd,
+      `Render contract: expected ${tagName} marked with ${marker} to be closed.`,
+    );
+  }
+
+  return elements;
+}
+
+function getHexCustomProperty(css, propertyName) {
+  const value = css.match(
+    new RegExp(`--${propertyName}:\\s*(#[0-9a-f]{6})\\s*;`, "i"),
+  )?.[1];
+
+  assert.ok(value, `Contrast contract: expected --${propertyName} to use a six-digit hex value.`);
+  return value;
+}
+
+function relativeLuminance(hexColor) {
+  const channels = hexColor
+    .slice(1)
+    .match(/.{2}/g)
+    .map((channel) => Number.parseInt(channel, 16) / 255)
+    .map((channel) =>
+      channel <= 0.04045
+        ? channel / 12.92
+        : ((channel + 0.055) / 1.055) ** 2.4,
+    );
+
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+}
+
+function contrastRatio(foreground, background) {
+  const luminances = [relativeLuminance(foreground), relativeLuminance(background)].sort(
+    (left, right) => right - left,
+  );
+
+  return (luminances[0] + 0.05) / (luminances[1] + 0.05);
+}
+
+test("the marked-list extractor keeps nested lists of the same tag", () => {
+  const html = [
+    "<ul data-test-region>",
+    "<li><ul><li>Nested item</li></ul></li>",
+    "<li data-after-nested>Following item</li>",
+    "</ul>",
+  ].join("");
+
+  const region = getMarkedList(html, "ul", "data-test-region");
+
+  assert.match(
+    region,
+    /<li data-after-nested>/,
+    "Marked-list extraction must continue past a nested list's closing tag.",
+  );
+});
+
+test("homepage elements do not prerender with inline zero opacity", async () => {
+  const html = await readHomepage();
+
+  const zeroOpacityStyles = [...html.matchAll(/\sstyle="([^"]*)"/gi)].filter(
+    ([, declarations]) =>
+      declarations.split(";").some((declaration) => {
+        const separator = declaration.indexOf(":");
+
+        if (separator === -1) {
+          return false;
+        }
+
+        const property = declaration.slice(0, separator).trim().toLowerCase();
+        const value = declaration.slice(separator + 1).trim();
+
+        return property === "opacity" && /^0(?:\.0+)?$/.test(value);
+      }),
+  );
+
+  assert.equal(
+    zeroOpacityStyles.length,
+    0,
+    `Render visibility regression: expected no prerendered homepage element to have inline opacity set to zero, found ${zeroOpacityStyles.length}.`,
+  );
+});
+
+test("the technical profile root has no base or screen-responsive hiding controls", async () => {
+  const html = await readHomepage();
+  const profileTags = [
+    ...html.matchAll(
+      /<[a-z][\w:-]*\b(?=[^>]*\bdata-hero-profile(?:=(?:"[^"]*"|'[^']*'|[^\s>]+))?)[^>]*>/gi,
+    ),
+  ].map(([tag]) => tag);
+
+  assert.equal(
+    profileTags.length,
+    1,
+    `Hero regression: expected one server-rendered technical profile marked with data-hero-profile, found ${profileTags.length}.`,
+  );
+
+  const [profileTag] = profileTags;
+  const className = profileTag.match(/\sclass=(?:"([^"]*)"|'([^']*)')/i)?.slice(1).find(Boolean) ?? "";
+  const hidingUtilities = className
+    .split(/\s+/)
+    .filter(isBaseOrScreenHidingUtility);
+
+  assert.deepEqual(
+    hidingUtilities,
+    [],
+    `Hero regression: the technical profile root must not use base or screen-responsive hiding utilities (${hidingUtilities.join(", ")}).`,
+  );
+  assert.doesNotMatch(
+    profileTag,
+    /\saria-hidden=(?:"true"|'true'|true)(?:\s|>)/i,
+    "Hero regression: the technical profile root must not set aria-hidden to true.",
+  );
+  assert.doesNotMatch(
+    profileTag,
+    /\shidden(?:=(?:"[^"]*"|'[^']*'|[^\s>]+))?(?:\s|>)/i,
+    "Hero regression: the technical profile root must not use the hidden attribute.",
+  );
+
+  const inlineStyle = profileTag.match(/\sstyle=(?:"([^"]*)"|'([^']*)')/i)?.slice(1).find(Boolean) ?? "";
+  assert.doesNotMatch(
+    inlineStyle,
+    /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?)\s*(?:;|$)/i,
+    "Hero regression: the technical profile root must not use an inline hiding style.",
+  );
+});
+
+test("the hero keeps its viewport height treatment off compact screens", async () => {
+  const html = await readHomepage();
+  const heroTag = html.match(/<section\b(?=[^>]*\bid="hero")[^>]*>/i)?.[0];
+
+  assert.ok(heroTag, "Hero regression: expected a section with id=\"hero\".");
+
+  const className = getAttribute(heroTag, "class") ?? "";
+  const classes = className.split(/\s+/);
+
+  assert.ok(
+    classes.includes("lg:min-h-[calc(100svh-8rem)]"),
+    "Hero regression: large screens should retain a compact viewport-height composition.",
+  );
+  assert.ok(
+    !classes.includes("min-h-[calc(100svh-4rem)]"),
+    "Hero regression: compact screens should use content height so the next section is visible.",
+  );
+});
+
+test("the mobile backdrop is stacked above the persistent navigation shell", async () => {
+  const source = await readFile(navbarSource, "utf8");
+  const shellTag = source.match(
+    /<header\b(?=[^>]*\bdata-navigation-shell\b)[^>]*>/i,
+  )?.[0];
+  const backdropTag = source.match(
+    /<div\b(?=[^>]*\bdata-mobile-menu-backdrop\b)[^>]*>/i,
+  )?.[0];
+
+  assert.ok(shellTag, "Navigation regression: expected a marked persistent shell.");
+  assert.ok(backdropTag, "Navigation regression: expected a marked mobile backdrop.");
+
+  const shellClasses = (getAttribute(shellTag, "className") ?? "").split(/\s+/);
+  const backdropClasses = (getAttribute(backdropTag, "className") ?? "").split(/\s+/);
+
+  assert.ok(
+    shellClasses.includes("z-30"),
+    "Navigation regression: the persistent shell must remain below the mobile backdrop.",
+  );
+  assert.ok(
+    backdropClasses.includes("z-40"),
+    "Navigation regression: the mobile backdrop must remain above the persistent shell.",
+  );
+});
+
+test("subtle text meets WCAG AA contrast on its canvas and profile surfaces", async () => {
+  const css = await readFile(globalsCssSource, "utf8");
+  const foreground = getHexCustomProperty(css, "foreground-subtle");
+
+  for (const backgroundName of ["canvas", "surface"]) {
+    const background = getHexCustomProperty(css, backgroundName);
+    const ratio = contrastRatio(foreground, background);
+
+    assert.ok(
+      ratio >= 4.5,
+      `Contrast regression: --foreground-subtle must reach 4.5:1 on --${backgroundName}; received ${ratio.toFixed(2)}:1.`,
+    );
+  }
+});
+
+test("each project card owns one accessible project-specific concept preview", async () => {
+  const html = await readHomepage();
+  const expectedProjects = [
+    { id: "bitewise", layout: "nutrition-dashboard" },
+    { id: "floou", layout: "order-flow" },
+    { id: "medic", layout: "vendor-catalog" },
+    { id: "orchestrator", layout: "controller-workers" },
+  ];
+  const cards = getMarkedElements(html, "article", "data-project-card");
+  const previews = getMarkedElements(html, "div", "data-project-preview");
+
+  assert.equal(
+    cards.length,
+    expectedProjects.length,
+    `Project preview regression: expected ${expectedProjects.length} marked project cards, found ${cards.length}.`,
+  );
+  assert.equal(
+    previews.length,
+    cards.length,
+    `Project preview regression: expected preview count to equal project card count (${cards.length}), found ${previews.length}.`,
+  );
+
+  const renderedLayouts = previews.map((preview) =>
+    getAttribute(preview.openingTag, "data-preview-layout"),
+  );
+  assert.equal(
+    new Set(renderedLayouts).size,
+    expectedProjects.length,
+    "Project preview regression: every project must use a unique layout marker.",
+  );
+
+  for (const expectedProject of expectedProjects) {
+    const matchingCards = cards.filter(
+      (card) =>
+        getAttribute(card.openingTag, "data-project-card") ===
+        expectedProject.id,
+    );
+    const matchingPreviews = previews.filter(
+      (preview) =>
+        getAttribute(preview.openingTag, "data-project-preview") ===
+        expectedProject.id,
+    );
+
+    assert.equal(
+      matchingCards.length,
+      1,
+      `Project preview regression: expected one project card for ${expectedProject.id}, found ${matchingCards.length}.`,
+    );
+    assert.equal(
+      matchingPreviews.length,
+      1,
+      `Project preview regression: expected one preview for ${expectedProject.id}, found ${matchingPreviews.length}.`,
+    );
+
+    const cardPreviews = getMarkedElements(
+      matchingCards[0].content,
+      "div",
+      "data-project-preview",
+    );
+    assert.equal(
+      cardPreviews.length,
+      1,
+      `Project preview regression: expected ${expectedProject.id} card to contain exactly one preview, found ${cardPreviews.length}.`,
+    );
+
+    const [cardPreview] = cardPreviews;
+    const previewClassName =
+      getAttribute(cardPreview.openingTag, "class") ?? "";
+    assert.equal(
+      getAttribute(cardPreview.openingTag, "data-project-preview"),
+      expectedProject.id,
+      `Project preview regression: ${expectedProject.id} card owns a mismatched preview.`,
+    );
+    assert.equal(
+      getAttribute(cardPreview.openingTag, "data-preview-layout"),
+      expectedProject.layout,
+      `Project preview regression: ${expectedProject.id} must use the ${expectedProject.layout} layout.`,
+    );
+    assert.equal(
+      getAttribute(cardPreview.openingTag, "role"),
+      "img",
+      `Project preview regression: ${expectedProject.id} preview must use role="img".`,
+    );
+    assert.ok(
+      previewClassName.split(/\s+/).includes("aspect-video"),
+      `Project preview regression: ${expectedProject.id} preview must preserve a 16:9 aspect-video frame.`,
+    );
+    assert.ok(
+      getAttribute(cardPreview.openingTag, "aria-label")?.trim(),
+      `Project preview regression: ${expectedProject.id} preview must have a nonempty aria-label.`,
+    );
+
+    const directChildOpeningTag = cardPreview.content.match(
+      /^\s*(<[a-z][\w:-]*\b[^>]*>)/i,
+    )?.[1];
+    assert.ok(
+      directChildOpeningTag,
+      `Project preview regression: ${expectedProject.id} preview must render a content wrapper.`,
+    );
+    assert.equal(
+      getAttribute(directChildOpeningTag, "aria-hidden"),
+      "true",
+      `Project preview regression: ${expectedProject.id} visual content must remain aria-hidden beneath role="img".`,
+    );
+
+    const captions = getMarkedElements(
+      cardPreview.content,
+      "span",
+      "data-preview-caption",
+    );
+    assert.equal(
+      captions.length,
+      1,
+      `Project preview regression: ${expectedProject.id} must render exactly one marked concept caption, found ${captions.length}.`,
+    );
+
+    const [caption] = captions;
+    const captionClassName =
+      getAttribute(caption.openingTag, "class") ?? "";
+    const captionHidingUtilities = captionClassName
+      .split(/\s+/)
+      .filter(isBaseOrScreenHidingUtility);
+
+    assert.match(
+      caption.content,
+      /Concept preview/i,
+      `Project preview regression: ${expectedProject.id} caption must identify the synthetic visual.`,
+    );
+    assert.deepEqual(
+      captionHidingUtilities,
+      [],
+      `Project preview regression: ${expectedProject.id} caption must not use hiding utilities (${captionHidingUtilities.join(", ")}).`,
+    );
+    assert.equal(
+      getAttribute(caption.openingTag, "hidden"),
+      undefined,
+      `Project preview regression: ${expectedProject.id} caption must not use the hidden attribute.`,
+    );
+
+    const captionStyle = getAttribute(caption.openingTag, "style") ?? "";
+    assert.doesNotMatch(
+      captionStyle,
+      /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?)\s*(?:;|$)/i,
+      `Project preview regression: ${expectedProject.id} caption must not use inline hiding styles.`,
+    );
+  }
+});
+
+test("the principles region contains exactly three marked engineering principles", async () => {
+  const html = await readHomepage();
+  const principles = getMarkedList(html, "ul", "data-principles-region");
+
+  assert.equal(
+    countMarkedListItems(principles, "data-engineering-principle"),
+    3,
+    "About regression: expected exactly three engineering principles inside the marked principles region.",
+  );
+});
+
+test("the technical stack contains exactly four marked groups", async () => {
+  const html = await readHomepage();
+  const stack = getMarkedList(html, "ul", "data-stack-region");
+
+  assert.equal(
+    countMarkedListItems(stack, "data-stack-group"),
+    4,
+    "Technical stack regression: expected exactly four marked stack groups.",
+  );
+});
+
+test("the experience timeline contains exactly three marked entries", async () => {
+  const html = await readHomepage();
+  const timeline = getMarkedList(html, "ol", "data-experience-timeline");
+
+  assert.equal(
+    countMarkedListItems(timeline, "data-experience-entry"),
+    3,
+    "Experience regression: expected exactly three marked timeline entries.",
+  );
+});
+
+test("each experience entry renders one native responsibilities disclosure", async () => {
+  const html = await readHomepage();
+  const timeline = getMarkedList(html, "ol", "data-experience-timeline");
+  const disclosures = [...timeline.matchAll(/<details\b/gi)];
+  const responsibilityLists = [...timeline.matchAll(/<ul\b/gi)];
+
+  assert.equal(
+    disclosures.length,
+    3,
+    "Experience regression: expected one native details disclosure for each experience entry.",
+  );
+  assert.equal(
+    responsibilityLists.length,
+    3,
+    "Experience regression: expected responsibilities to be rendered in one list per experience entry.",
+  );
+});
