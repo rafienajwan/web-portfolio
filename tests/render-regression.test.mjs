@@ -397,6 +397,39 @@ test("the hero keeps its viewport height treatment off compact screens", async (
   );
 });
 
+test("the hero uses an explicit technical fallback until a real portrait exists", async () => {
+  const html = await readHomepage();
+  const mediaSlots = getMarkedElements(html, "aside", "data-hero-media");
+
+  assert.match(
+    html,
+    /Anjas builds[\s\S]*backend systems\./i,
+    "Hero regression: the identity-led editorial headline must remain visible.",
+  );
+  assert.equal(
+    mediaSlots.length,
+    1,
+    `Hero regression: expected one portrait-ready media slot, found ${mediaSlots.length}.`,
+  );
+  assert.equal(
+    getAttribute(mediaSlots[0].openingTag, "data-media-state"),
+    "technical-fallback",
+    "Hero regression: the media slot must declare its temporary technical fallback state.",
+  );
+  assert.doesNotMatch(
+    mediaSlots[0].content,
+    /<img\b/i,
+    "Hero regression: do not insert a portrait image until the real photo is supplied.",
+  );
+
+  const facts = getMarkedList(html, "ul", "data-hero-facts");
+  assert.equal(
+    countMarkedListItems(facts, "data-hero-fact"),
+    3,
+    "Hero regression: expected three concise factual profile details.",
+  );
+});
+
 test("the compact hero stacks actions below 360px without trailing section padding", async () => {
   const source = await readFile(heroSource, "utf8");
 
