@@ -5,7 +5,10 @@ import test from "node:test";
 
 const homepageArtifact = path.resolve(".next/server/app/index.html");
 const globalsCssSource = path.resolve("src/app/globals.css");
+const heroSource = path.resolve("src/components/Hero.tsx");
 const navbarSource = path.resolve("src/components/Navbar.tsx");
+const projectCardSource = path.resolve("src/components/ProjectCard.tsx");
+const projectPreviewSource = path.resolve("src/components/ProjectPreview.tsx");
 const screenVariants = new Set([
   "sm",
   "md",
@@ -207,6 +210,46 @@ test("the marked-list extractor keeps nested lists of the same tag", () => {
   );
 });
 
+test("the homepage uses the CV-backed Anjas identity and contact address", async () => {
+  const html = await readHomepage();
+
+  assert.match(html, /\bAnjas\b/, "Identity regression: expected the Anjas brand name.");
+  assert.match(
+    html,
+    /Rafie Najwan Anjasmara/,
+    "Identity regression: expected the CV-backed full name.",
+  );
+  assert.match(
+    html,
+    /rafie\.anjasmara@gmail\.com/,
+    "Identity regression: expected the CV-backed email address.",
+  );
+  assert.doesNotMatch(
+    html,
+    new RegExp(["Ja", "sss"].join(""), "i"),
+    "Identity regression: the previous brand must not remain in rendered content.",
+  );
+});
+
+test("the homepage avoids generic promotional copy", async () => {
+  const html = await readHomepage();
+
+  for (const phrase of [
+    "AI-powered",
+    "cutting-edge",
+    "game-changing",
+    "next-generation",
+    "revolutionary",
+    "seamless experience",
+  ]) {
+    assert.doesNotMatch(
+      html,
+      new RegExp(phrase, "i"),
+      `Copy regression: remove generic promotional phrase "${phrase}".`,
+    );
+  }
+});
+
 test("homepage elements do not prerender with inline zero opacity", async () => {
   const html = await readHomepage();
 
@@ -293,6 +336,26 @@ test("the hero keeps its viewport height treatment off compact screens", async (
   assert.ok(
     !classes.includes("min-h-[calc(100svh-4rem)]"),
     "Hero regression: compact screens should use content height so the next section is visible.",
+  );
+});
+
+test("the compact hero stacks actions below 360px without trailing section padding", async () => {
+  const source = await readFile(heroSource, "utf8");
+
+  assert.match(
+    source,
+    /\bpb-0\b/,
+    "Hero regression: compact screens should not add padding after the profile.",
+  );
+  assert.equal(
+    source.match(/\bbasis-full\b/g)?.length ?? 0,
+    2,
+    "Hero regression: both actions should stack at full width on the narrowest screens.",
+  );
+  assert.equal(
+    source.match(/min-\[360px\]:basis-\[132px\]/g)?.length ?? 0,
+    2,
+    "Hero regression: both actions should share a row from 360px onward.",
   );
 });
 
@@ -484,6 +547,37 @@ test("each project card owns one accessible project-specific concept preview", a
   }
 });
 
+test("project cards and previews avoid ten-pixel interface copy", async () => {
+  const [cardSource, previewSource] = await Promise.all([
+    readFile(projectCardSource, "utf8"),
+    readFile(projectPreviewSource, "utf8"),
+  ]);
+
+  for (const source of [cardSource, previewSource]) {
+    assert.doesNotMatch(
+      source,
+      /text-\[10px\]/,
+      "Typography regression: project interface copy must remain at least 11px.",
+    );
+  }
+
+  assert.doesNotMatch(
+    cardSource,
+    /\btruncate\b/,
+    "Typography regression: project tags should wrap rather than truncate their text.",
+  );
+  assert.match(
+    previewSource,
+    /\bgrid-cols-4\b[^"\n]*\bgap-0\.5\b[^"\n]*min-\[360px\]:grid-cols-\[1fr_auto_1fr_auto_1fr_auto_1fr\]/,
+    "Typography regression: the compact order flow should reserve enough width for every label.",
+  );
+  assert.match(
+    previewSource,
+    /\bhidden\b[^"\n]*min-\[360px\]:block/,
+    "Typography regression: decorative order-flow arrows should yield space below 360px.",
+  );
+});
+
 test("the principles region contains exactly three marked engineering principles", async () => {
   const html = await readHomepage();
   const principles = getMarkedList(html, "ul", "data-principles-region");
@@ -506,15 +600,54 @@ test("the technical stack contains exactly four marked groups", async () => {
   );
 });
 
-test("the experience timeline contains exactly three marked entries", async () => {
+test("the experience timeline follows the CV in reverse chronological order", async () => {
   const html = await readHomepage();
   const timeline = getMarkedList(html, "ol", "data-experience-timeline");
+  const entries = getMarkedElements(timeline, "li", "data-experience-entry");
 
-  assert.equal(
-    countMarkedListItems(timeline, "data-experience-entry"),
-    3,
-    "Experience regression: expected exactly three marked timeline entries.",
+  assert.deepEqual(
+    entries.map((entry) => getAttribute(entry.openingTag, "data-experience-entry")),
+    ["kamar-pelajar", "flyhigh", "bangkit"],
+    "Experience regression: expected the three CV-backed roles in reverse chronological order.",
   );
+
+  for (const expectedText of [
+    "Kamar Pelajar",
+    "January 2025 - February 2026",
+    "FlyHigh Sinergi Indonesia",
+    "March 2025 - June 2025",
+    "Bangkit Academy",
+    "September 2024 - January 2025",
+  ]) {
+    assert.match(
+      timeline,
+      new RegExp(expectedText),
+      `Experience regression: expected CV text "${expectedText}".`,
+    );
+  }
+});
+
+test("the credential list follows the CV", async () => {
+  const html = await readHomepage();
+  const credentials = getMarkedElements(html, "li", "data-credential");
+
+  assert.deepEqual(
+    credentials.map((entry) => getAttribute(entry.openingTag, "data-credential")),
+    ["google-cloud-badges", "idcamp-backend", "idcamp-data"],
+    "Credential regression: expected all three CV-backed credentials in source order.",
+  );
+
+  for (const expectedText of [
+    "Google Cloud Skills Boost Badges",
+    "IDCamp Back-End Developer Intermediate and Expert Class Awardee",
+    "IDCamp Data Scientist Intermediate and Expert Class Awardee",
+  ]) {
+    assert.match(
+      html,
+      new RegExp(expectedText),
+      `Credential regression: expected CV text "${expectedText}".`,
+    );
+  }
 });
 
 test("each experience entry renders one native responsibilities disclosure", async () => {

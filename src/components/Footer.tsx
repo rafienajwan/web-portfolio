@@ -10,23 +10,23 @@ export default function Footer() {
     <footer className="border-t border-line bg-canvas py-6">
       <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-4 px-5 text-center sm:px-8 md:flex-row md:justify-between md:text-left lg:px-6">
         <div>
-          <p className="text-sm font-semibold text-foreground">Jasss</p>
+          <p className="text-sm font-semibold text-foreground">Anjas</p>
           <p className="mt-1 text-xs text-foreground-muted">
-            Backend developer - Indonesia
+            Backend developer - Surabaya, Indonesia
           </p>
         </div>
 
         <nav aria-label="Footer links" className="flex flex-wrap justify-center gap-x-5">
           <a
-            href="mailto:rafienajwan@gmail.com"
-            aria-label="Email Jasss"
+            href="mailto:rafie.anjasmara@gmail.com"
+            aria-label="Email Anjas"
             className={footerLinkClass}
           >
             <Mail aria-hidden="true" className="h-3.5 w-3.5" />
             Email
           </a>
           <a
-            href="https://linkedin.com/in/rafieanjasmara"
+            href="https://www.linkedin.com/in/rafieanjasmara/"
             target="_blank"
             rel="noopener noreferrer"
             className={footerLinkClass}
@@ -44,7 +44,7 @@ export default function Footer() {
         </nav>
 
         <p className="text-[11px] text-foreground-subtle">
-          &copy; {currentYear} Jasss
+          &copy; {currentYear} Anjas
         </p>
       </div>
     </footer>

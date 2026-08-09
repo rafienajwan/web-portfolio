@@ -3,9 +3,9 @@ import Button from "./Button";
 
 const profileRows = [
   { label: "role", value: '"Backend developer"' },
-  { label: "focus", value: '"APIs, cloud, reliability"' },
-  { label: "stack", value: '["Node.js", "Laravel", "Docker"]' },
-  { label: "based", value: '"Indonesia"' },
+  { label: "focus", value: '"REST APIs and cloud systems"' },
+  { label: "stack", value: '["Go", "Laravel", "Node.js"]' },
+  { label: "based", value: '"Surabaya, Indonesia"' },
 ];
 
 export default function Hero() {
@@ -13,15 +13,15 @@ export default function Hero() {
     <section
       id="hero"
       aria-labelledby="hero-title"
-      className="w-full pb-8 pt-[72px] sm:pb-10 sm:pt-20 lg:flex lg:min-h-[calc(100svh-8rem)] lg:items-center lg:py-14"
+      className="w-full pb-0 pt-[68px] sm:pb-10 sm:pt-20 lg:flex lg:min-h-[calc(100svh-8rem)] lg:items-center lg:py-14"
     >
       <div className="mx-auto w-full max-w-[1120px] px-5 sm:px-8 lg:px-6">
-        <div className="grid gap-5 sm:gap-7 lg:grid-cols-[minmax(0,1.12fr)_minmax(320px,0.88fr)] lg:items-center lg:gap-12">
+        <div className="grid gap-3 sm:gap-7 lg:grid-cols-[minmax(0,1.12fr)_minmax(320px,0.88fr)] lg:items-center lg:gap-12">
           <div className="max-w-[620px]">
             <div className="mb-3 inline-flex min-h-6 items-center gap-2 rounded-full border border-line bg-status-soft px-2.5 py-0.5">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-status" aria-hidden="true" />
               <span className="text-[11px] font-medium text-status sm:text-xs">
-                Available for backend opportunities
+                Open to backend opportunities
               </span>
             </div>
 
@@ -30,24 +30,33 @@ export default function Hero() {
               data-hero-title
               className="text-[38px] font-bold leading-[1.05] text-foreground sm:text-5xl lg:text-[56px]"
             >
-              Jasss<span className="text-action">.</span>
+              Anjas<span className="text-action">.</span>
             </h1>
 
             <p className="mt-1.5 max-w-[620px] text-[22px] font-semibold leading-[1.2] text-foreground-secondary sm:mt-2 sm:text-3xl">
-              Engineering reliable backend systems.
+              Backend APIs and cloud systems.
             </p>
 
             <p className="mt-2.5 max-w-[540px] text-[13px] leading-5 text-foreground-muted sm:mt-3 sm:text-[15px] sm:leading-6">
-              Backend-focused developer building dependable APIs and cloud infrastructure that stay
-              fast, maintainable, and ready to grow.
+              I&apos;m Rafie Najwan Anjasmara, an Informatics graduate with
+              experience using Go, Laravel, Node.js, MySQL, and Google Cloud
+              Platform.
             </p>
 
-            <div className="mt-4 flex w-full flex-row flex-wrap gap-2 sm:w-auto">
-              <Button href="#projects" variant="primary" className="grow basis-[148px] sm:grow-0">
+            <div className="mt-3 flex w-full flex-row flex-wrap gap-2 sm:w-auto">
+              <Button
+                href="#projects"
+                variant="primary"
+                className="grow basis-full min-[360px]:basis-[132px] sm:grow-0"
+              >
                 View My Work
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button href="#contact" variant="secondary" className="grow basis-[148px] sm:grow-0">
+              <Button
+                href="#contact"
+                variant="secondary"
+                className="grow basis-full min-[360px]:basis-[132px] sm:grow-0"
+              >
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 Get in Touch
               </Button>
@@ -70,7 +79,7 @@ export default function Hero() {
               </span>
             </div>
 
-            <div className="min-w-0 px-3 py-3 font-mono text-[11px] leading-[17px] text-foreground-muted sm:px-4 sm:py-3.5 sm:text-xs sm:leading-5">
+            <div className="min-w-0 px-3 py-2 font-mono text-[11px] leading-[17px] text-foreground-muted sm:px-4 sm:py-3.5 sm:text-xs sm:leading-5">
               <div className="text-action">profile {"{"}</div>
               <dl className="mt-1 space-y-0.5 pl-2 sm:pl-3">
                 {profileRows.map((row) => (

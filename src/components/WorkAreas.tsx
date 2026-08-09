@@ -12,12 +12,12 @@ export default function WorkAreas() {
               Working stack
             </p>
             <h2 className="text-2xl font-semibold text-foreground sm:text-[28px]">
-              Technical Ecosystem
+              Technical Stack
             </h2>
           </div>
           <p className="max-w-xl text-sm leading-relaxed text-foreground-muted sm:justify-self-end">
-            Technologies I have used across backend services, databases,
-            deployment, and system integration work.
+            Tools used in the roles listed in my CV and in the public projects
+            shown on this page.
           </p>
         </div>
 

@@ -1,24 +1,24 @@
-import { Braces, Cloud, Lightbulb } from "lucide-react";
+import { Braces, Database, TestTube2 } from "lucide-react";
 import SectionContainer from "./SectionContainer";
 
 const principles = [
   {
-    title: "Backend First",
+    title: "API Contracts",
     description:
-      "Robust API endpoints, efficient queries, maintainable structure, and clean code principles.",
+      "Define routes, validation, authentication, and response contracts before adding complexity.",
     icon: Braces,
   },
   {
-    title: "Cloud-Aware",
+    title: "Data & Access",
     description:
-      "Containerized deployment, infrastructure as code, and optimized cloud architectures.",
-    icon: Cloud,
+      "Model relationships deliberately and keep authorization rules close to business rules.",
+    icon: Database,
   },
   {
-    title: "Product-Minded",
+    title: "Tested Delivery",
     description:
-      "Understanding the business problems to implement technical solutions that scale along with user workflows.",
-    icon: Lightbulb,
+      "Test core flows, document integration points, and keep deployment steps repeatable.",
+    icon: TestTube2,
   },
 ];
 
@@ -29,16 +29,16 @@ export default function About() {
         <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
           <div className="max-w-xl">
             <p className="mb-3 text-[11px] font-semibold uppercase text-action">
-              Engineering principles
+              Background
             </p>
             <h2 className="text-2xl font-semibold leading-tight text-foreground sm:text-[28px]">
-              How I Work
+              Backend Work in Practice
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-foreground-muted sm:text-[15px]">
-              I like working on the part of software that users rarely see but
-              always depend on: APIs, databases, deployment flows, and system
-              reliability. My recent work connects backend services, cloud
-              deployment, and data flows into usable product workflows.
+              My work includes room-management APIs at Kamar Pelajar, Laravel
+              services for a welder career platform at FlyHigh, and backend and
+              cloud integration for BiteWise during Bangkit Academy. I focus on
+              clear API contracts, database structure, and deployment work.
             </p>
           </div>
 

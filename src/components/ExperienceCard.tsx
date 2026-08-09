@@ -9,7 +9,7 @@ interface ExperienceCardProps {
 export default function ExperienceCard({ exp }: ExperienceCardProps) {
   return (
     <li
-      data-experience-entry
+      data-experience-entry={exp.id}
       className="group relative pb-10 pl-8 last:pb-0"
     >
       <span

@@ -6,56 +6,52 @@ export interface Experience {
   description: string;
   bullets: string[];
   tags: string[];
-  type: "internship" | "program" | "independent";
+  type: "internship" | "program";
 }
 
 export const experiences: Experience[] = [
   {
-    id: "flyhigh",
-    role: "Back-End Developer Intern",
-    company: "FlyHigh Sinergi IDN",
-    period: "2025",
+    id: "kamar-pelajar",
+    role: "Backend Developer Intern",
+    company: "Kamar Pelajar",
+    period: "January 2025 - February 2026",
     description:
-      "Worked on backend development in a company project environment, focusing on server-side feature implementation and product-oriented engineering practices.",
+      "Backend internship for a coworking-space room-management platform.",
     bullets: [
-      "Developed backend features using Laravel and PHP-based workflows.",
-      "Translated product requirements into maintainable server-side logic.",
-      "Collaborated with team members on external project delivery.",
-      "Built habits around debugging, code review, and structured implementation.",
+      "Developed core room-management APIs using Go and the Gin framework.",
+      "Collaborated with the Research Team to turn room-management requirements into backend endpoints.",
     ],
-    tags: ["Laravel", "PHP", "Backend Development"],
+    tags: ["Go", "Gin", "RESTful API"],
+    type: "internship",
+  },
+  {
+    id: "flyhigh",
+    role: "Backend Developer Intern",
+    company: "FlyHigh Sinergi Indonesia",
+    period: "March 2025 - June 2025",
+    description:
+      "Backend internship for a welder career platform built with Laravel and MySQL.",
+    bullets: [
+      "Built APIs for JWT authentication, user and certification data, company models and routes, job vacancy controllers, and seeders.",
+      "Implemented role-based access for welder, administrator, and guest workflows.",
+      "Ran functional tests across the platform's backend flows.",
+    ],
+    tags: ["Laravel", "MySQL", "JWT", "Role-Based Access"],
     type: "internship",
   },
   {
     id: "bangkit",
-    role: "Cloud Computing Graduate",
-    company: "Bangkit Academy 2024 Batch 2",
-    period: "2024",
+    role: "Cloud Computing Cohort",
+    company: "Bangkit Academy",
+    period: "September 2024 - January 2025",
     description:
-      "Completed the Cloud Computing learning path and contributed to a product-based capstone project involving backend services, cloud architecture, and cross-platform integration.",
+      "Cloud Computing learning program and BiteWise capstone project.",
     bullets: [
-      "Built RESTful API flows for a health and nutrition product case study.",
-      "Worked with cloud deployment concepts using Google Cloud Platform.",
-      "Collaborated across Cloud Computing, data, and Mobile Development roles.",
-      "Integrated service outputs into application-level workflows.",
+      "Selected as one of 4,636 participants from more than 45,000 applicants and completed the program ahead of schedule.",
+      "Earned five-star ratings on all Dicoding submissions.",
+      "Integrated machine-learning models into a Node.js and Hapi backend, then deployed APIs and cloud infrastructure to Google Cloud Platform for BiteWise.",
     ],
-    tags: ["Google Cloud", "REST API", "Cloud Architecture", "Product Integration"],
+    tags: ["Node.js", "Hapi", "Google Cloud Platform"],
     type: "program",
-  },
-  {
-    id: "independent",
-    role: "Independent Backend & Systems Projects",
-    company: "Academic and Portfolio Work",
-    period: "2022 - Present",
-    description:
-      "Built backend and systems-oriented projects to strengthen API design, database modeling, cloud deployment, and reliability-focused engineering.",
-    bullets: [
-      "Designed backend APIs for e-commerce, healthcare, and discussion-style applications.",
-      "Built Docker-based orchestration concepts for academic experimentation.",
-      "Practiced clean architecture, service separation, and structured documentation.",
-      "Explored reliability, observability, and reproducibility in software systems.",
-    ],
-    tags: ["REST API", "Docker", "FastAPI", "Database Design", "System Reliability"],
-    type: "independent",
   },
 ];

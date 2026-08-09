@@ -1,18 +1,22 @@
-import { Code2, FolderGit2, GraduationCap } from "lucide-react";
+import { Cloud, Code2, Database, ExternalLink } from "lucide-react";
 import SectionContainer from "./SectionContainer";
 import ExperienceCard from "./ExperienceCard";
 import { achievements } from "@/data/achievements";
 import { experiences } from "@/data/experience";
 
-const featuredAchievementIds = ["bangkit-grad", "capstone", "portfolio"] as const;
+const credentialIds = [
+  "google-cloud-badges",
+  "idcamp-backend",
+  "idcamp-data",
+] as const;
 
 const iconByAchievementId = {
-  "bangkit-grad": GraduationCap,
-  capstone: Code2,
-  portfolio: FolderGit2,
-} satisfies Record<(typeof featuredAchievementIds)[number], typeof GraduationCap>;
+  "google-cloud-badges": Cloud,
+  "idcamp-backend": Code2,
+  "idcamp-data": Database,
+} satisfies Record<(typeof credentialIds)[number], typeof Cloud>;
 
-const featuredAchievements = featuredAchievementIds.map((id) => {
+const credentials = credentialIds.map((id) => {
   const achievement = achievements.find((item) => item.id === id);
 
   if (!achievement) {
@@ -32,7 +36,7 @@ export default function ExperienceAndAchievements() {
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1.5fr_0.72fr] lg:gap-16">
           <div>
             <p className="mb-3 text-[11px] font-semibold uppercase text-action">
-              Path so far
+              Professional background
             </p>
             <h2 className="text-2xl font-semibold text-foreground sm:text-[28px]">
               Experience
@@ -45,24 +49,25 @@ export default function ExperienceAndAchievements() {
             </ol>
           </div>
 
-          <aside aria-labelledby="achievements-heading">
+          <aside aria-labelledby="credentials-heading">
             <p className="mb-3 text-[11px] font-semibold uppercase text-project-cyan">
-              Supporting milestones
+              Training and awards
             </p>
             <h2
-              id="achievements-heading"
+              id="credentials-heading"
               className="text-xl font-semibold text-foreground"
             >
-              Achievements
+              Credentials
             </h2>
 
             <ul className="mt-6 border-t border-line">
-              {featuredAchievements.map((item) => {
+              {credentials.map((item) => {
                 const Icon = item.icon;
 
                 return (
                   <li
                     key={item.id}
+                    data-credential={item.id}
                     className="flex gap-3 border-b border-line py-4"
                   >
                     <Icon
@@ -73,9 +78,23 @@ export default function ExperienceAndAchievements() {
                       <h3 className="text-sm font-semibold text-foreground">
                         {item.title}
                       </h3>
+                      <p className="mt-1 text-[11px] font-medium text-project-cyan">
+                        {item.period}
+                      </p>
                       <p className="mt-1 text-xs leading-relaxed text-foreground-muted">
                         {item.description}
                       </p>
+                      {item.href && (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold text-foreground-secondary transition-colors duration-150 hover:text-project-cyan"
+                        >
+                          View public profile
+                          <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                        </a>
+                      )}
                     </div>
                   </li>
                 );

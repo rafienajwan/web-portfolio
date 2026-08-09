@@ -130,9 +130,9 @@ export default function Navbar() {
             ref={logoRef}
             href="#hero"
             className="text-[15px] font-semibold text-foreground transition-colors duration-150 hover:text-action"
-            aria-label="Jasss - back to top"
+            aria-label="Anjas - back to top"
           >
-            Jasss
+            Anjas
           </a>
 
           <div className="hidden items-center gap-7 md:flex">
@@ -152,7 +152,7 @@ export default function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             className="hidden min-h-9 items-center gap-2 rounded-control border border-line-strong bg-surface px-3.5 text-[13px] font-semibold text-foreground-secondary transition-colors duration-150 hover:border-action-border hover:bg-surface-raised hover:text-foreground md:inline-flex"
-            aria-label="View Jasss on GitHub"
+            aria-label="View Anjas on GitHub"
           >
             GitHub
           </a>

@@ -1,38 +1,31 @@
 export interface Achievement {
   id: string;
   title: string;
+  period: string;
   description: string;
+  href?: string;
 }
 
 export const achievements: Achievement[] = [
   {
-    id: "bangkit-grad",
-    title: "Bangkit Academy Cloud Computing Graduate",
-    description:
-      "Completed the Bangkit Academy 2024 Batch 2 Cloud Computing learning path.",
+    id: "google-cloud-badges",
+    title: "Google Cloud Skills Boost Badges",
+    period: "September 2024 - March 2025",
+    description: "Completed hands-on Google Cloud learning paths and badges.",
+    href: "https://www.cloudskillsboost.google/public_profiles/2686f6bd-874d-4263-8664-e3ef03729b83",
   },
   {
-    id: "capstone",
-    title: "Product-Based Capstone Contributor",
+    id: "idcamp-backend",
+    title: "IDCamp Back-End Developer Intermediate and Expert Class Awardee",
+    period: "January 2025 - June 2025",
     description:
-      "Contributed to BiteWise, a health and nutrition product involving backend, cloud, and cross-platform collaboration.",
+      "Awarded access to the Intermediate and Expert Back-End Developer classes.",
   },
   {
-    id: "portfolio",
-    title: "Backend-Focused Public Portfolio",
+    id: "idcamp-data",
+    title: "IDCamp Data Scientist Intermediate and Expert Class Awardee",
+    period: "January 2026 - June 2026",
     description:
-      "Built public repositories covering Laravel, Node.js, FastAPI, Docker, and database systems.",
-  },
-  {
-    id: "orchestrator",
-    title: "Docker Orchestration Thesis Prototype",
-    description:
-      "Developed a lightweight orchestration prototype to explore scheduling, health checks, and self-healing workflows.",
-  },
-  {
-    id: "learning",
-    title: "Continuous Technical Learning",
-    description:
-      "Completed structured learning tracks across backend development, data, cloud, database, and networking foundations.",
+      "Awarded access to the Intermediate and Expert Data Scientist classes.",
   },
 ];

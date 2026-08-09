@@ -30,7 +30,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           <h3 className="min-w-0 text-lg font-semibold leading-tight text-foreground transition-colors duration-200 group-hover:text-action-hover">
             {displayName}
           </h3>
-          <span className="max-w-[48%] shrink-0 truncate rounded-control border border-action-border bg-action-soft px-2 py-1 text-[10px] font-medium text-action">
+          <span className="max-w-[52%] shrink-0 rounded-control border border-action-border bg-action-soft px-2 py-1 text-right text-[11px] font-medium leading-4 text-action [overflow-wrap:anywhere]">
             {projectTags[project.id]}
           </span>
         </div>
@@ -43,7 +43,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           {project.tech.slice(0, 4).map((technology) => (
             <li
               key={technology}
-              className="rounded-control border border-line bg-surface-raised px-2 py-1 text-[10px] text-foreground-secondary"
+              className="rounded-control border border-line bg-surface-raised px-2 py-1 text-[11px] text-foreground-secondary"
             >
               {technology}
             </li>

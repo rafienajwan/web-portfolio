@@ -15,13 +15,13 @@ export default function Contact() {
           </h2>
 
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-foreground-muted">
-            Open to backend engineering roles, collaboration, or conversations
-            about APIs and system design.
+            Open to backend engineering opportunities and project conversations
+            involving APIs, databases, or cloud deployment.
           </p>
 
           <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <Button
-              href="mailto:rafienajwan@gmail.com"
+              href="mailto:rafie.anjasmara@gmail.com"
               id="contact-email"
               variant="primary"
             >
@@ -29,7 +29,7 @@ export default function Contact() {
               Email Me
             </Button>
             <Button
-              href="https://linkedin.com/in/rafieanjasmara"
+              href="https://www.linkedin.com/in/rafieanjasmara/"
               id="contact-linkedin"
               external
               variant="secondary"

@@ -6,35 +6,23 @@ export interface WorkArea {
 
 export const workAreas: WorkArea[] = [
   {
-    id: "backend",
-    title: "Backend Engineering",
-    tags: ["Node.js", "Express.js", "Laravel", "FastAPI", "Go / Gin"],
+    id: "languages",
+    title: "Languages & Runtimes",
+    tags: ["Node.js", "Go", "PHP", "Python"],
   },
   {
-    id: "database",
-    title: "Database & Data Flow",
-    tags: ["MySQL", "PostgreSQL", "MongoDB", "Redis", "Data Modeling"],
+    id: "frameworks",
+    title: "Backend Frameworks",
+    tags: ["Laravel", "Hapi", "Gin", "Express.js", "FastAPI"],
   },
   {
-    id: "cloud",
-    title: "Cloud & Deployment",
-    tags: [
-      "Google Cloud Platform",
-      "Docker",
-      "Nginx",
-      "GitHub Actions",
-      "API Deployment",
-    ],
+    id: "data-apis",
+    title: "Data & APIs",
+    tags: ["MySQL", "PostgreSQL", "Redis", "RESTful APIs", "JWT"],
   },
   {
-    id: "integration",
-    title: "Systems & Integration",
-    tags: [
-      "Service Integration",
-      "API Workflows",
-      "Data Analysis",
-      "Product Experimentation",
-      "System Observability",
-    ],
+    id: "cloud-delivery",
+    title: "Cloud & Delivery",
+    tags: ["Google Cloud Platform", "Docker", "Nginx", "GitHub Actions"],
   },
 ];
