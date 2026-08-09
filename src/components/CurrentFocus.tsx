@@ -1,3 +1,6 @@
+import SectionContainer from "./SectionContainer";
+import SectionHeading from "./SectionHeading";
+
 const focusRows = [
   { label: "Learning", value: "Kubernetes, system design, and Go" },
   { label: "Building", value: "A Docker orchestration thesis prototype" },
@@ -7,36 +10,38 @@ const focusRows = [
 
 export default function CurrentFocus() {
   return (
-    <div
-      className="bg-canvas py-14 sm:py-16"
-    >
-      <div className="mx-auto grid max-w-[1180px] gap-8 px-5 sm:px-8 lg:grid-cols-[0.72fr_1.28fr] lg:items-start lg:gap-14 lg:px-0">
-        <div>
-          <p className="mb-3 text-[11px] font-semibold uppercase text-status">
-            Right now
-          </p>
-          <h2 className="text-2xl font-semibold text-foreground sm:text-[28px]">
-            Current Focus
-          </h2>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-foreground-muted">
-            The systems topics and practical work shaping my current learning.
-          </p>
-        </div>
+    <SectionContainer className="pb-12 sm:pb-14 lg:pb-16">
+      <SectionHeading
+        index="01"
+        eyebrow="Right now"
+        title="Focused on backend systems."
+        subtitle="The practical work and systems topics shaping what I am learning and building now."
+      />
 
-        <dl className="border-t border-line">
+      <div className="grid gap-9 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-12 lg:grid-cols-[5rem_minmax(0,0.72fr)_minmax(0,1.28fr)]">
+        <span className="hidden font-mono text-xs text-foreground-subtle lg:block">
+          NOW
+        </span>
+        <p className="max-w-md text-xl font-semibold leading-snug text-foreground-secondary sm:text-2xl">
+          Learning the infrastructure behind dependable API delivery, then
+          applying it in small, testable systems.
+        </p>
+
+        <dl data-focus-region className="border-t border-line">
           {focusRows.map((row) => (
             <div
               key={row.label}
-              className="grid gap-1 border-b border-line py-4 sm:grid-cols-[9rem_1fr] sm:gap-5"
+              data-focus-row
+              className="grid gap-1 border-b border-line py-4 sm:grid-cols-[8rem_1fr] sm:gap-5"
             >
-              <dt className="text-sm font-semibold text-foreground-secondary">
+              <dt className="text-xs font-semibold uppercase text-foreground-subtle">
                 {row.label}
               </dt>
               <dd
                 className={
                   row.status
-                    ? "flex items-center gap-2 text-sm text-status"
-                    : "text-sm text-foreground-muted"
+                    ? "flex items-center gap-2 text-sm font-medium text-status"
+                    : "text-sm text-foreground-secondary"
                 }
               >
                 {row.status && (
@@ -51,6 +56,6 @@ export default function CurrentFocus() {
           ))}
         </dl>
       </div>
-    </div>
+    </SectionContainer>
   );
 }

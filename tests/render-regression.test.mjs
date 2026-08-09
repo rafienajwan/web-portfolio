@@ -8,6 +8,8 @@ const globalsCssSource = path.resolve("src/app/globals.css");
 const pageSource = path.resolve("src/app/page.tsx");
 const heroSource = path.resolve("src/components/Hero.tsx");
 const navbarSource = path.resolve("src/components/Navbar.tsx");
+const currentFocusSource = path.resolve("src/components/CurrentFocus.tsx");
+const workAreasSource = path.resolve("src/components/WorkAreas.tsx");
 const sectionContainerSource = path.resolve("src/components/SectionContainer.tsx");
 const sectionHeadingSource = path.resolve("src/components/SectionHeading.tsx");
 const projectCardSource = path.resolve("src/components/ProjectCard.tsx");
@@ -677,6 +679,31 @@ test("the technical stack contains exactly four marked groups", async () => {
     countMarkedListItems(stack, "data-stack-group"),
     4,
     "Technical stack regression: expected exactly four marked stack groups.",
+  );
+});
+
+test("the Now section combines current work and an editorial stack list", async () => {
+  const html = await readHomepage();
+  const [focusSource, stackSource] = await Promise.all([
+    readFile(currentFocusSource, "utf8"),
+    readFile(workAreasSource, "utf8"),
+  ]);
+  const focus = getMarkedList(html, "dl", "data-focus-region");
+
+  assert.match(
+    focusSource,
+    /<SectionHeading\s+index="01"/,
+    "Now regression: Current Focus must own the 01 section heading.",
+  );
+  assert.equal(
+    getMarkedElements(focus, "div", "data-focus-row").length,
+    4,
+    "Now regression: expected four current-focus rows.",
+  );
+  assert.doesNotMatch(
+    stackSource,
+    /TechPill/,
+    "Now regression: the editorial stack should use readable text lists, not pill components.",
   );
 });
 
