@@ -12,6 +12,8 @@ const currentFocusSource = path.resolve("src/components/CurrentFocus.tsx");
 const workAreasSource = path.resolve("src/components/WorkAreas.tsx");
 const experienceSectionSource = path.resolve("src/components/ExperienceAndAchievements.tsx");
 const experienceCardSource = path.resolve("src/components/ExperienceCard.tsx");
+const contactSource = path.resolve("src/components/Contact.tsx");
+const footerSource = path.resolve("src/components/Footer.tsx");
 const sectionContainerSource = path.resolve("src/components/SectionContainer.tsx");
 const sectionHeadingSource = path.resolve("src/components/SectionHeading.tsx");
 const projectCardSource = path.resolve("src/components/ProjectCard.tsx");
@@ -828,5 +830,40 @@ test("each experience entry renders one native responsibilities disclosure", asy
     responsibilityLists.length,
     3,
     "Experience regression: expected responsibilities to be rendered in one list per experience entry.",
+  );
+});
+
+test("contact closes the editorial sequence with one primary email action", async () => {
+  const html = await readHomepage();
+  const [contact, footer] = await Promise.all([
+    readFile(contactSource, "utf8"),
+    readFile(footerSource, "utf8"),
+  ]);
+  const emailLinks = getMarkedElements(html, "a", "data-primary-contact");
+
+  assert.match(
+    contact,
+    /<SectionHeading\s+index="04"/,
+    "Contact layout regression: the section must own the 04 heading.",
+  );
+  assert.doesNotMatch(
+    contact,
+    /import Button/,
+    "Contact layout regression: the editorial contact section should not render a button row.",
+  );
+  assert.equal(
+    emailLinks.length,
+    1,
+    `Contact regression: expected one marked primary email link, found ${emailLinks.length}.`,
+  );
+  assert.equal(
+    getAttribute(emailLinks[0].openingTag, "href"),
+    "mailto:rafie.anjasmara@gmail.com",
+    "Contact regression: the primary action must use the CV-backed email address.",
+  );
+  assert.doesNotMatch(
+    footer,
+    /Footer links/,
+    "Footer regression: social links should live in Contact rather than be duplicated in the footer.",
   );
 });
