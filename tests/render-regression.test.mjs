@@ -10,6 +10,8 @@ const heroSource = path.resolve("src/components/Hero.tsx");
 const navbarSource = path.resolve("src/components/Navbar.tsx");
 const currentFocusSource = path.resolve("src/components/CurrentFocus.tsx");
 const workAreasSource = path.resolve("src/components/WorkAreas.tsx");
+const experienceSectionSource = path.resolve("src/components/ExperienceAndAchievements.tsx");
+const experienceCardSource = path.resolve("src/components/ExperienceCard.tsx");
 const sectionContainerSource = path.resolve("src/components/SectionContainer.tsx");
 const sectionHeadingSource = path.resolve("src/components/SectionHeading.tsx");
 const projectCardSource = path.resolve("src/components/ProjectCard.tsx");
@@ -760,6 +762,32 @@ test("the experience timeline follows the CV in reverse chronological order", as
       `Experience regression: expected CV text "${expectedText}".`,
     );
   }
+});
+
+test("experience entries use the numbered editorial treatment", async () => {
+  const html = await readHomepage();
+  const timeline = getMarkedList(html, "ol", "data-experience-timeline");
+  const entries = getMarkedElements(timeline, "li", "data-experience-entry");
+  const [sectionSource, cardSource] = await Promise.all([
+    readFile(experienceSectionSource, "utf8"),
+    readFile(experienceCardSource, "utf8"),
+  ]);
+
+  assert.match(
+    sectionSource,
+    /<SectionHeading\s+index="03"/,
+    "Experience layout regression: the section must own the 03 heading.",
+  );
+  assert.deepEqual(
+    entries.map((entry) => getAttribute(entry.openingTag, "data-experience-index")),
+    ["01", "02", "03"],
+    "Experience layout regression: roles must keep their editorial sequence.",
+  );
+  assert.doesNotMatch(
+    cardSource,
+    /TechPill/,
+    "Experience layout regression: technology should be readable text, not decorative pills.",
+  );
 });
 
 test("the credential list follows the CV", async () => {
