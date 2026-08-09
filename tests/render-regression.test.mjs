@@ -5,8 +5,11 @@ import test from "node:test";
 
 const homepageArtifact = path.resolve(".next/server/app/index.html");
 const globalsCssSource = path.resolve("src/app/globals.css");
+const pageSource = path.resolve("src/app/page.tsx");
 const heroSource = path.resolve("src/components/Hero.tsx");
 const navbarSource = path.resolve("src/components/Navbar.tsx");
+const sectionContainerSource = path.resolve("src/components/SectionContainer.tsx");
+const sectionHeadingSource = path.resolve("src/components/SectionHeading.tsx");
 const projectCardSource = path.resolve("src/components/ProjectCard.tsx");
 const projectPreviewSource = path.resolve("src/components/ProjectPreview.tsx");
 const screenVariants = new Set([
@@ -248,6 +251,61 @@ test("the homepage avoids generic promotional copy", async () => {
       `Copy regression: remove generic promotional phrase "${phrase}".`,
     );
   }
+});
+
+test("the homepage follows the compact editorial section order", async () => {
+  const source = await readFile(pageSource, "utf8");
+  const markers = ["<Hero", 'id="now"', "<FeaturedProjects", "<ExperienceAndAchievements", "<Contact"];
+  const positions = markers.map((marker) => source.indexOf(marker));
+
+  assert.ok(
+    positions.every((position) => position >= 0),
+    "Editorial foundation: expected Hero, Now, Work, Experience, and Contact in the page composition.",
+  );
+  assert.deepEqual(
+    positions,
+    [...positions].sort((left, right) => left - right),
+    "Editorial foundation: sections must follow Hero, Now, Work, Experience, and Contact order.",
+  );
+  assert.doesNotMatch(
+    source,
+    /<About\b/,
+    "Editorial foundation: the standalone About block should not interrupt the compact section flow.",
+  );
+});
+
+test("the navigation points only to the four editorial sections", async () => {
+  const source = await readFile(navbarSource, "utf8");
+  const hrefs = [...source.matchAll(/\{ href: "(#[^"]+)", label:/g)].map((match) => match[1]);
+
+  assert.deepEqual(
+    hrefs,
+    ["#now", "#projects", "#experience", "#contact"],
+    "Editorial foundation: navigation should match the four numbered content sections.",
+  );
+});
+
+test("shared section primitives expose editorial markers", async () => {
+  const [containerSource, headingSource] = await Promise.all([
+    readFile(sectionContainerSource, "utf8"),
+    readFile(sectionHeadingSource, "utf8"),
+  ]);
+
+  assert.match(
+    containerSource,
+    /data-editorial-section/,
+    "Editorial foundation: shared section containers need a stable render marker.",
+  );
+  assert.match(
+    headingSource,
+    /index:\s*string/,
+    "Editorial foundation: shared headings must require a section index.",
+  );
+  assert.match(
+    headingSource,
+    /data-section-index/,
+    "Editorial foundation: section indices need a stable render marker.",
+  );
 });
 
 test("homepage elements do not prerender with inline zero opacity", async () => {
@@ -575,17 +633,6 @@ test("project cards and previews avoid ten-pixel interface copy", async () => {
     previewSource,
     /\bhidden\b[^"\n]*min-\[360px\]:block/,
     "Typography regression: decorative order-flow arrows should yield space below 360px.",
-  );
-});
-
-test("the principles region contains exactly three marked engineering principles", async () => {
-  const html = await readHomepage();
-  const principles = getMarkedList(html, "ul", "data-principles-region");
-
-  assert.equal(
-    countMarkedListItems(principles, "data-engineering-principle"),
-    3,
-    "About regression: expected exactly three engineering principles inside the marked principles region.",
   );
 });
 

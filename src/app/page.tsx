@@ -1,6 +1,5 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import About from "@/components/About";
 import WorkAreas from "@/components/WorkAreas";
 import FeaturedProjects from "@/components/FeaturedProjects";
 import ExperienceAndAchievements from "@/components/ExperienceAndAchievements";
@@ -14,11 +13,12 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <About />
-        <WorkAreas />
+        <div id="now">
+          <CurrentFocus />
+          <WorkAreas />
+        </div>
         <FeaturedProjects />
         <ExperienceAndAchievements />
-        <CurrentFocus />
         <Contact />
       </main>
       <Footer />

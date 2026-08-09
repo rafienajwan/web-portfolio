@@ -8,10 +8,9 @@ const focusRows = [
 export default function CurrentFocus() {
   return (
     <div
-      className="border-y border-line bg-surface-low py-14 sm:py-16"
-      id="focus"
+      className="bg-canvas py-14 sm:py-16"
     >
-      <div className="mx-auto grid max-w-[1120px] gap-8 px-5 sm:px-8 lg:grid-cols-[0.72fr_1.28fr] lg:items-start lg:gap-14 lg:px-6">
+      <div className="mx-auto grid max-w-[1180px] gap-8 px-5 sm:px-8 lg:grid-cols-[0.72fr_1.28fr] lg:items-start lg:gap-14 lg:px-0">
         <div>
           <p className="mb-3 text-[11px] font-semibold uppercase text-status">
             Right now

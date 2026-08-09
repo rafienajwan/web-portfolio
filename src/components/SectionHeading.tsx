@@ -1,31 +1,48 @@
 interface SectionHeadingProps {
-  label?: string;
+  index: string;
+  eyebrow?: string;
   title: string;
   subtitle?: string;
   className?: string;
 }
 
 export default function SectionHeading({
-  label,
+  index,
+  eyebrow,
   title,
   subtitle,
   className = "",
 }: SectionHeadingProps) {
   return (
-    <div className={`mb-9 lg:mb-11 ${className}`}>
-      {label && (
-        <p className="mb-3 text-[11px] font-semibold uppercase text-action">
-          {label}
-        </p>
-      )}
-      <h2 className="text-2xl font-semibold leading-tight text-foreground sm:text-[28px]">
-        {title}
-      </h2>
-      {subtitle && (
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-foreground-muted sm:text-[15px]">
-          {subtitle}
-        </p>
-      )}
-    </div>
+    <header
+      data-section-heading
+      className={`mb-10 grid gap-5 sm:grid-cols-[5rem_minmax(0,1fr)] lg:mb-14 ${className}`}
+    >
+      <p
+        data-section-index
+        className="font-mono text-xs font-semibold text-action"
+      >
+        {index} /
+      </p>
+
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.72fr)] lg:items-end lg:gap-12">
+        <div>
+          {eyebrow && (
+            <p className="mb-2 text-[11px] font-semibold uppercase text-foreground-muted">
+              {eyebrow}
+            </p>
+          )}
+          <h2 className="text-3xl font-semibold leading-tight text-foreground sm:text-[38px]">
+            {title}
+          </h2>
+        </div>
+
+        {subtitle && (
+          <p className="max-w-xl text-sm leading-relaxed text-foreground-muted sm:text-[15px] lg:justify-self-end">
+            {subtitle}
+          </p>
+        )}
+      </div>
+    </header>
   );
 }

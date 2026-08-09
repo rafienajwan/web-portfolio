@@ -10,8 +10,10 @@ export default function FeaturedProjects() {
     <div className="border-y border-line bg-surface-low">
       <SectionContainer id="projects">
         <SectionHeading
-          title="Featured Projects"
-          subtitle="Selected work from academic, program, and independent projects."
+          index="02"
+          eyebrow="Selected work"
+          title="Built with a clear job to do."
+          subtitle="Backend and cloud projects with public repositories, concrete implementation details, and documented technical scope."
         />
 
         <div className="grid items-stretch gap-6 md:grid-cols-2">

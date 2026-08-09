@@ -4,7 +4,7 @@ import { workAreas } from "@/data/workAreas";
 
 export default function WorkAreas() {
   return (
-    <div className="border-y border-line bg-surface-low" id="work">
+    <div className="bg-surface-low">
       <SectionContainer className="py-14 lg:py-16">
         <div className="mb-8 grid gap-3 sm:grid-cols-[0.8fr_1.2fr] sm:items-end">
           <div>

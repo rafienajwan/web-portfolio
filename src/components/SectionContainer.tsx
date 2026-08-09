@@ -14,7 +14,8 @@ export default function SectionContainer({
   return (
     <section
       id={id}
-      className={`mx-auto w-full min-w-0 max-w-[1120px] px-5 py-16 sm:px-8 sm:py-20 lg:px-6 lg:py-24 ${className}`}
+      data-editorial-section
+      className={`mx-auto w-full min-w-0 max-w-[1180px] border-t border-line px-5 py-16 sm:px-8 sm:py-20 lg:px-0 lg:py-24 ${className}`}
     >
       {children}
     </section>

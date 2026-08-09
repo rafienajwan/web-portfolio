@@ -6,32 +6,32 @@
 :root {
   color-scheme: dark;
 
-  --canvas: #0b0f14;
-  --surface-low: #10151c;
-  --surface: #151b24;
-  --surface-raised: #1b2330;
-  --surface-strong: #222c3a;
+  --canvas: #0d0f0e;
+  --surface-low: #111411;
+  --surface: #161a16;
+  --surface-raised: #1c211c;
+  --surface-strong: #252b25;
 
-  --foreground: #f3f5f7;
-  --foreground-secondary: #c9d0da;
-  --foreground-muted: #929dab;
-  --foreground-subtle: #7c8999;
+  --foreground: #f3f1e8;
+  --foreground-secondary: #d2d0c6;
+  --foreground-muted: #a09f96;
+  --foreground-subtle: #8b8b83;
 
-  --action: #b69af8;
-  --action-hover: #c9b5ff;
-  --action-strong: #8f72e6;
-  --action-soft: rgba(182, 154, 248, 0.11);
-  --action-border: rgba(182, 154, 248, 0.28);
-  --action-contrast: #11141a;
+  --action: #d7ff64;
+  --action-hover: #e4ff91;
+  --action-strong: #a9cb40;
+  --action-soft: rgba(215, 255, 100, 0.08);
+  --action-border: rgba(215, 255, 100, 0.28);
+  --action-contrast: #11140d;
 
-  --status: #52d6a1;
-  --status-soft: rgba(82, 214, 161, 0.11);
-  --project-cyan: #56c7e8;
-  --project-blue: #78a9ff;
+  --status: #74d7a4;
+  --status-soft: rgba(116, 215, 164, 0.1);
+  --project-cyan: #75cdda;
+  --project-blue: #8caef2;
 
   --line: rgba(235, 240, 247, 0.08);
   --line-strong: rgba(235, 240, 247, 0.14);
-  --focus-ring: #d8c9ff;
+  --focus-ring: #e4ff91;
 
   --control-radius: 0.5rem;
   --card-radius: 0.5rem;
@@ -148,7 +148,7 @@
   }
 
   ::selection {
-    background-color: rgba(182, 154, 248, 0.28);
+    background-color: rgba(215, 255, 100, 0.24);
     color: var(--foreground);
   }
 

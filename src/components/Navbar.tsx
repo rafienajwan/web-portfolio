@@ -4,10 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 
 const navLinks = [
-  { href: "#about", label: "About" },
+  { href: "#now", label: "Now" },
   { href: "#projects", label: "Work" },
   { href: "#experience", label: "Experience" },
-  { href: "#focus", label: "Focus" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -120,16 +119,16 @@ export default function Navbar() {
     <>
       <header
         data-navigation-shell
-        className="fixed inset-x-0 top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md"
+        className="fixed inset-x-0 top-0 z-30 border-b border-line bg-canvas/92 backdrop-blur-md"
       >
         <nav
-          className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between px-5 sm:px-8 lg:px-6"
+          className="mx-auto flex h-16 w-full max-w-[1180px] items-center justify-between px-5 sm:px-8 lg:px-0"
           aria-label="Main navigation"
         >
           <a
             ref={logoRef}
             href="#hero"
-            className="text-[15px] font-semibold text-foreground transition-colors duration-150 hover:text-action"
+            className="text-[15px] font-bold text-foreground transition-colors duration-150 hover:text-action"
             aria-label="Anjas - back to top"
           >
             Anjas
