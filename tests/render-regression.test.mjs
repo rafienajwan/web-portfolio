@@ -454,6 +454,16 @@ test("the compact hero stacks actions below 360px without trailing section paddi
     2,
     "Hero regression: both actions should share a row from 360px onward.",
   );
+  assert.match(
+    source,
+    /data-hero-facts[\s\S]{0,160}className="[^"]*hidden[^"]*sm:grid/,
+    "Hero regression: secondary facts should yield vertical space on compact screens.",
+  );
+  assert.match(
+    source,
+    /data-hero-media[\s\S]{0,320}min-h-\[132px\][^"\n]*min-\[360px\]:min-h-\[150px\]/,
+    "Hero regression: the technical fallback should use a compact, stable mobile height.",
+  );
 });
 
 test("the mobile backdrop is stacked above the persistent navigation shell", async () => {
