@@ -4,63 +4,70 @@ import ProjectPreview from "./ProjectPreview";
 
 interface ProjectCardProps {
   project: Project;
+  index: number;
 }
 
-const projectTags: Record<ProjectId, string> = {
+const projectKinds: Record<ProjectId, string> = {
   bitewise: "Bangkit capstone",
-  floou: "Laravel REST API",
-  medic: "Multi-vendor marketplace",
+  floou: "Laravel API",
+  medic: "Marketplace system",
   orchestrator: "Thesis prototype",
 };
 
-export default function ProjectCard({ project }: ProjectCardProps) {
+export default function ProjectCard({ project, index }: ProjectCardProps) {
   const displayName = project.name.split(/\s(?:-|--|\u2014)\s/)[0];
+  const projectIndex = String(index + 1).padStart(2, "0");
 
   return (
     <article
-      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface transition-colors duration-200 hover:border-action-border"
+      className="group flex min-w-0 flex-col border-t border-line pt-5"
       data-project-card={project.id}
+      data-project-index={projectIndex}
     >
-      <div className="w-full border-b border-line">
+      <div className="mb-5 flex items-center justify-between gap-4 font-mono text-[11px] uppercase">
+        <span className="font-semibold text-action">{projectIndex} /</span>
+        <span className="text-right text-foreground-subtle">
+          {projectKinds[project.id]}
+        </span>
+      </div>
+
+      <div className="w-full overflow-hidden rounded-card border border-line-strong bg-surface">
         <ProjectPreview projectId={project.id} />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
-        <div className="flex min-w-0 items-start justify-between gap-3">
-          <h3 className="min-w-0 text-lg font-semibold leading-tight text-foreground transition-colors duration-200 group-hover:text-action-hover">
+      <div className="flex min-w-0 flex-1 flex-col pt-6">
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="text-2xl font-semibold leading-tight text-foreground transition-colors duration-200 group-hover:text-action-hover sm:text-[28px]">
             {displayName}
           </h3>
-          <span className="max-w-[52%] shrink-0 rounded-control border border-action-border bg-action-soft px-2 py-1 text-right text-[11px] font-medium leading-4 text-action [overflow-wrap:anywhere]">
-            {projectTags[project.id]}
-          </span>
+          <ArrowUpRight
+            className="mt-1 h-5 w-5 shrink-0 text-foreground-subtle transition-colors duration-200 group-hover:text-action"
+            aria-hidden="true"
+          />
         </div>
 
-        <p className="mt-3 text-sm leading-relaxed text-foreground-muted">
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-foreground-muted">
           {project.summary}
         </p>
 
-        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={`${displayName} technologies`}>
-          {project.tech.slice(0, 4).map((technology) => (
-            <li
-              key={technology}
-              className="rounded-control border border-line bg-surface-raised px-2 py-1 text-[11px] text-foreground-secondary"
-            >
-              {technology}
-            </li>
-          ))}
-        </ul>
+        <p className="mt-4 text-xs leading-relaxed text-foreground-secondary">
+          <span className="mr-2 font-semibold uppercase text-foreground-subtle">
+            Stack
+          </span>
+          {project.tech.join(", ")}
+        </p>
 
-        <div className="mt-5 hidden gap-5 border-t border-line pt-4 md:grid md:grid-cols-2">
-          <div>
-            <p className="mb-1.5 text-xs font-semibold text-foreground-secondary">
+        <div className="mt-6 grid gap-5 border-t border-line pt-5 sm:grid-cols-2">
+          <div data-project-detail>
+            <p className="mb-2 text-[11px] font-semibold uppercase text-foreground-subtle">
               What I built
             </p>
             <p className="text-xs leading-relaxed text-foreground-muted">
               {project.built}
             </p>
           </div>
-          <div>
-            <p className="mb-1.5 text-xs font-semibold text-foreground-secondary">
+          <div data-project-detail>
+            <p className="mb-2 text-[11px] font-semibold uppercase text-foreground-subtle">
               What I learned
             </p>
             <p className="text-xs leading-relaxed text-foreground-muted">
@@ -75,10 +82,10 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           rel="noopener noreferrer"
           id={`project-repo-${project.id}`}
           aria-label={`View ${project.name} on GitHub`}
-          className="mt-5 inline-flex w-fit items-center gap-1.5 rounded-control text-xs font-semibold text-foreground-secondary transition-colors duration-200 hover:text-action focus-visible:text-action"
+          className="mt-6 inline-flex w-fit items-center gap-2 border-b border-line-strong pb-1 text-xs font-semibold text-foreground-secondary transition-colors duration-200 hover:border-action hover:text-action focus-visible:text-action"
         >
-          View source repository
-          <ArrowUpRight className="h-3.5 w-3.5" />
+          Source repository
+          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </div>
     </article>

@@ -7,7 +7,7 @@ export default function FeaturedProjects() {
   const featured = projects.filter((p) => p.featured);
 
   return (
-    <div className="border-y border-line bg-surface-low">
+    <div className="bg-canvas">
       <SectionContainer id="projects">
         <SectionHeading
           index="02"
@@ -16,9 +16,9 @@ export default function FeaturedProjects() {
           subtitle="Backend and cloud projects with public repositories, concrete implementation details, and documented technical scope."
         />
 
-        <div className="grid items-stretch gap-6 md:grid-cols-2">
-          {featured.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+        <div className="grid items-start gap-x-8 gap-y-14 md:grid-cols-2 lg:gap-x-12 lg:gap-y-20">
+          {featured.map((project, index) => (
+            <ProjectCard key={project.id} project={project} index={index} />
           ))}
         </div>
       </SectionContainer>

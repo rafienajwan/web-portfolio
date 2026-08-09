@@ -671,6 +671,34 @@ test("project cards and previews avoid ten-pixel interface copy", async () => {
   );
 });
 
+test("project cards render numbered editorial case-study details", async () => {
+  const html = await readHomepage();
+  const cards = getMarkedElements(html, "article", "data-project-card");
+
+  assert.deepEqual(
+    cards.map((card) => getAttribute(card.openingTag, "data-project-index")),
+    ["01", "02", "03", "04"],
+    "Project layout regression: projects must keep their editorial sequence.",
+  );
+
+  for (const card of cards) {
+    const details = getMarkedElements(card.content, "div", "data-project-detail");
+
+    assert.equal(
+      details.length,
+      2,
+      "Project layout regression: every project must show both built and learned details.",
+    );
+    for (const detail of details) {
+      const classes = (getAttribute(detail.openingTag, "class") ?? "").split(/\s+/);
+      assert.ok(
+        !classes.includes("hidden"),
+        "Project layout regression: case-study details must not be hidden on compact screens.",
+      );
+    }
+  }
+});
+
 test("the technical stack contains exactly four marked groups", async () => {
   const html = await readHomepage();
   const stack = getMarkedList(html, "ul", "data-stack-region");
