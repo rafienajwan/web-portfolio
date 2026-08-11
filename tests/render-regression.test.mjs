@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
@@ -282,6 +282,16 @@ test("the homepage follows the compact editorial section order", async () => {
     /<CurrentFocus\b|<WorkAreas\b|id="now"/,
     "Hybrid foundation: stack content should live with Experience instead of a separate Now section.",
   );
+});
+
+test("retired template components are absent from the source tree", async () => {
+  for (const file of ["CurrentFocus.tsx", "WorkAreas.tsx", "TechPill.tsx"]) {
+    await assert.rejects(
+      access(path.resolve("src/components", file)),
+      { code: "ENOENT" },
+      `Source cleanup regression: ${file} must not remain as unused template code.`,
+    );
+  }
 });
 
 test("the navigation points only to the four editorial sections", async () => {
