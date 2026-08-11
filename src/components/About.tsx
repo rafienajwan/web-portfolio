@@ -1,74 +1,78 @@
-import { Braces, Database, TestTube2 } from "lucide-react";
+import Image from "next/image";
+import { Braces, CloudCog } from "lucide-react";
 import SectionContainer from "./SectionContainer";
 
-const principles = [
+const workProfiles = [
   {
-    title: "API Contracts",
+    title: "Backend Development",
     description:
-      "Define routes, validation, authentication, and response contracts before adding complexity.",
+      "REST APIs, authentication, relational data, and business workflows built with Go, Laravel, and Node.js.",
     icon: Braces,
   },
   {
-    title: "Data & Access",
+    title: "Cloud & Delivery",
     description:
-      "Model relationships deliberately and keep authorization rules close to business rules.",
-    icon: Database,
-  },
-  {
-    title: "Tested Delivery",
-    description:
-      "Test core flows, document integration points, and keep deployment steps repeatable.",
-    icon: TestTube2,
+      "Containerized services and deployment work using Docker, Google Cloud Platform, Nginx, and GitHub Actions.",
+    icon: CloudCog,
   },
 ];
 
 export default function About() {
   return (
-    <div className="bg-canvas" id="about">
+    <div id="about" className="bg-surface-low">
       <SectionContainer>
-        <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
-          <div className="max-w-xl">
-            <p className="mb-3 text-[11px] font-semibold uppercase text-action">
-              Background
-            </p>
-            <h2 className="text-2xl font-semibold leading-tight text-foreground sm:text-[28px]">
-              Backend Work in Practice
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-foreground-muted sm:text-[15px]">
-              My work includes room-management APIs at Kamar Pelajar, Laravel
-              services for a welder career platform at FlyHigh, and backend and
-              cloud integration for BiteWise during Bangkit Academy. I focus on
-              clear API contracts, database structure, and deployment work.
-            </p>
-          </div>
-
-          <ul
-            data-principles-region
-            className="border-y border-line sm:grid sm:grid-cols-3"
+        <div className="grid gap-10 lg:grid-cols-[minmax(280px,0.78fr)_minmax(0,1.22fr)] lg:items-center lg:gap-16">
+          <figure
+            data-about-visual
+            className="mx-auto flex min-h-[260px] w-full max-w-[400px] items-end justify-center border-b border-line"
           >
-            {principles.map((item) => {
-              const Icon = item.icon;
+            <Image
+              src="/assets/portfolio/about-character.png"
+              alt="Temporary illustration of Anjas working on a laptop"
+              width={562}
+              height={562}
+              unoptimized
+              className="max-h-[300px] w-auto object-contain sm:max-h-[360px]"
+            />
+          </figure>
 
-              return (
-                <li
-                  key={item.title}
-                  data-engineering-principle
-                  className="border-b border-line py-6 last:border-b-0 sm:border-b-0 sm:border-r sm:px-6 sm:last:border-r-0 sm:first:pl-0 sm:last:pr-0"
-                >
-                  <Icon
-                    aria-hidden="true"
-                    className="mb-5 h-5 w-5 text-action"
-                  />
-                  <h3 className="text-[15px] font-semibold text-foreground">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-foreground-muted">
-                    {item.description}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
+          <div>
+            <p className="text-xs font-semibold uppercase text-action">About</p>
+            <h2 className="mt-3 max-w-2xl text-3xl font-semibold leading-tight text-foreground sm:text-[40px]">
+              Backend work from API contracts to deployment.
+            </h2>
+            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-foreground-muted sm:text-[15px]">
+              I&apos;m Rafie Najwan Anjasmara, an Informatics graduate with
+              experience across room-management APIs, a career-platform
+              backend, and cloud integration for the BiteWise capstone.
+            </p>
+
+            <ul className="mt-8 border-t border-line">
+              {workProfiles.map((profile) => {
+                const Icon = profile.icon;
+
+                return (
+                  <li
+                    key={profile.title}
+                    data-about-strength
+                    className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-4 border-b border-line py-5"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-card border border-line-strong bg-surface text-action">
+                      <Icon aria-hidden="true" className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <h3 className="text-base font-semibold text-foreground">
+                        {profile.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-foreground-muted">
+                        {profile.description}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       </SectionContainer>
     </div>

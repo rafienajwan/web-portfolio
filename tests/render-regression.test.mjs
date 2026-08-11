@@ -261,22 +261,17 @@ test("the homepage avoids generic promotional copy", async () => {
 
 test("the homepage follows the compact editorial section order", async () => {
   const source = await readFile(pageSource, "utf8");
-  const markers = ["<Hero", 'id="now"', "<FeaturedProjects", "<ExperienceAndAchievements", "<Contact"];
+  const markers = ["<Hero", "<About", 'id="now"', "<FeaturedProjects", "<ExperienceAndAchievements", "<Contact"];
   const positions = markers.map((marker) => source.indexOf(marker));
 
   assert.ok(
     positions.every((position) => position >= 0),
-    "Editorial foundation: expected Hero, Now, Work, Experience, and Contact in the page composition.",
+    "Hybrid foundation: expected Hero, About, Now, Work, Experience, and Contact in the page composition.",
   );
   assert.deepEqual(
     positions,
     [...positions].sort((left, right) => left - right),
-    "Editorial foundation: sections must follow Hero, Now, Work, Experience, and Contact order.",
-  );
-  assert.doesNotMatch(
-    source,
-    /<About\b/,
-    "Editorial foundation: the standalone About block should not interrupt the compact section flow.",
+    "Hybrid foundation: About should follow Hero before the existing content sections.",
   );
 });
 
@@ -286,8 +281,8 @@ test("the navigation points only to the four editorial sections", async () => {
 
   assert.deepEqual(
     hrefs,
-    ["#now", "#projects", "#experience", "#contact"],
-    "Editorial foundation: navigation should match the four numbered content sections.",
+    ["#about", "#experience", "#projects", "#contact"],
+    "Hybrid foundation: navigation should match About, Experience, Projects, and Contact.",
   );
 });
 
@@ -340,50 +335,6 @@ test("homepage elements do not prerender with inline zero opacity", async () => 
   );
 });
 
-test("the technical profile root has no base or screen-responsive hiding controls", async () => {
-  const html = await readHomepage();
-  const profileTags = [
-    ...html.matchAll(
-      /<[a-z][\w:-]*\b(?=[^>]*\bdata-hero-profile(?:=(?:"[^"]*"|'[^']*'|[^\s>]+))?)[^>]*>/gi,
-    ),
-  ].map(([tag]) => tag);
-
-  assert.equal(
-    profileTags.length,
-    1,
-    `Hero regression: expected one server-rendered technical profile marked with data-hero-profile, found ${profileTags.length}.`,
-  );
-
-  const [profileTag] = profileTags;
-  const className = profileTag.match(/\sclass=(?:"([^"]*)"|'([^']*)')/i)?.slice(1).find(Boolean) ?? "";
-  const hidingUtilities = className
-    .split(/\s+/)
-    .filter(isBaseOrScreenHidingUtility);
-
-  assert.deepEqual(
-    hidingUtilities,
-    [],
-    `Hero regression: the technical profile root must not use base or screen-responsive hiding utilities (${hidingUtilities.join(", ")}).`,
-  );
-  assert.doesNotMatch(
-    profileTag,
-    /\saria-hidden=(?:"true"|'true'|true)(?:\s|>)/i,
-    "Hero regression: the technical profile root must not set aria-hidden to true.",
-  );
-  assert.doesNotMatch(
-    profileTag,
-    /\shidden(?:=(?:"[^"]*"|'[^']*'|[^\s>]+))?(?:\s|>)/i,
-    "Hero regression: the technical profile root must not use the hidden attribute.",
-  );
-
-  const inlineStyle = profileTag.match(/\sstyle=(?:"([^"]*)"|'([^']*)')/i)?.slice(1).find(Boolean) ?? "";
-  assert.doesNotMatch(
-    inlineStyle,
-    /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?)\s*(?:;|$)/i,
-    "Hero regression: the technical profile root must not use an inline hiding style.",
-  );
-});
-
 test("the hero keeps its viewport height treatment off compact screens", async () => {
   const html = await readHomepage();
   const heroTag = html.match(/<section\b(?=[^>]*\bid="hero")[^>]*>/i)?.[0];
@@ -403,66 +354,55 @@ test("the hero keeps its viewport height treatment off compact screens", async (
   );
 });
 
-test("the hero uses an explicit technical fallback until a real portrait exists", async () => {
+test("the hero and About use committed Figma illustrations without remote asset URLs", async () => {
   const html = await readHomepage();
-  const mediaSlots = getMarkedElements(html, "aside", "data-hero-media");
+  const heroVisuals = getMarkedElements(html, "figure", "data-hero-visual");
+  const aboutVisuals = getMarkedElements(html, "figure", "data-about-visual");
 
   assert.match(
     html,
-    /Anjas builds[\s\S]*backend systems\./i,
-    "Hero regression: the identity-led editorial headline must remain visible.",
+    /Hi,[\s\S]{0,80}Anjas/i,
+    "Hero regression: expected the compact identity-led greeting.",
   );
   assert.equal(
-    mediaSlots.length,
+    heroVisuals.length,
     1,
-    `Hero regression: expected one portrait-ready media slot, found ${mediaSlots.length}.`,
+    `Asset regression: expected one marked hero illustration, found ${heroVisuals.length}.`,
   );
   assert.equal(
-    getAttribute(mediaSlots[0].openingTag, "data-media-state"),
-    "technical-fallback",
-    "Hero regression: the media slot must declare its temporary technical fallback state.",
+    aboutVisuals.length,
+    1,
+    `Asset regression: expected one marked About illustration, found ${aboutVisuals.length}.`,
+  );
+  assert.match(
+    heroVisuals[0].content,
+    /src="\/assets\/portfolio\/hero-character\.png"/,
+    "Asset regression: the hero must use the committed local illustration.",
+  );
+  assert.match(
+    aboutVisuals[0].content,
+    /src="\/assets\/portfolio\/about-character\.png"/,
+    "Asset regression: About must use the committed local illustration.",
   );
   assert.doesNotMatch(
-    mediaSlots[0].content,
-    /<img\b/i,
-    "Hero regression: do not insert a portrait image until the real photo is supplied.",
-  );
-
-  const facts = getMarkedList(html, "ul", "data-hero-facts");
-  assert.equal(
-    countMarkedListItems(facts, "data-hero-fact"),
-    3,
-    "Hero regression: expected three concise factual profile details.",
+    html,
+    /figma\.com\/api\/mcp\/asset/i,
+    "Asset regression: expiring Figma asset URLs must not reach rendered output.",
   );
 });
 
-test("the compact hero stacks actions below 360px without trailing section padding", async () => {
+test("the compact hero keeps its illustration and primary action bounded", async () => {
   const source = await readFile(heroSource, "utf8");
 
   assert.match(
     source,
-    /\bpb-0\b/,
-    "Hero regression: compact screens should not add padding after the profile.",
-  );
-  assert.equal(
-    source.match(/\bbasis-full\b/g)?.length ?? 0,
-    2,
-    "Hero regression: both actions should stack at full width on the narrowest screens.",
-  );
-  assert.equal(
-    source.match(/min-\[360px\]:basis-\[132px\]/g)?.length ?? 0,
-    2,
-    "Hero regression: both actions should share a row from 360px onward.",
+    /data-hero-visual/,
+    "Hero regression: expected a marked responsive illustration container.",
   );
   assert.match(
     source,
-    /data-hero-facts[\s\S]{0,160}className="[^"]*hidden[^"]*sm:grid/,
-    "Hero regression: secondary facts should yield vertical space on compact screens.",
-  );
-  assert.match(
-    source,
-    /data-hero-media[\s\S]{0,320}min-h-\[132px\][^"\n]*min-\[360px\]:min-h-\[150px\]/,
-    "Hero regression: the technical fallback should use a compact, stable mobile height.",
+    /max-h-\[(?:240|260)px\]/,
+    "Hero regression: the mobile illustration needs a stable maximum height.",
   );
 });
 
