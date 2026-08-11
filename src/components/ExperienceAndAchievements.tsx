@@ -42,8 +42,8 @@ export default function ExperienceAndAchievements() {
         <SectionHeading
           index="01"
           eyebrow="Experience"
-          title="Experience and the tools behind it."
-          subtitle="CV-backed roles, practical backend technologies, and credentials arranged for quick scanning."
+          title="Backend work across product and cloud teams."
+          subtitle="Internships at Kamar Pelajar and FlyHigh, plus Bangkit Academy's Cloud Computing track."
         />
 
         <div className="grid gap-14 lg:grid-cols-[minmax(18rem,0.72fr)_minmax(0,1.28fr)] lg:gap-16">
@@ -105,8 +105,7 @@ export default function ExperienceAndAchievements() {
               </h3>
             </div>
             <p className="max-w-xl text-sm leading-relaxed text-foreground-muted sm:justify-self-end">
-              Public cloud learning and awarded technical programs listed in
-              the CV.
+              Google Cloud badges and awarded Dicoding learning tracks.
             </p>
           </div>
 

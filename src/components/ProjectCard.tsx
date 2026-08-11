@@ -57,21 +57,13 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
           {project.tech.join(", ")}
         </p>
 
-        <div className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+        <div className="mt-5 border-t border-line pt-5">
           <div data-project-detail>
             <p className="mb-2 text-[11px] font-semibold uppercase text-foreground-subtle">
-              What I built
+              Scope
             </p>
             <p className="text-xs leading-relaxed text-foreground-muted">
-              {project.built}
-            </p>
-          </div>
-          <div data-project-detail>
-            <p className="mb-2 text-[11px] font-semibold uppercase text-foreground-subtle">
-              What I learned
-            </p>
-            <p className="text-xs leading-relaxed text-foreground-muted">
-              {project.learned}
+              {project.scope}
             </p>
           </div>
         </div>

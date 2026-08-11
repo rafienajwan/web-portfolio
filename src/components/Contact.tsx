@@ -21,8 +21,8 @@ export default function Contact() {
           index="03"
           tone="contrast"
           eyebrow="Contact"
-          title="Start a conversation."
-          subtitle="Open to backend engineering opportunities and project conversations involving APIs, databases, or cloud deployment."
+          title="Get in touch."
+          subtitle="Based in Surabaya and available for backend engineering roles and project work."
         />
 
         <div className="grid gap-5 sm:grid-cols-[5rem_minmax(0,1fr)]">

@@ -12,8 +12,8 @@ export default function FeaturedProjects() {
         <SectionHeading
           index="02"
           eyebrow="Selected work"
-          title="Built with a clear job to do."
-          subtitle="Backend and cloud projects with public repositories, concrete implementation details, and documented technical scope."
+          title="Selected backend projects."
+          subtitle="Nutrition, commerce, healthcare, and service orchestration repositories."
         />
 
         <div className="grid items-start gap-5 md:grid-cols-2 lg:gap-6">

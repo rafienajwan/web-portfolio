@@ -248,6 +248,12 @@ test("the homepage avoids generic promotional copy", async () => {
     "next-generation",
     "revolutionary",
     "seamless experience",
+    "CV-backed",
+    "arranged for quick scanning",
+    "Built with a clear job to do",
+    "Start a conversation",
+    "What I built",
+    "What I learned",
   ]) {
     assert.doesNotMatch(
       html,
@@ -638,7 +644,7 @@ test("project cards and previews avoid ten-pixel interface copy", async () => {
   );
 });
 
-test("project cards render numbered editorial case-study details", async () => {
+test("project cards render numbered factual project scopes", async () => {
   const html = await readHomepage();
   const cards = getMarkedElements(html, "article", "data-project-card");
 
@@ -658,8 +664,8 @@ test("project cards render numbered editorial case-study details", async () => {
     );
     assert.equal(
       details.length,
-      2,
-      "Project layout regression: every project must show both built and learned details.",
+      1,
+      "Project layout regression: every project must show one concise scope block.",
     );
     for (const detail of details) {
       const classes = (getAttribute(detail.openingTag, "class") ?? "").split(/\s+/);
@@ -668,6 +674,11 @@ test("project cards render numbered editorial case-study details", async () => {
         "Project layout regression: case-study details must not be hidden on compact screens.",
       );
     }
+    assert.match(
+      details[0].content,
+      /Scope/i,
+      "Project copy regression: the project detail must be labeled Scope.",
+    );
   }
 });
 
