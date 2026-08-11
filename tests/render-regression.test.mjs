@@ -818,13 +818,23 @@ test("contact closes the editorial sequence with one primary email action", asyn
 
   assert.match(
     contact,
-    /<SectionHeading\s+index="03"[\s\S]*tone="contrast"/,
-    "Contact layout regression: the accent band must close the sequence with a contrast 03 heading.",
+    /<SectionHeading\s+index="03"/,
+    "Contact layout regression: Contact must close the sequence with the 03 heading.",
   );
   assert.match(
     contact,
     /data-contact-band/,
     "Contact layout regression: Contact must render as a distinct full-width band.",
+  );
+  assert.match(
+    contact,
+    /data-contact-band\s+className="bg-surface-low"/,
+    "Contact layout regression: the contact band must use a restrained dark surface.",
+  );
+  assert.doesNotMatch(
+    contact,
+    /tone="contrast"|className="bg-action"/,
+    "Contact layout regression: the contact band must not use the full accent treatment.",
   );
   assert.doesNotMatch(
     contact,
