@@ -13,12 +13,12 @@ export default function Hero() {
     <section
       id="hero"
       aria-labelledby="hero-title"
-      className="w-full pb-12 pt-24 sm:pb-16 sm:pt-28 lg:flex lg:min-h-[calc(100svh-8rem)] lg:items-center lg:py-16"
+      className="w-full pb-12 pt-24 max-[360px]:pb-6 max-[360px]:pt-20 sm:pb-16 sm:pt-28 lg:flex lg:min-h-[calc(100svh-8rem)] lg:items-center lg:py-16"
     >
       <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 lg:px-0">
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.82fr)] lg:gap-16">
+        <div className="grid items-center gap-8 max-[360px]:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.82fr)] lg:gap-16">
           <div className="min-w-0">
-            <p className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase text-foreground-muted">
+            <p className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase text-foreground-muted max-[360px]:mb-3">
               <span className="h-2 w-2 shrink-0 rounded-full bg-status" aria-hidden="true" />
               Open to backend opportunities
             </p>
@@ -26,18 +26,18 @@ export default function Hero() {
             <h1
               id="hero-title"
               data-hero-title
-              className="max-w-[680px] text-[42px] font-bold leading-[1.02] text-foreground sm:text-[60px] lg:text-[72px]"
+              className="max-w-[680px] text-[42px] font-bold leading-[1.02] text-foreground max-[360px]:text-[40px] sm:text-[60px] lg:text-[72px]"
             >
               Hi, I&apos;m <span className="text-action">Anjas.</span>
             </h1>
 
-            <p className="mt-5 max-w-[580px] text-sm leading-relaxed text-foreground-muted sm:text-base sm:leading-7">
+            <p className="mt-5 max-w-[580px] text-sm leading-relaxed text-foreground-muted max-[360px]:mt-3 sm:text-base sm:leading-7">
               Backend developer from Surabaya working across REST APIs,
               relational data, and cloud deployment with Go, Laravel, Node.js,
               MySQL, and Google Cloud Platform.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-2">
+            <div className="mt-7 flex flex-wrap gap-2 max-[360px]:mt-5">
               <Button href="#projects" variant="primary">
                 View Work
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function Hero() {
               height={560}
               priority
               unoptimized
-              className="max-h-[260px] w-auto object-contain sm:max-h-[360px] lg:max-h-[430px]"
+              className="max-h-[260px] w-auto object-contain max-[360px]:max-h-[160px] sm:max-h-[360px] lg:max-h-[430px]"
             />
           </figure>
         </div>

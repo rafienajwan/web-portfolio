@@ -407,6 +407,16 @@ test("the compact hero keeps its illustration and primary action bounded", async
     /max-h-\[(?:240|260)px\]/,
     "Hero regression: the mobile illustration needs a stable maximum height.",
   );
+  assert.match(
+    source,
+    /max-\[360px\]:max-h-\[160px\]/,
+    "Hero regression: narrow screens need a shorter illustration so About remains visible.",
+  );
+  assert.match(
+    source,
+    /max-\[360px\]:pb-6[\s\S]*max-\[360px\]:pt-20/,
+    "Hero regression: narrow screens need compact vertical spacing.",
+  );
 });
 
 test("the mobile backdrop is stacked above the persistent navigation shell", async () => {
