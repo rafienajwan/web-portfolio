@@ -8,8 +8,6 @@ const globalsCssSource = path.resolve("src/app/globals.css");
 const pageSource = path.resolve("src/app/page.tsx");
 const heroSource = path.resolve("src/components/Hero.tsx");
 const navbarSource = path.resolve("src/components/Navbar.tsx");
-const currentFocusSource = path.resolve("src/components/CurrentFocus.tsx");
-const workAreasSource = path.resolve("src/components/WorkAreas.tsx");
 const experienceSectionSource = path.resolve("src/components/ExperienceAndAchievements.tsx");
 const experienceCardSource = path.resolve("src/components/ExperienceCard.tsx");
 const contactSource = path.resolve("src/components/Contact.tsx");
@@ -261,17 +259,22 @@ test("the homepage avoids generic promotional copy", async () => {
 
 test("the homepage follows the compact editorial section order", async () => {
   const source = await readFile(pageSource, "utf8");
-  const markers = ["<Hero", "<About", 'id="now"', "<FeaturedProjects", "<ExperienceAndAchievements", "<Contact"];
+  const markers = ["<Hero", "<About", "<ExperienceAndAchievements", "<FeaturedProjects", "<Contact"];
   const positions = markers.map((marker) => source.indexOf(marker));
 
   assert.ok(
     positions.every((position) => position >= 0),
-    "Hybrid foundation: expected Hero, About, Now, Work, Experience, and Contact in the page composition.",
+    "Hybrid foundation: expected Hero, About, Experience, Projects, and Contact in the page composition.",
   );
   assert.deepEqual(
     positions,
     [...positions].sort((left, right) => left - right),
-    "Hybrid foundation: About should follow Hero before the existing content sections.",
+    "Hybrid foundation: sections must follow Hero, About, Experience, Projects, and Contact order.",
+  );
+  assert.doesNotMatch(
+    source,
+    /<CurrentFocus\b|<WorkAreas\b|id="now"/,
+    "Hybrid foundation: stack content should live with Experience instead of a separate Now section.",
   );
 });
 
@@ -664,28 +667,24 @@ test("the technical stack contains exactly four marked groups", async () => {
   );
 });
 
-test("the Now section combines current work and an editorial stack list", async () => {
+test("Experience pairs the technical stack with the CV-backed timeline", async () => {
   const html = await readHomepage();
-  const [focusSource, stackSource] = await Promise.all([
-    readFile(currentFocusSource, "utf8"),
-    readFile(workAreasSource, "utf8"),
-  ]);
-  const focus = getMarkedList(html, "dl", "data-focus-region");
+  const source = await readFile(experienceSectionSource, "utf8");
 
   assert.match(
-    focusSource,
+    source,
     /<SectionHeading\s+index="01"/,
-    "Now regression: Current Focus must own the 01 section heading.",
+    "Experience layout regression: the combined section must own the 01 heading.",
   );
-  assert.equal(
-    getMarkedElements(focus, "div", "data-focus-row").length,
-    4,
-    "Now regression: expected four current-focus rows.",
+  assert.match(
+    source,
+    /data-stack-region/,
+    "Experience layout regression: the combined section must render the stack region.",
   );
-  assert.doesNotMatch(
-    stackSource,
-    /TechPill/,
-    "Now regression: the editorial stack should use readable text lists, not pill components.",
+  assert.match(
+    html,
+    /Technical Toolkit[\s\S]*Experience/i,
+    "Experience layout regression: toolkit and role timeline must be presented together.",
   );
 });
 
@@ -727,8 +726,8 @@ test("experience entries use the numbered editorial treatment", async () => {
 
   assert.match(
     sectionSource,
-    /<SectionHeading\s+index="03"/,
-    "Experience layout regression: the section must own the 03 heading.",
+    /<SectionHeading\s+index="01"/,
+    "Experience layout regression: the section must own the 01 heading.",
   );
   assert.deepEqual(
     entries.map((entry) => getAttribute(entry.openingTag, "data-experience-index")),
