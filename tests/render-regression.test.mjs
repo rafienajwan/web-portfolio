@@ -316,6 +316,37 @@ test("shared section primitives expose editorial markers", async () => {
     /data-section-index/,
     "Editorial foundation: section indices need a stable render marker.",
   );
+  assert.match(
+    headingSource,
+    /data-section-rule/,
+    "Motion regression: section headings need a dedicated rule for the restrained reveal.",
+  );
+});
+
+test("motion stays restrained, CSS-driven, and optional", async () => {
+  const [css, hero] = await Promise.all([
+    readFile(globalsCssSource, "utf8"),
+    readFile(heroSource, "utf8"),
+  ]);
+
+  assert.match(hero, /data-hero-image/, "Motion regression: the hero image needs a stable animation marker.");
+  assert.match(css, /@keyframes\s+hero-portrait-enter/, "Motion regression: expected the short hero portrait entrance.");
+  assert.match(css, /@keyframes\s+section-rule-reveal/, "Motion regression: expected the section rule reveal.");
+  assert.match(css, /animation-timeline:\s*view\(\)/, "Motion regression: section motion must follow viewport entry without runtime JavaScript.");
+  assert.match(css, /\[data-project-card\]:hover[\s\S]*translateY\(-3px\)/, "Motion regression: project hover must remain a small three-pixel lift.");
+  assert.match(
+    css,
+    /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*animation:\s*none\s*!important/,
+    "Motion regression: reduced-motion users must receive the static presentation.",
+  );
+  assert.doesNotMatch(css, /@keyframes\s+[^\s{]*fade/i, "Motion regression: avoid generic fade animation presets.");
+});
+
+test("the experience timeline uses a viewport-driven progress rule", async () => {
+  const css = await readFile(globalsCssSource, "utf8");
+
+  assert.match(css, /@keyframes\s+timeline-progress/, "Motion regression: expected a dedicated timeline progress animation.");
+  assert.match(css, /\[data-experience-timeline\]::after/, "Motion regression: the experience list must own its progress rule.");
 });
 
 test("homepage elements do not prerender with inline zero opacity", async () => {

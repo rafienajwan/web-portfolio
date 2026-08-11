@@ -176,6 +176,116 @@
   }
 }
 
+@keyframes hero-portrait-enter {
+  from {
+    clip-path: inset(8% 8% 5% 8% round 42%);
+    transform: translateY(12px) scale(0.97);
+  }
+
+  to {
+    clip-path: inset(0 round 0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes section-rule-reveal {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes timeline-progress {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+[data-section-rule] {
+  transform-origin: left center;
+}
+
+[data-experience-timeline] {
+  position: relative;
+  padding-left: 1rem;
+}
+
+[data-experience-timeline]::before,
+[data-experience-timeline]::after {
+  position: absolute;
+  top: 1.75rem;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  content: "";
+  pointer-events: none;
+}
+
+[data-experience-timeline]::before {
+  background: var(--line-strong);
+}
+
+[data-experience-timeline]::after {
+  background: var(--action-strong);
+  transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-image] {
+    animation: hero-portrait-enter 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  [data-primary-contact] svg:last-child {
+    transition: transform 180ms ease;
+  }
+
+  [data-primary-contact]:hover svg:last-child {
+    transform: translate(2px, -2px);
+  }
+
+  @media (hover: hover) {
+    [data-project-card] {
+      transition:
+        transform 180ms ease,
+        border-color 180ms ease;
+    }
+
+    [data-project-card] [data-project-preview] {
+      transition: transform 240ms ease;
+    }
+
+    [data-project-card]:hover {
+      border-color: var(--action-border);
+      transform: translateY(-3px);
+    }
+
+    [data-project-card]:hover [data-project-preview] {
+      transform: scale(1.012);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    [data-section-rule] {
+      animation: section-rule-reveal linear both;
+      animation-range: entry 0% cover 32%;
+      animation-timeline: view();
+    }
+
+    [data-experience-timeline]::after {
+      animation: timeline-progress linear both;
+      animation-range: entry 5% cover 88%;
+      animation-timeline: view();
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -189,5 +299,12 @@
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
+  }
+
+  [data-hero-image],
+  [data-section-rule],
+  [data-experience-timeline]::after {
+    animation: none !important;
+    transform: none !important;
   }
 }

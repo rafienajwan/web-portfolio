@@ -18,12 +18,19 @@ export default function SectionHeading({
       data-section-heading
       className={`mb-10 grid gap-5 sm:grid-cols-[5rem_minmax(0,1fr)] lg:mb-14 ${className}`}
     >
-      <p
-        data-section-index
-        className="font-mono text-xs font-semibold text-action"
-      >
-        {index} /
-      </p>
+      <div className="flex items-center gap-3 sm:block">
+        <p
+          data-section-index
+          className="font-mono text-xs font-semibold text-action"
+        >
+          {index} /
+        </p>
+        <span
+          data-section-rule
+          aria-hidden="true"
+          className="h-px flex-1 bg-line-strong sm:mt-3 sm:block sm:w-full"
+        />
+      </div>
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.72fr)] lg:items-end lg:gap-12">
         <div>

@@ -74,6 +74,7 @@ export default function Hero() {
             className="relative mx-auto flex w-full max-w-[430px] items-center justify-center lg:justify-self-end"
           >
             <Image
+              data-hero-image
               src="/assets/portfolio/hero-character.png"
               alt="Temporary illustrated portrait for Anjas"
               width={560}
