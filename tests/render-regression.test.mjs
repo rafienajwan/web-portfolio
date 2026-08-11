@@ -639,8 +639,13 @@ test("project cards render numbered editorial case-study details", async () => {
   );
 
   for (const card of cards) {
+    const cardClasses = (getAttribute(card.openingTag, "class") ?? "").split(/\s+/);
     const details = getMarkedElements(card.content, "div", "data-project-detail");
 
+    assert.ok(
+      cardClasses.includes("bg-surface") && cardClasses.includes("rounded-card"),
+      "Project layout regression: every project must use the compact surfaced card treatment.",
+    );
     assert.equal(
       details.length,
       2,
@@ -792,8 +797,13 @@ test("contact closes the editorial sequence with one primary email action", asyn
 
   assert.match(
     contact,
-    /<SectionHeading\s+index="04"/,
-    "Contact layout regression: the section must own the 04 heading.",
+    /<SectionHeading\s+index="03"[\s\S]*tone="contrast"/,
+    "Contact layout regression: the accent band must close the sequence with a contrast 03 heading.",
+  );
+  assert.match(
+    contact,
+    /data-contact-band/,
+    "Contact layout regression: Contact must render as a distinct full-width band.",
   );
   assert.doesNotMatch(
     contact,

@@ -20,24 +20,24 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
 
   return (
     <article
-      className="group flex min-w-0 flex-col border-t border-line pt-5"
+      className="group flex min-w-0 flex-col overflow-hidden rounded-card border border-line-strong bg-surface"
       data-project-card={project.id}
       data-project-index={projectIndex}
     >
-      <div className="mb-5 flex items-center justify-between gap-4 font-mono text-[11px] uppercase">
+      <div className="flex items-center justify-between gap-4 px-5 py-4 font-mono text-[11px] uppercase sm:px-6">
         <span className="font-semibold text-action">{projectIndex} /</span>
         <span className="text-right text-foreground-subtle">
           {projectKinds[project.id]}
         </span>
       </div>
 
-      <div className="w-full overflow-hidden rounded-card border border-line-strong bg-surface">
+      <div className="w-full border-y border-line bg-surface-low">
         <ProjectPreview projectId={project.id} />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col pt-6">
+      <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
-          <h3 className="text-2xl font-semibold leading-tight text-foreground transition-colors duration-200 group-hover:text-action-hover sm:text-[28px]">
+          <h3 className="text-xl font-semibold leading-tight text-foreground transition-colors duration-200 group-hover:text-action-hover sm:text-2xl">
             {displayName}
           </h3>
           <ArrowUpRight
@@ -57,7 +57,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
           {project.tech.join(", ")}
         </p>
 
-        <div className="mt-6 grid gap-5 border-t border-line pt-5 sm:grid-cols-2">
+        <div className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
           <div data-project-detail>
             <p className="mb-2 text-[11px] font-semibold uppercase text-foreground-subtle">
               What I built
@@ -82,7 +82,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
           rel="noopener noreferrer"
           id={`project-repo-${project.id}`}
           aria-label={`View ${project.name} on GitHub`}
-          className="mt-6 inline-flex w-fit items-center gap-2 border-b border-line-strong pb-1 text-xs font-semibold text-foreground-secondary transition-colors duration-200 hover:border-action hover:text-action focus-visible:text-action"
+          className="mt-5 inline-flex min-h-9 w-fit items-center gap-2 border-b border-line-strong text-xs font-semibold text-foreground-secondary transition-colors duration-200 hover:border-action hover:text-action focus-visible:text-action"
         >
           Source repository
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

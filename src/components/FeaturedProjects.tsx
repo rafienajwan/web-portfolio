@@ -16,7 +16,7 @@ export default function FeaturedProjects() {
           subtitle="Backend and cloud projects with public repositories, concrete implementation details, and documented technical scope."
         />
 
-        <div className="grid items-start gap-x-8 gap-y-14 md:grid-cols-2 lg:gap-x-12 lg:gap-y-20">
+        <div className="grid items-start gap-5 md:grid-cols-2 lg:gap-6">
           {featured.map((project, index) => (
             <ProjectCard key={project.id} project={project} index={index} />
           ))}

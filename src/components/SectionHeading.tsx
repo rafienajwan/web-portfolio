@@ -4,6 +4,7 @@ interface SectionHeadingProps {
   title: string;
   subtitle?: string;
   className?: string;
+  tone?: "default" | "contrast";
 }
 
 export default function SectionHeading({
@@ -12,7 +13,10 @@ export default function SectionHeading({
   title,
   subtitle,
   className = "",
+  tone = "default",
 }: SectionHeadingProps) {
+  const isContrast = tone === "contrast";
+
   return (
     <header
       data-section-heading
@@ -20,7 +24,7 @@ export default function SectionHeading({
     >
       <p
         data-section-index
-        className="font-mono text-xs font-semibold text-action"
+        className={`font-mono text-xs font-semibold ${isContrast ? "text-action-contrast" : "text-action"}`}
       >
         {index} /
       </p>
@@ -28,17 +32,23 @@ export default function SectionHeading({
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.72fr)] lg:items-end lg:gap-12">
         <div>
           {eyebrow && (
-            <p className="mb-2 text-[11px] font-semibold uppercase text-foreground-muted">
+            <p
+              className={`mb-2 text-[11px] font-semibold uppercase ${isContrast ? "text-action-contrast/70" : "text-foreground-muted"}`}
+            >
               {eyebrow}
             </p>
           )}
-          <h2 className="text-3xl font-semibold leading-tight text-foreground sm:text-[38px]">
+          <h2
+            className={`text-3xl font-semibold leading-tight sm:text-[38px] ${isContrast ? "text-action-contrast" : "text-foreground"}`}
+          >
             {title}
           </h2>
         </div>
 
         {subtitle && (
-          <p className="max-w-xl text-sm leading-relaxed text-foreground-muted sm:text-[15px] lg:justify-self-end">
+          <p
+            className={`max-w-xl text-sm leading-relaxed sm:text-[15px] lg:justify-self-end ${isContrast ? "text-action-contrast/75" : "text-foreground-muted"}`}
+          >
             {subtitle}
           </p>
         )}
