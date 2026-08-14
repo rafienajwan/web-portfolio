@@ -6,35 +6,35 @@ export interface Experience {
   description: string;
   bullets: string[];
   tags: string[];
-  type: "internship" | "program";
+  type: "employment" | "internship" | "program";
 }
 
 export const experiences: Experience[] = [
   {
     id: "kamar-pelajar",
-    role: "Backend Developer Intern",
+    role: "Backend Developer",
     company: "Kamar Pelajar",
-    period: "January 2025 - February 2026",
+    period: "January 2025 - December 2025",
     description:
-      "Backend internship for a coworking-space room-management platform.",
+      "Backend development for a coworking-space platform's room-management product.",
     bullets: [
-      "Developed core room-management APIs using Go and the Gin framework.",
-      "Collaborated with the Research Team to turn room-management requirements into backend endpoints.",
+      "Collaborated with the IT Research Team to explore and develop new product ideas for a coworking-space platform.",
+      "Developed core room-management CRUD APIs using Go and Gin for the platform's main Ruang module.",
     ],
-    tags: ["Go", "Gin", "RESTful API"],
-    type: "internship",
+    tags: ["Go", "Gin", "REST APIs"],
+    type: "employment",
   },
   {
     id: "flyhigh",
-    role: "Backend Developer Intern",
+    role: "Backend Developer",
     company: "FlyHigh Sinergi Indonesia",
     period: "March 2025 - June 2025",
     description:
-      "Backend internship for a welder career platform built with Laravel and MySQL.",
+      "Backend development for a welder-focused career platform built with Laravel and MySQL.",
     bullets: [
-      "Built APIs for JWT authentication, user and certification data, company models and routes, job vacancy controllers, and seeders.",
-      "Implemented role-based access for welder, administrator, and guest workflows.",
-      "Ran functional tests across the platform's backend flows.",
+      "Collaborated with the Zenith Team and designed the platform's database schema and Entity-Relationship Diagram.",
+      "Developed REST APIs for JWT authentication, role-based access, user and certification management, company data, route management, job vacancies, and database seeders.",
+      "Completed functional testing across the platform's core backend modules before delivery.",
     ],
     tags: ["Laravel", "MySQL", "JWT", "Role-Based Access"],
     type: "internship",
@@ -45,10 +45,10 @@ export const experiences: Experience[] = [
     company: "Bangkit Academy",
     period: "September 2024 - January 2025",
     description:
-      "Cloud Computing learning program and BiteWise capstone project.",
+      "Cloud Computing learning path in MSIB Batch 7, including the BiteWise capstone project.",
     bullets: [
-      "Selected as one of 4,636 participants from more than 45,000 applicants and completed the program ahead of schedule.",
-      "Earned five-star ratings on all Dicoding submissions.",
+      "Selected as one of 4,636 participants from more than 45,000 applicants and maintained Ahead of Schedule status.",
+      "Earned five-star ratings on all Dicoding submissions throughout the program.",
       "Integrated machine-learning models into a Node.js and Hapi backend, then deployed APIs and cloud infrastructure to Google Cloud Platform for BiteWise.",
     ],
     tags: ["Node.js", "Hapi", "Google Cloud Platform"],

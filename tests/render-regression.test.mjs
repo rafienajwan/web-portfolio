@@ -755,7 +755,7 @@ test("Experience pairs the technical stack with the CV-backed timeline", async (
   );
 });
 
-test("the experience timeline follows the CV in reverse chronological order", async () => {
+test("the experience timeline follows the latest professional profile in reverse chronological order", async () => {
   const html = await readHomepage();
   const timeline = getMarkedList(html, "ol", "data-experience-timeline");
   const entries = getMarkedElements(timeline, "li", "data-experience-entry");
@@ -766,13 +766,38 @@ test("the experience timeline follows the CV in reverse chronological order", as
     "Experience regression: expected the three CV-backed roles in reverse chronological order.",
   );
 
+  for (const entry of entries.slice(0, 2)) {
+    assert.match(
+      entry.content,
+      />Backend Developer<\/h3>/,
+      "Experience regression: Kamar Pelajar and FlyHigh must use the current Backend Developer title.",
+    );
+    assert.doesNotMatch(
+      entry.content,
+      /Backend Developer Intern/,
+      "Experience regression: the outdated internship title must not remain.",
+    );
+  }
+
   for (const expectedText of [
     "Kamar Pelajar",
-    "January 2025 - February 2026",
+    "Backend Developer",
+    "January 2025 - December 2025",
+    "IT Research Team",
+    "room-management CRUD APIs",
+    "Ruang",
     "FlyHigh Sinergi Indonesia",
     "March 2025 - June 2025",
+    "Zenith Team",
+    "database schema and Entity-Relationship Diagram",
+    "role-based access",
+    "functional testing",
     "Bangkit Academy",
     "September 2024 - January 2025",
+    "4,636 participants from more than 45,000 applicants",
+    "Ahead of Schedule",
+    "Node.js and Hapi",
+    "Google Cloud Platform",
   ]) {
     assert.match(
       timeline,
