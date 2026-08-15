@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { ArrowRight, Mail } from "lucide-react";
 import Button from "./Button";
+import ProfilePortrait from "./ProfilePortrait";
 
 const profileFacts = [
   { label: "Based in", value: "Surabaya, Indonesia" },
@@ -69,21 +69,7 @@ export default function Hero() {
             </ul>
           </div>
 
-          <figure
-            data-hero-visual
-            className="relative mx-auto flex w-full max-w-[430px] items-center justify-center lg:justify-self-end"
-          >
-            <Image
-              data-hero-image
-              src="/assets/portfolio/hero-character.png"
-              alt="Temporary illustrated portrait for Anjas"
-              width={560}
-              height={560}
-              priority
-              unoptimized
-              className="max-h-[260px] w-auto object-contain max-[360px]:max-h-[160px] sm:max-h-[360px] lg:max-h-[430px]"
-            />
-          </figure>
+          <ProfilePortrait />
         </div>
       </div>
     </section>

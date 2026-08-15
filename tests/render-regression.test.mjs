@@ -7,6 +7,7 @@ const homepageArtifact = path.resolve(".next/server/app/index.html");
 const globalsCssSource = path.resolve("src/app/globals.css");
 const pageSource = path.resolve("src/app/page.tsx");
 const heroSource = path.resolve("src/components/Hero.tsx");
+const profilePortraitSource = path.resolve("src/components/ProfilePortrait.tsx");
 const navbarSource = path.resolve("src/components/Navbar.tsx");
 const experienceSectionSource = path.resolve("src/components/ExperienceAndAchievements.tsx");
 const experienceCardSource = path.resolve("src/components/ExperienceCard.tsx");
@@ -334,12 +335,12 @@ test("shared section primitives expose editorial markers", async () => {
 });
 
 test("motion stays restrained, CSS-driven, and optional", async () => {
-  const [css, hero] = await Promise.all([
+  const [css, html] = await Promise.all([
     readFile(globalsCssSource, "utf8"),
-    readFile(heroSource, "utf8"),
+    readHomepage(),
   ]);
 
-  assert.match(hero, /data-hero-image/, "Motion regression: the hero image needs a stable animation marker.");
+  assert.match(html, /data-hero-image/, "Motion regression: the hero image needs a stable animation marker.");
   assert.match(css, /@keyframes\s+hero-portrait-enter/, "Motion regression: expected the short hero portrait entrance.");
   assert.match(css, /@keyframes\s+section-rule-reveal/, "Motion regression: expected the section rule reveal.");
   assert.match(css, /animation-timeline:\s*view\(\)/, "Motion regression: section motion must follow viewport entry without runtime JavaScript.");
@@ -404,9 +405,9 @@ test("the hero keeps its viewport height treatment off compact screens", async (
   );
 });
 
-test("the hero and About use committed Figma illustrations without remote asset URLs", async () => {
+test("the homepage uses one replaceable local profile portrait", async () => {
   const html = await readHomepage();
-  const heroVisuals = getMarkedElements(html, "figure", "data-hero-visual");
+  const portraits = getMarkedElements(html, "figure", "data-profile-portrait");
   const aboutVisuals = getMarkedElements(html, "figure", "data-about-visual");
 
   assert.match(
@@ -415,24 +416,24 @@ test("the hero and About use committed Figma illustrations without remote asset 
     "Hero regression: expected the compact identity-led greeting.",
   );
   assert.equal(
-    heroVisuals.length,
+    portraits.length,
     1,
-    `Asset regression: expected one marked hero illustration, found ${heroVisuals.length}.`,
+    `Asset regression: expected one marked profile portrait, found ${portraits.length}.`,
   );
   assert.equal(
     aboutVisuals.length,
-    1,
-    `Asset regression: expected one marked About illustration, found ${aboutVisuals.length}.`,
+    0,
+    `Asset regression: About must not duplicate the profile portrait, found ${aboutVisuals.length} visual(s).`,
   );
   assert.match(
-    heroVisuals[0].content,
-    /src="\/assets\/portfolio\/hero-character\.png"/,
-    "Asset regression: the hero must use the committed local illustration.",
+    portraits[0].content,
+    /src="\/assets\/portfolio\/profile-photo\.png"/,
+    "Asset regression: the portrait must use the stable local replacement path.",
   );
-  assert.match(
-    aboutVisuals[0].content,
-    /src="\/assets\/portfolio\/about-character\.png"/,
-    "Asset regression: About must use the committed local illustration.",
+  assert.doesNotMatch(
+    html,
+    /hero-character\.png|about-character\.png/,
+    "Asset regression: retired illustration filenames must not remain in rendered output.",
   );
   assert.doesNotMatch(
     html,
@@ -442,25 +443,33 @@ test("the hero and About use committed Figma illustrations without remote asset 
 });
 
 test("the compact hero keeps its illustration and primary action bounded", async () => {
-  const source = await readFile(heroSource, "utf8");
+  const [hero, portrait] = await Promise.all([
+    readFile(heroSource, "utf8"),
+    readFile(profilePortraitSource, "utf8"),
+  ]);
 
   assert.match(
-    source,
-    /data-hero-visual/,
-    "Hero regression: expected a marked responsive illustration container.",
+    hero,
+    /<ProfilePortrait\s*\/>/,
+    "Hero regression: expected the reusable profile portrait component.",
   );
   assert.match(
-    source,
-    /max-h-\[(?:240|260)px\]/,
-    "Hero regression: the mobile illustration needs a stable maximum height.",
+    portrait,
+    /\baspect-square\b/,
+    "Hero regression: the portrait needs a stable square frame.",
   );
   assert.match(
-    source,
-    /max-\[360px\]:max-h-\[160px\]/,
-    "Hero regression: narrow screens need a shorter illustration so About remains visible.",
+    portrait,
+    /max-\[360px\]:max-w-\[160px\]/,
+    "Hero regression: narrow screens need a bounded portrait so About remains visible.",
   );
   assert.match(
-    source,
+    portrait,
+    /\bobject-cover\b/,
+    "Hero regression: replacement photos must fill the stable frame without shifting layout.",
+  );
+  assert.match(
+    hero,
     /max-\[360px\]:pb-6[\s\S]*max-\[360px\]:pt-20/,
     "Hero regression: narrow screens need compact vertical spacing.",
   );
