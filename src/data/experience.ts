@@ -11,6 +11,31 @@ export interface Experience {
 
 export const experiences: Experience[] = [
   {
+    id: "kerjabaik",
+    role: "Fullstack Developer",
+    company: "Kerjabaik.ai · Contract",
+    period: "December 2026 - Present",
+    description: "Fullstack product engineering on a contract basis.",
+    bullets: [],
+    tags: ["Contract"],
+    type: "employment",
+  },
+  {
+    id: "blacknova",
+    role: "Software Engineer",
+    company: "BlackNovaAI Solutions · Contract",
+    period: "October 2026 - Present",
+    description:
+      "End-to-end engineering for Medini CRM, a multi-branch clinic platform running live in production.",
+    bullets: [
+      "Built and launched Medini CRM across 20 modules (NestJS, React, MySQL), bringing appointments, clinical notes, billing, and inventory into one system for multi-branch clinics.",
+      "Shipped an automated WhatsApp booking flow managed from HQ, letting patients schedule across clinic branches without double bookings.",
+      "Resolved 17 high-risk security findings to keep branch data isolated and rebuilt releases around 2,200+ automated tests so deployments stay reliable.",
+    ],
+    tags: ["NestJS", "React", "MySQL"],
+    type: "employment",
+  },
+  {
     id: "kamar-pelajar",
     role: "Backend Developer",
     company: "Kamar Pelajar",

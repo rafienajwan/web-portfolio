@@ -1,48 +1,48 @@
-import ExperienceResponsibilities from "./ExperienceResponsibilities";
 import type { Experience } from "@/data/experience";
 
 interface ExperienceCardProps {
   exp: Experience;
-  index: number;
 }
 
-export default function ExperienceCard({ exp, index }: ExperienceCardProps) {
-  const experienceIndex = String(index + 1).padStart(2, "0");
-
+export default function ExperienceCard({ exp }: ExperienceCardProps) {
   return (
     <li
       data-experience-entry={exp.id}
-      data-experience-index={experienceIndex}
-      className="border-b border-line py-7 first:pt-0 last:border-b-0 last:pb-0"
+      className="border-b border-line py-6 first:border-t"
     >
-      <article className="grid gap-4 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-6">
-        <p className="font-mono text-xs font-semibold text-action">
-          {experienceIndex} /
-        </p>
-
-        <div>
-          <p className="text-xs font-semibold uppercase text-foreground-subtle">
+      <article className="grid gap-3 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] lg:gap-10">
+        <div className="min-w-0">
+          <h3 className="text-[15px] font-semibold text-foreground sm:text-base">
+            {exp.company}
+          </h3>
+          <p className="mt-1 text-[13px] text-foreground-muted sm:text-sm">
             {exp.period}
           </p>
-          <h3 className="mt-2 text-xl font-semibold leading-snug text-foreground sm:text-2xl">
-            {exp.role}
-          </h3>
-          <p className="mt-1 text-sm font-medium text-foreground-secondary">
-            {exp.company}
-          </p>
+        </div>
 
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-foreground-muted">
+        <div className="min-w-0 space-y-2.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <p className="text-[15px] font-semibold text-accent sm:text-base">
+              {exp.role}
+            </p>
+            <p className="text-[13px] font-medium text-foreground-muted sm:text-sm">
+              {exp.tags.join(" · ")}
+            </p>
+          </div>
+
+          <p className="max-w-[65ch] text-[15px] leading-relaxed text-foreground sm:text-base">
             {exp.description}
           </p>
 
-          <ExperienceResponsibilities bullets={exp.bullets} />
-
-          <p className="mt-4 text-xs leading-relaxed text-foreground-secondary">
-            <span className="mr-2 font-semibold uppercase text-foreground-subtle">
-              Stack
-            </span>
-            {exp.tags.join(", ")}
-          </p>
+          {exp.bullets.length > 0 && (
+            <ul className="space-y-1.5 pt-1 text-[15px] leading-relaxed text-foreground-muted sm:text-base">
+              {exp.bullets.map((bullet) => (
+                <li key={bullet} className="max-w-[65ch]">
+                  · {bullet}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </article>
     </li>

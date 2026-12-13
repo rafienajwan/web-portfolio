@@ -39,7 +39,7 @@ export default function SectionHeading({
               {eyebrow}
             </p>
           )}
-          <h2 className="text-3xl font-semibold leading-tight text-foreground sm:text-[38px]">
+          <h2 className="font-display text-4xl font-bold leading-[1.02] text-foreground sm:text-5xl lg:text-[56px]">
             {title}
           </h2>
         </div>

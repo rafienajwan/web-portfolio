@@ -1,27 +1,21 @@
-import SectionContainer from "./SectionContainer";
-import SectionHeading from "./SectionHeading";
-import ProjectCard from "./ProjectCard";
+import Reveal from "./Reveal";
+import ProjectShowcase from "./ProjectShowcase";
 import { projects } from "@/data/projects";
 
 export default function FeaturedProjects() {
   const featured = projects.filter((p) => p.featured);
 
   return (
-    <div className="bg-canvas">
-      <SectionContainer id="projects">
-        <SectionHeading
-          index="02"
-          eyebrow="Selected work"
-          title="Selected backend projects."
-          subtitle="Nutrition, commerce, healthcare, and service orchestration repositories."
-        />
-
-        <div className="grid items-start gap-5 md:grid-cols-2 lg:gap-6">
-          {featured.map((project, index) => (
-            <ProjectCard key={project.id} project={project} index={index} />
-          ))}
-        </div>
-      </SectionContainer>
-    </div>
+    <section
+      id="projects"
+      aria-labelledby="projects-heading"
+      className="relative w-full py-10 sm:py-14"
+    >
+      <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
+        <Reveal>
+          <ProjectShowcase projects={featured} />
+        </Reveal>
+      </div>
+    </section>
   );
 }

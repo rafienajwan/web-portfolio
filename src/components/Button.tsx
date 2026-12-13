@@ -22,7 +22,7 @@ export default function Button({
   id,
 }: ButtonProps) {
   const base =
-    "inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-control border px-5 text-sm font-semibold transition-colors duration-150";
+    "inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-full border px-6 text-sm font-semibold transition-colors duration-150";
 
   const variants = {
     primary:

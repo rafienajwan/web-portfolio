@@ -5,17 +5,16 @@ export default function ProfilePortrait() {
     <figure
       data-hero-visual
       data-profile-portrait
-      className="relative mx-auto aspect-square w-full max-w-[260px] overflow-hidden rounded-full border border-line bg-surface max-[360px]:max-w-[160px] sm:max-w-[360px] lg:max-w-[430px] lg:justify-self-end"
+      className="relative h-[100px] w-[88px] shrink-0 overflow-hidden rounded-[18px] border border-[var(--glass-border)] bg-[#f3f2f7] sm:h-[148px] sm:w-[132px]"
     >
       <Image
         data-hero-image
-        src="/assets/portfolio/profile-photo.png"
-        alt="Portrait of Anjas"
+        src="/assets/portfolio/profile-photo-real.png"
+        alt="Portrait of Rafie Najwan Anjasmara (Anjas)"
         fill
         priority
-        unoptimized
-        sizes="(max-width: 360px) 160px, (max-width: 639px) 260px, (max-width: 1023px) 360px, 430px"
-        className="object-cover object-center"
+        sizes="(max-width: 639px) 88px, 132px"
+        className="object-cover object-top"
       />
     </figure>
   );

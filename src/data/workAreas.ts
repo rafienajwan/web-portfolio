@@ -6,23 +6,23 @@ export interface WorkArea {
 
 export const workAreas: WorkArea[] = [
   {
-    id: "languages",
-    title: "Languages & Runtimes",
-    tags: ["Node.js", "Go", "PHP", "Python"],
+    id: "frontend",
+    title: "Frontend and web",
+    tags: ["React", "Vue.js", "Inertia.js", "TypeScript"],
   },
   {
-    id: "frameworks",
-    title: "Backend Frameworks",
-    tags: ["Laravel", "Hapi", "Gin", "Express.js", "FastAPI"],
+    id: "backend",
+    title: "Backend and APIs",
+    tags: ["NestJS", "Go", "Gin", "Laravel", "Node.js", "FastAPI"],
   },
   {
-    id: "data-apis",
-    title: "Data & APIs",
-    tags: ["MySQL", "PostgreSQL", "Redis", "RESTful APIs", "JWT"],
+    id: "data-auth",
+    title: "Data and auth",
+    tags: ["MySQL", "PostgreSQL", "Redis", "Firebase", "JWT", "Sanctum"],
   },
   {
     id: "cloud-delivery",
-    title: "Cloud & Delivery",
+    title: "Cloud and delivery",
     tags: ["Google Cloud Platform", "Docker", "Nginx", "GitHub Actions"],
   },
 ];

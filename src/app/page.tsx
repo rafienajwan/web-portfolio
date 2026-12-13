@@ -1,23 +1,23 @@
+import PetalArcBackdrop from "@/components/PetalArcBackdrop";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
-import FeaturedProjects from "@/components/FeaturedProjects";
 import ExperienceAndAchievements from "@/components/ExperienceAndAchievements";
+import FeaturedProjects from "@/components/FeaturedProjects";
 import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <>
+    <div className="relative min-h-screen overflow-x-clip">
+      <PetalArcBackdrop />
       <Navbar />
-      <main>
+      <main className="relative z-10">
         <Hero />
         <About />
         <ExperienceAndAchievements />
         <FeaturedProjects />
         <Contact />
       </main>
-      <Footer />
-    </>
+    </div>
   );
 }

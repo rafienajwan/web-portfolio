@@ -1,16 +1,7 @@
-import {
-  Braces,
-  CloudCog,
-  Code2,
-  Database,
-  ExternalLink,
-} from "lucide-react";
-import SectionContainer from "./SectionContainer";
-import SectionHeading from "./SectionHeading";
+import Reveal from "./Reveal";
 import ExperienceCard from "./ExperienceCard";
 import { achievements } from "@/data/achievements";
 import { experiences } from "@/data/experience";
-import { workAreas } from "@/data/workAreas";
 
 const credentialIds = [
   "google-cloud-badges",
@@ -28,124 +19,72 @@ const credentials = credentialIds.map((id) => {
   return achievement;
 });
 
-const stackIcons: Record<string, typeof Code2> = {
-  languages: Braces,
-  frameworks: Code2,
-  "data-apis": Database,
-  "cloud-delivery": CloudCog,
-};
-
 export default function ExperienceAndAchievements() {
   return (
-    <div className="bg-canvas" id="experience">
-      <SectionContainer>
-        <SectionHeading
-          index="01"
-          eyebrow="Experience"
-          title="Backend work across product and cloud teams."
-          subtitle="Internships at Kamar Pelajar and FlyHigh, plus Bangkit Academy's Cloud Computing track."
-        />
+    <section
+      id="experience"
+      aria-labelledby="experience-heading"
+      className="relative w-full py-10 sm:py-14"
+    >
+      <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
+        <Reveal>
+          <div className="liquid-glass rounded-3xl p-6 sm:p-11">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <h2
+                id="experience-heading"
+                className="font-display text-[28px] font-bold leading-tight tracking-[-0.015em] text-foreground sm:text-4xl"
+              >
+                Work experience
+              </h2>
+              <p className="max-w-[46ch] text-[15px] leading-relaxed text-foreground-muted sm:text-base">
+                Shipping production APIs, relational data models, and cloud integrations across
+                product teams.
+              </p>
+            </div>
 
-        <div className="grid gap-14 lg:grid-cols-[minmax(18rem,0.72fr)_minmax(0,1.28fr)] lg:gap-16">
-          <aside aria-labelledby="toolkit-heading">
-            <h3
-              id="toolkit-heading"
-              className="border-b border-line pb-5 text-xl font-semibold text-foreground"
-            >
-              Technical Toolkit
-            </h3>
-
-            <ul data-stack-region className="grid gap-x-5 sm:grid-cols-2 lg:grid-cols-1">
-              {workAreas.map((area) => {
-                const Icon = stackIcons[area.id];
-
-                return (
-                  <li
-                    key={area.id}
-                    data-stack-group
-                    className="grid grid-cols-[3rem_minmax(0,1fr)] gap-4 border-b border-line py-5"
-                  >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-surface text-project-cyan">
-                      <Icon aria-hidden="true" className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <h4 className="text-sm font-semibold text-foreground">
-                        {area.title}
-                      </h4>
-                      <p className="mt-1.5 text-xs leading-relaxed text-foreground-muted">
-                        {area.tags.join(", ")}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </aside>
-
-          <div>
-            <h3 className="border-b border-line pb-5 text-xl font-semibold text-foreground">
-              Experience
-            </h3>
-            <ol data-experience-timeline className="pt-7">
-              {experiences.map((exp, index) => (
-                <ExperienceCard key={exp.id} exp={exp} index={index} />
+            <ol data-experience-timeline className="mt-8">
+              {experiences.map((exp) => (
+                <ExperienceCard key={exp.id} exp={exp} />
               ))}
             </ol>
-          </div>
-        </div>
 
-        <div className="mt-16 border-t border-line pt-10 lg:mt-20">
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] sm:items-end">
-            <div>
-              <p className="text-xs font-semibold uppercase text-project-cyan">
-                Training and awards
-              </p>
-              <h3 className="mt-2 text-2xl font-semibold text-foreground">
-                Credentials
-              </h3>
+            <div className="mt-8">
+              <ul className="divide-y divide-line">
+                {credentials.map((item) => (
+                  <li
+                    key={item.id}
+                    data-credential={item.id}
+                    className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center sm:gap-6"
+                  >
+                    <div className="min-w-0">
+                      <h3 className="text-[15px] font-semibold text-foreground sm:text-base">
+                        {item.title}
+                      </h3>
+                      <p className="mt-0.5 text-[13px] text-foreground-muted sm:text-sm">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-4 text-[13px] sm:text-sm">
+                      <span className="text-foreground-muted">{item.period}</span>
+                      {item.href && (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-accent transition-opacity duration-150 hover:opacity-75"
+                        >
+                          Public profile
+                        </a>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="max-w-xl text-sm leading-relaxed text-foreground-muted sm:justify-self-end">
-              Google Cloud badges and awarded Dicoding learning tracks.
-            </p>
           </div>
-
-          <ul className="mt-7 grid border-t border-line md:grid-cols-3">
-            {credentials.map((item, index) => (
-              <li
-                key={item.id}
-                data-credential={item.id}
-                className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 border-b border-line py-5 md:border-b-0 md:border-r md:px-5 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
-              >
-                <span className="font-mono text-[11px] text-project-cyan">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h4 className="text-sm font-semibold leading-snug text-foreground">
-                    {item.title}
-                  </h4>
-                  <p className="mt-2 text-[11px] font-medium text-project-cyan">
-                    {item.period}
-                  </p>
-                  <p className="mt-2 text-xs leading-relaxed text-foreground-muted">
-                    {item.description}
-                  </p>
-                  {item.href && (
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-3 inline-flex min-h-8 items-center gap-1.5 border-b border-line-strong text-xs font-semibold text-foreground-secondary transition-colors duration-150 hover:border-project-cyan hover:text-project-cyan"
-                    >
-                      Public profile
-                      <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </SectionContainer>
-    </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }
