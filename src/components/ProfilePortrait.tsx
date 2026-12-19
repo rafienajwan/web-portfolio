@@ -5,7 +5,7 @@ export default function ProfilePortrait() {
     <figure
       data-hero-visual
       data-profile-portrait
-      className="relative h-[100px] w-[88px] shrink-0 overflow-hidden rounded-[18px] border border-[var(--glass-border)] bg-[#f3f2f7] sm:h-[148px] sm:w-[132px]"
+      className="relative h-[100px] w-[88px] shrink-0 overflow-hidden rounded-[18px] border border-[var(--glass-border)] bg-white sm:h-[148px] sm:w-[132px]"
     >
       <Image
         data-hero-image

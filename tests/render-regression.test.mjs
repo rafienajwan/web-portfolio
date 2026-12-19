@@ -423,8 +423,9 @@ test("selected projects render as an interactive Rolling Gallery with filters an
   assert.match(html, /data-gallery-next/, "Expected Next arrow control.");
   assert.match(html, /role="tablist"/, "Expected category segmented filter tablist.");
   assert.match(showcaseSrc, /ArrowLeft[\s\S]*ArrowRight/, "Expected keyboard Left/Right navigation.");
-  assert.match(showcaseSrc, /maxOffset/, "Expected gallery offset clamped so last slide fills flush right.");
-  assert.match(showcaseSrc, /stopPropagation/, "Peeking card repo link must not bubble to slide activation.");
+  assert.match(showcaseSrc, /maxOffset/, "Expected gallery offset clamped so last slide stays aligned.");
+  assert.match(showcaseSrc, /aspect-\[16\/10\]/, "Expected centered 16:10 framed gallery stage.");
+  assert.match(showcaseSrc, /stopPropagation/, "Repo link must stop event propagation.");
   assert.match(showcaseSrc, /role="tabpanel"/, "Expected accessible tabpanel wired to category filter tabs.");
   assert.match(previewSrc, /outline\.note/, "Expected outline.note rendered visibly to match aria-label.");
   assert.doesNotMatch(previewSrc, /whitespace-nowrap/, "Mobile preview labels must not overflow.");
