@@ -1,93 +1,92 @@
-import { ArrowRight, Mail, Terminal } from "lucide-react";
-import Button from "./Button";
-
-const profileRows = [
-  { label: "role", value: '"Backend developer"' },
-  { label: "focus", value: '"APIs, cloud, reliability"' },
-  { label: "stack", value: '["Node.js", "Laravel", "Docker"]' },
-  { label: "based", value: '"Indonesia"' },
-];
+import ProfilePortrait from "./ProfilePortrait";
+import ProjectPreview from "./ProjectPreview";
+import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "@/data/links";
 
 export default function Hero() {
   return (
     <section
       id="hero"
       aria-labelledby="hero-title"
-      className="w-full pb-8 pt-[72px] sm:pb-10 sm:pt-20 lg:flex lg:min-h-[calc(100svh-8rem)] lg:items-center lg:py-14"
+      className="relative w-full pt-28 pb-12 sm:pt-36 sm:pb-16"
     >
-      <div className="mx-auto w-full max-w-[1120px] px-5 sm:px-8 lg:px-6">
-        <div className="grid gap-5 sm:gap-7 lg:grid-cols-[minmax(0,1.12fr)_minmax(320px,0.88fr)] lg:items-center lg:gap-12">
-          <div className="max-w-[620px]">
-            <div className="mb-3 inline-flex min-h-6 items-center gap-2 rounded-full border border-line bg-status-soft px-2.5 py-0.5">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-status" aria-hidden="true" />
-              <span className="text-[11px] font-medium text-status sm:text-xs">
-                Available for backend opportunities
-              </span>
-            </div>
+      <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
+        <h1
+          id="hero-title"
+          data-hero-title
+          data-hero-enter="1"
+          className="max-w-[1060px] font-display text-[44px] font-bold leading-[0.96] tracking-[-0.025em] text-foreground sm:text-[64px] lg:text-[80px]"
+        >
+          Software engineer building fullstack apps, APIs, and cloud systems.
+        </h1>
 
-            <h1
-              id="hero-title"
-              data-hero-title
-              className="text-[38px] font-bold leading-[1.05] text-foreground sm:text-5xl lg:text-[56px]"
-            >
-              Jasss<span className="text-action">.</span>
-            </h1>
+        <div
+          data-hero-enter="2"
+          className="mt-7 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p className="max-w-[62ch] text-[15px] leading-relaxed text-foreground-muted sm:text-base">
+            Rafie Najwan Anjasmara (Anjas), Informatics graduate in Surabaya shipping web apps,
+            APIs, and cloud systems with React, NestJS, Laravel, and Go.
+          </p>
 
-            <p className="mt-1.5 max-w-[620px] text-[22px] font-semibold leading-[1.2] text-foreground-secondary sm:mt-2 sm:text-3xl">
-              Engineering reliable backend systems.
-            </p>
+          <a
+            href="#projects"
+            className="inline-flex min-h-12 w-fit shrink-0 items-center justify-center rounded-xl bg-cta px-6 text-[15px] font-semibold text-cta-ink transition-[transform,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[var(--cta-solid-hover)] active:translate-y-0 sm:text-base"
+          >
+            See selected work
+          </a>
+        </div>
 
-            <p className="mt-2.5 max-w-[540px] text-[13px] leading-5 text-foreground-muted sm:mt-3 sm:text-[15px] sm:leading-6">
-              Backend-focused developer building dependable APIs and cloud infrastructure that stay
-              fast, maintainable, and ready to grow.
-            </p>
+        <div
+          data-hero-enter="3"
+          className="liquid-glass mt-10 grid items-center gap-6 rounded-[22px] p-5 sm:mt-12 sm:p-7 lg:grid-cols-[minmax(0,0.88fr)_1px_minmax(0,1.12fr)] lg:gap-8"
+        >
+          <div className="flex items-center gap-4 sm:gap-6">
+            <ProfilePortrait />
 
-            <div className="mt-4 flex w-full flex-row flex-wrap gap-2 sm:w-auto">
-              <Button href="#projects" variant="primary" className="grow basis-[148px] sm:grow-0">
-                View My Work
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-              <Button href="#contact" variant="secondary" className="grow basis-[148px] sm:grow-0">
-                <Mail className="h-4 w-4" aria-hidden="true" />
-                Get in Touch
-              </Button>
+            <div className="min-w-0">
+              <p className="text-[15px] font-semibold text-foreground sm:text-base">
+                Rafie Najwan Anjasmara
+              </p>
+              <p className="mt-1 text-[13px] leading-snug text-foreground-muted sm:text-sm">
+                Software Engineer · Fullstack Developer · Surabaya, Indonesia
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-medium text-accent sm:text-sm">
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-opacity duration-150 hover:opacity-75"
+                >
+                  GitHub
+                </a>
+                <a
+                  href={LINKEDIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-opacity duration-150 hover:opacity-75"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  href={CV_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-opacity duration-150 hover:opacity-75"
+                >
+                  Open CV
+                </a>
+              </div>
             </div>
           </div>
 
-          <aside
-            data-hero-profile
-            aria-label="Technical profile"
-            className="w-full min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-[var(--shadow-action)] lg:max-w-[400px] lg:justify-self-end"
-          >
-            <div className="flex min-h-9 items-center justify-between border-b border-line px-3 py-2 sm:min-h-10 sm:px-4">
-              <div className="flex min-w-0 items-center gap-2 text-xs font-medium text-foreground-secondary">
-                <Terminal className="h-3.5 w-3.5 shrink-0 text-action" aria-hidden="true" />
-                <span className="truncate">technical-profile.ts</span>
-              </div>
-              <span className="ms-2 flex items-center gap-1.5 text-[11px] text-status">
-                <span className="h-1.5 w-1.5 rounded-full bg-status" aria-hidden="true" />
-                available
-              </span>
-            </div>
+          <div
+            aria-hidden="true"
+            className="hidden h-36 w-px bg-line lg:block"
+          />
 
-            <div className="min-w-0 px-3 py-3 font-mono text-[11px] leading-[17px] text-foreground-muted sm:px-4 sm:py-3.5 sm:text-xs sm:leading-5">
-              <div className="text-action">profile {"{"}</div>
-              <dl className="mt-1 space-y-0.5 pl-2 sm:pl-3">
-                {profileRows.map((row) => (
-                  <div
-                    key={row.label}
-                    className="grid min-w-0 grid-cols-[3.25rem_minmax(0,1fr)] gap-1.5 sm:grid-cols-[3.75rem_minmax(0,1fr)]"
-                  >
-                    <dt className="text-foreground-subtle">{row.label}:</dt>
-                    <dd className="min-w-0 whitespace-normal break-words text-foreground-secondary [overflow-wrap:anywhere]">
-                      {row.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-1 text-action">{"}"}</div>
-            </div>
-          </aside>
+          <div className="min-w-0 border-t border-line pt-5 lg:border-t-0 lg:pt-0">
+            <ProjectPreview projectId="medic" kind="Marketplace system" />
+          </div>
         </div>
       </div>
     </section>

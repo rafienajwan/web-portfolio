@@ -1,13 +1,47 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Menu, X } from "lucide-react";
+import { CV_URL } from "@/data/links";
+
+type ThemeMode = "light" | "dark";
+
+const THEME_EVENT = "portfolio-theme-change";
+
+function subscribeTheme(callback: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === "theme") callback();
+  };
+  window.addEventListener(THEME_EVENT, callback);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(THEME_EVENT, callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getThemeSnapshot(): ThemeMode {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function getServerThemeSnapshot(): ThemeMode {
+  return "light";
+}
+
+function setDocumentTheme(nextTheme: ThemeMode) {
+  document.documentElement.setAttribute("data-theme", nextTheme);
+  try {
+    localStorage.setItem("theme", nextTheme);
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+  window.dispatchEvent(new Event(THEME_EVENT));
+}
 
 const navLinks = [
-  { href: "#about", label: "About" },
-  { href: "#projects", label: "Work" },
+  { href: "#about", label: "Focus" },
   { href: "#experience", label: "Experience" },
-  { href: "#focus", label: "Focus" },
+  { href: "#projects", label: "Projects" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -25,13 +59,62 @@ function getFocusableElements(container: HTMLElement) {
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const activeTheme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot,
+  );
+
   const logoRef = useRef<HTMLAnchorElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
-  const closeMobileMenu = (focusTarget: "trigger" | "logo" = "trigger") => {
-    returnFocusRef.current = focusTarget === "logo" ? logoRef.current : toggleRef.current;
+  const handleThemeKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const next: ThemeMode = activeTheme === "light" ? "dark" : "light";
+    setDocumentTheme(next);
+    const nextButton = event.currentTarget.querySelector<HTMLButtonElement>(
+      `[data-theme-option="${next}"]`,
+    );
+    nextButton?.focus();
+  };
+
+  useEffect(() => {
+    const syncInitial = window.requestAnimationFrame(() => {
+      setScrolled(window.scrollY > 24);
+    });
+
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 24);
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        returnFocusRef.current = logoRef.current;
+        setMobileOpen(false);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.cancelAnimationFrame(syncInitial);
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  const closeMobileMenu = (focusTarget: "trigger" | "logo" | "none" = "trigger") => {
+    returnFocusRef.current =
+      focusTarget === "none"
+        ? null
+        : focusTarget === "logo"
+          ? logoRef.current
+          : toggleRef.current;
     setMobileOpen(false);
   };
 
@@ -46,26 +129,15 @@ export default function Navbar() {
   };
 
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        returnFocusRef.current = logoRef.current;
-        setMobileOpen(false);
-      }
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  useEffect(() => {
     if (!mobileOpen) {
       return;
     }
 
-    const previousOverflow = document.body.style.overflow;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
     const dialog = dialogRef.current;
     const returnFocus = returnFocusRef;
-    document.body.style.overflow = "hidden";
+    root.style.overflow = "hidden";
 
     const focusFrame = window.requestAnimationFrame(() => {
       dialog?.querySelector<HTMLElement>("[data-menu-initial-focus]")?.focus();
@@ -110,7 +182,7 @@ export default function Navbar() {
     return () => {
       window.cancelAnimationFrame(focusFrame);
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      root.style.overflow = previousOverflow;
       returnFocus.current?.focus({ preventScroll: true });
       returnFocus.current = null;
     };
@@ -120,19 +192,24 @@ export default function Navbar() {
     <>
       <header
         data-navigation-shell
-        className="fixed inset-x-0 top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md"
+        data-scrolled={scrolled}
+        className={`fixed inset-x-0 top-0 z-30 transition-[background-color,border-color,backdrop-filter] duration-200 ease-out ${
+          scrolled
+            ? "border-b border-[var(--glass-border)] bg-[var(--glass-surface)] backdrop-blur-xl"
+            : "border-b border-transparent bg-transparent"
+        }`}
       >
         <nav
-          className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between px-5 sm:px-8 lg:px-6"
+          className="mx-auto flex h-18 w-full max-w-[1180px] items-center justify-between px-5 sm:px-8 xl:px-0"
           aria-label="Main navigation"
         >
           <a
             ref={logoRef}
             href="#hero"
-            className="text-[15px] font-semibold text-foreground transition-colors duration-150 hover:text-action"
-            aria-label="Jasss - back to top"
+            className="text-xl font-bold tracking-tight text-foreground transition-colors duration-150 hover:text-accent"
+            aria-label="Anjas - back to top"
           >
-            Jasss
+            Anjas
           </a>
 
           <div className="hidden items-center gap-7 md:flex">
@@ -140,27 +217,47 @@ export default function Navbar() {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-[13px] text-foreground-muted transition-colors duration-150 hover:text-foreground"
+                className="text-sm font-medium text-foreground-secondary transition-colors duration-150 hover:text-accent"
               >
                 {link.label}
               </a>
             ))}
-          </div>
 
-          <a
-            href="https://github.com/rafienajwan"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden min-h-9 items-center gap-2 rounded-control border border-line-strong bg-surface px-3.5 text-[13px] font-semibold text-foreground-secondary transition-colors duration-150 hover:border-action-border hover:bg-surface-raised hover:text-foreground md:inline-flex"
-            aria-label="View Jasss on GitHub"
-          >
-            GitHub
-          </a>
+            <div
+              role="radiogroup"
+              aria-label="Color theme"
+              data-theme-switcher
+              onKeyDown={handleThemeKeyDown}
+              className="liquid-glass-control inline-flex items-center gap-0.5 rounded-xl p-1"
+            >
+              {(["light", "dark"] as const).map((mode) => {
+                const active = activeTheme === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="radio"
+                    data-theme-option={mode}
+                    aria-checked={active}
+                    tabIndex={active ? 0 : -1}
+                    onClick={() => setDocumentTheme(mode)}
+                    className={`min-h-8 rounded-lg px-3 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 ${
+                      active
+                        ? "bg-[var(--glass-elevated)] font-semibold text-foreground shadow-xs"
+                        : "text-foreground-muted hover:text-foreground"
+                    }`}
+                  >
+                    {mode === "light" ? "Light" : "Dark"}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <button
             ref={toggleRef}
             type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-control border border-transparent text-foreground-muted transition-colors duration-150 hover:border-line hover:bg-surface hover:text-foreground md:hidden"
+            className="liquid-glass-control flex h-10 w-10 items-center justify-center rounded-xl text-foreground md:hidden"
             onClick={toggleMobileMenu}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
@@ -180,7 +277,7 @@ export default function Navbar() {
           <div
             data-mobile-menu-backdrop
             aria-hidden="true"
-            className="fixed inset-0 z-40 cursor-default bg-canvas/80 backdrop-blur-sm md:hidden"
+            className="fixed inset-0 z-40 cursor-default bg-black/40 backdrop-blur-sm md:hidden"
             onClick={() => closeMobileMenu()}
           />
 
@@ -191,17 +288,17 @@ export default function Navbar() {
             aria-modal="true"
             aria-labelledby="mobile-menu-title"
             tabIndex={-1}
-            className="fixed bottom-0 right-0 top-0 z-[60] flex w-[min(82vw,280px)] flex-col border-l border-line bg-surface-low shadow-[0_20px_60px_rgba(0,0,0,0.36)] md:hidden"
+            className="liquid-glass fixed bottom-0 right-0 top-0 z-[60] flex w-[min(82vw,300px)] flex-col overflow-y-auto rounded-none border-l border-[var(--glass-border)] md:hidden"
           >
-            <div className="flex h-14 items-center justify-between border-b border-line px-4">
-              <span id="mobile-menu-title" className="text-sm font-semibold text-foreground">
-                Navigation
+            <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
+              <span id="mobile-menu-title" className="text-xl font-bold text-foreground">
+                Anjas
               </span>
               <button
                 data-menu-initial-focus
                 type="button"
                 onClick={() => closeMobileMenu()}
-                className="flex h-9 w-9 items-center justify-center rounded-control border border-transparent text-foreground-muted transition-colors duration-150 hover:border-line hover:bg-surface hover:text-foreground"
+                className="liquid-glass-control flex h-9 w-9 items-center justify-center rounded-lg text-foreground"
                 aria-label="Close navigation menu"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -213,24 +310,52 @@ export default function Navbar() {
                 <a
                   key={link.href}
                   href={link.href}
-                  onClick={() => closeMobileMenu()}
-                  className="flex min-h-11 items-center rounded-control px-3 text-sm text-foreground-secondary transition-colors duration-150 hover:bg-surface hover:text-foreground"
+                  onClick={() => closeMobileMenu("none")}
+                  className="flex min-h-11 items-center rounded-xl px-3.5 text-[15px] font-medium text-foreground transition-colors duration-150 hover:bg-[var(--accent-soft)] hover:text-accent"
                 >
                   {link.label}
                 </a>
               ))}
-            </nav>
-
-            <div className="border-t border-line p-4">
               <a
-                href="https://github.com/rafienajwan"
+                href={CV_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => closeMobileMenu()}
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-line-strong bg-surface text-sm font-semibold text-foreground-secondary transition-colors duration-150 hover:border-action-border hover:bg-surface-raised hover:text-foreground"
+                onClick={() => closeMobileMenu("none")}
+                className="flex min-h-11 items-center rounded-xl px-3.5 text-[15px] font-medium text-accent transition-colors duration-150 hover:bg-[var(--accent-soft)]"
               >
-                GitHub
+                Open CV
               </a>
+            </nav>
+
+            <div className="shrink-0 border-t border-line p-4">
+              <div
+                role="radiogroup"
+                aria-label="Mobile color theme"
+                onKeyDown={handleThemeKeyDown}
+                className="flex w-full items-center gap-1 rounded-xl border border-line bg-[var(--glass-tint)] p-1"
+              >
+                {(["light", "dark"] as const).map((mode) => {
+                  const active = activeTheme === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="radio"
+                      data-theme-option={mode}
+                      aria-checked={active}
+                      tabIndex={active ? 0 : -1}
+                      onClick={() => setDocumentTheme(mode)}
+                      className={`min-h-9 flex-1 rounded-lg text-[13px] font-medium transition-[background-color,color] duration-150 ${
+                        active
+                          ? "bg-[var(--glass-elevated)] font-semibold text-foreground"
+                          : "text-foreground-muted hover:text-foreground"
+                      }`}
+                    >
+                      {mode === "light" ? "Light" : "Dark"}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </>

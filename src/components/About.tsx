@@ -1,76 +1,69 @@
-import { Braces, Cloud, Lightbulb } from "lucide-react";
-import SectionContainer from "./SectionContainer";
-
-const principles = [
-  {
-    title: "Backend First",
-    description:
-      "Robust API endpoints, efficient queries, maintainable structure, and clean code principles.",
-    icon: Braces,
-  },
-  {
-    title: "Cloud-Aware",
-    description:
-      "Containerized deployment, infrastructure as code, and optimized cloud architectures.",
-    icon: Cloud,
-  },
-  {
-    title: "Product-Minded",
-    description:
-      "Understanding the business problems to implement technical solutions that scale along with user workflows.",
-    icon: Lightbulb,
-  },
-];
+import Reveal from "./Reveal";
+import { workAreas } from "@/data/workAreas";
 
 export default function About() {
   return (
-    <div className="bg-canvas" id="about">
-      <SectionContainer>
-        <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
-          <div className="max-w-xl">
-            <p className="mb-3 text-[11px] font-semibold uppercase text-action">
-              Engineering principles
-            </p>
-            <h2 className="text-2xl font-semibold leading-tight text-foreground sm:text-[28px]">
-              How I Work
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-foreground-muted sm:text-[15px]">
-              I like working on the part of software that users rarely see but
-              always depend on: APIs, databases, deployment flows, and system
-              reliability. My recent work connects backend services, cloud
-              deployment, and data flows into usable product workflows.
-            </p>
-          </div>
+    <section
+      id="about"
+      aria-labelledby="focus-heading"
+      className="relative w-full py-10 sm:py-14"
+    >
+      <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
+        <Reveal>
+          <div className="liquid-glass rounded-3xl p-6 sm:p-10">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <h2
+                id="focus-heading"
+                className="font-display text-[28px] font-bold leading-tight tracking-[-0.015em] text-foreground sm:text-4xl"
+              >
+                Core focus
+              </h2>
+              <p className="max-w-[52ch] text-[15px] leading-relaxed text-foreground-muted sm:text-base">
+                End-to-end product engineering from web interfaces and API contracts to cloud
+                deployment.
+              </p>
+            </div>
 
-          <ul
-            data-principles-region
-            className="border-y border-line sm:grid sm:grid-cols-3"
-          >
-            {principles.map((item) => {
-              const Icon = item.icon;
+            <div className="mt-7 grid border-y border-line lg:grid-cols-[1.37fr_1fr]">
+              <div className="border-b border-line py-6 lg:border-b-0 lg:border-r lg:pr-8">
+                <h3 className="text-[15px] font-semibold text-foreground sm:text-base">
+                  Fullstack web and APIs
+                </h3>
+                <p className="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-foreground-muted sm:text-base">
+                  Multi-role web interfaces, REST APIs, authentication, and relational schemas
+                  built with React, NestJS, Laravel, Vue.js, and Go.
+                </p>
+              </div>
 
-              return (
-                <li
-                  key={item.title}
-                  data-engineering-principle
-                  className="border-b border-line py-6 last:border-b-0 sm:border-b-0 sm:border-r sm:px-6 sm:last:border-r-0 sm:first:pl-0 sm:last:pr-0"
-                >
-                  <Icon
-                    aria-hidden="true"
-                    className="mb-5 h-5 w-5 text-action"
-                  />
-                  <h3 className="text-[15px] font-semibold text-foreground">
-                    {item.title}
+              <div className="py-6 lg:pl-8">
+                <h3 className="text-[15px] font-semibold text-foreground sm:text-base">
+                  Cloud and delivery
+                </h3>
+                <p className="mt-2 max-w-[46ch] text-[15px] leading-relaxed text-foreground-muted sm:text-base">
+                  Containerized services and deployment work using Docker, Google Cloud Platform,
+                  Nginx, and GitHub Actions.
+                </p>
+              </div>
+            </div>
+
+            <ul
+              data-stack-region
+              className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {workAreas.map((area) => (
+                <li key={area.id} data-stack-group className="min-w-0">
+                  <h3 className="text-[13px] font-semibold text-accent sm:text-sm">
+                    {area.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-foreground-muted">
-                    {item.description}
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-foreground-secondary sm:text-sm">
+                    {area.tags.join(", ")}
                   </p>
                 </li>
-              );
-            })}
-          </ul>
-        </div>
-      </SectionContainer>
-    </div>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }

@@ -1,89 +1,90 @@
-import { Code2, FolderGit2, GraduationCap } from "lucide-react";
-import SectionContainer from "./SectionContainer";
+import Reveal from "./Reveal";
 import ExperienceCard from "./ExperienceCard";
 import { achievements } from "@/data/achievements";
 import { experiences } from "@/data/experience";
 
-const featuredAchievementIds = ["bangkit-grad", "capstone", "portfolio"] as const;
+const credentialIds = [
+  "google-cloud-badges",
+  "idcamp-backend",
+  "idcamp-data",
+] as const;
 
-const iconByAchievementId = {
-  "bangkit-grad": GraduationCap,
-  capstone: Code2,
-  portfolio: FolderGit2,
-} satisfies Record<(typeof featuredAchievementIds)[number], typeof GraduationCap>;
-
-const featuredAchievements = featuredAchievementIds.map((id) => {
+const credentials = credentialIds.map((id) => {
   const achievement = achievements.find((item) => item.id === id);
 
   if (!achievement) {
     throw new Error(`Missing featured achievement data for "${id}".`);
   }
 
-  return {
-    ...achievement,
-    icon: iconByAchievementId[id],
-  };
+  return achievement;
 });
 
 export default function ExperienceAndAchievements() {
   return (
-    <div className="bg-canvas" id="experience">
-      <SectionContainer>
-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1.5fr_0.72fr] lg:gap-16">
-          <div>
-            <p className="mb-3 text-[11px] font-semibold uppercase text-action">
-              Path so far
-            </p>
-            <h2 className="text-2xl font-semibold text-foreground sm:text-[28px]">
-              Experience
-            </h2>
+    <section
+      id="experience"
+      aria-labelledby="experience-heading"
+      className="relative w-full py-10 sm:py-14"
+    >
+      <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
+        <Reveal>
+          <div className="liquid-glass rounded-3xl p-6 sm:p-11">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <h2
+                id="experience-heading"
+                className="font-display text-[28px] font-bold leading-tight tracking-[-0.015em] text-foreground sm:text-4xl"
+              >
+                Work experience
+              </h2>
+              <p className="max-w-[46ch] text-[15px] leading-relaxed text-foreground-muted sm:text-base">
+                Shipping production APIs, relational data models, and cloud integrations across
+                product teams.
+              </p>
+            </div>
 
-            <ol data-experience-timeline className="mt-9">
+            <ol data-experience-timeline className="mt-8">
               {experiences.map((exp) => (
                 <ExperienceCard key={exp.id} exp={exp} />
               ))}
             </ol>
-          </div>
 
-          <aside aria-labelledby="achievements-heading">
-            <p className="mb-3 text-[11px] font-semibold uppercase text-project-cyan">
-              Supporting milestones
-            </p>
-            <h2
-              id="achievements-heading"
-              className="text-xl font-semibold text-foreground"
-            >
-              Achievements
-            </h2>
-
-            <ul className="mt-6 border-t border-line">
-              {featuredAchievements.map((item) => {
-                const Icon = item.icon;
-
-                return (
+            <div className="mt-8">
+              <ul className="divide-y divide-line">
+                {credentials.map((item) => (
                   <li
                     key={item.id}
-                    className="flex gap-3 border-b border-line py-4"
+                    data-credential={item.id}
+                    className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center sm:gap-6"
                   >
-                    <Icon
-                      aria-hidden="true"
-                      className="mt-0.5 h-4 w-4 shrink-0 text-project-cyan"
-                    />
-                    <div>
-                      <h3 className="text-sm font-semibold text-foreground">
+                    <div className="min-w-0">
+                      <h3 className="text-[15px] font-semibold text-foreground sm:text-base">
                         {item.title}
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-foreground-muted">
+                      <p className="mt-0.5 text-[13px] text-foreground-muted sm:text-sm">
                         {item.description}
                       </p>
                     </div>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-4 text-[13px] sm:text-sm">
+                      <span className="text-foreground-muted">{item.period}</span>
+                      {item.href && (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-accent transition-opacity duration-150 hover:opacity-75"
+                        >
+                          Public profile
+                        </a>
+                      )}
+                    </div>
                   </li>
-                );
-              })}
-            </ul>
-          </aside>
-        </div>
-      </SectionContainer>
-    </div>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }
