@@ -5,10 +5,10 @@ export default function Contact() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <section
+    <footer
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative w-full pt-10 pb-14 sm:pt-14 sm:pb-20"
+      className="relative z-10 w-full pt-10 pb-14 sm:pt-14 sm:pb-20"
     >
       <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
         <Reveal>
@@ -44,7 +44,7 @@ export default function Contact() {
               </a>
             </div>
 
-            <footer className="mt-9 flex flex-col justify-between gap-4 border-t border-line pt-5 text-[13px] text-foreground-muted sm:flex-row sm:items-center sm:text-sm">
+            <div className="mt-9 flex flex-col justify-between gap-4 border-t border-line pt-5 text-[13px] text-foreground-muted sm:flex-row sm:items-center sm:text-sm">
               <p>&copy; {currentYear} Rafie Najwan Anjasmara · Surabaya, Indonesia</p>
 
               <div className="flex flex-wrap items-center gap-5 font-medium text-foreground-secondary">
@@ -73,10 +73,10 @@ export default function Contact() {
                   Open CV
                 </a>
               </div>
-            </footer>
+            </div>
           </div>
         </Reveal>
       </div>
-    </section>
+    </footer>
   );
 }

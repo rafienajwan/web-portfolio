@@ -55,6 +55,11 @@ export default function ProjectPreview({ projectId, kind }: ProjectPreviewProps)
         <p className="text-[13px] leading-relaxed text-foreground-muted sm:text-sm">
           {outline.modules.join(" · ")}
         </p>
+        {outline.note && (
+          <p className="text-[13px] leading-relaxed text-foreground-muted sm:text-sm">
+            {outline.note}
+          </p>
+        )}
       </div>
     </div>
   );

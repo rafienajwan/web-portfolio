@@ -16,8 +16,8 @@ export default function Home() {
         <About />
         <ExperienceAndAchievements />
         <FeaturedProjects />
-        <Contact />
       </main>
+      <Contact />
     </div>
   );
 }

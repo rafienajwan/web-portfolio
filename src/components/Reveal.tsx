@@ -23,7 +23,7 @@ export default function Reveal({ children, className = "", delayMs = 0 }: Reveal
     let observer: IntersectionObserver | null = null;
     const frameId = window.requestAnimationFrame(() => {
       const rect = node.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.92) {
+      if (rect.top < window.innerHeight) {
         setState("visible");
         return;
       }
@@ -39,7 +39,7 @@ export default function Reveal({ children, className = "", delayMs = 0 }: Reveal
             }
           }
         },
-        { threshold: 0.1, rootMargin: "0px 0px -36px 0px" },
+        { threshold: 0, rootMargin: "0px 0px -24px 0px" },
       );
       observer.observe(node);
     });

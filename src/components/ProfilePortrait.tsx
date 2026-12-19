@@ -9,12 +9,12 @@ export default function ProfilePortrait() {
     >
       <Image
         data-hero-image
-        src="/assets/portfolio/profile-photo-real.png"
+        src="/assets/portfolio/profile-photo-real.jpg"
         alt="Portrait of Rafie Najwan Anjasmara (Anjas)"
         fill
         priority
         sizes="(max-width: 639px) 88px, 132px"
-        className="object-cover object-top"
+        className="object-cover object-center"
       />
     </figure>
   );

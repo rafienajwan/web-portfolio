@@ -50,7 +50,7 @@ html[data-theme="dark"] {
 
   --fg-primary: #f5f6fa;
   --fg-secondary: #d7dce8;
-  --fg-muted: #a5adc0;
+  --fg-muted: #b6bdd0;
 
   --cta-solid: #f5f6fa;
   --cta-solid-hover: #e2e5f0;
@@ -62,7 +62,7 @@ html[data-theme="dark"] {
 
   --arc-violet: rgba(138, 60, 255, 0.42);
   --arc-pink: rgba(255, 79, 184, 0.32);
-  --arc-teal: rgba(47, 216, 208, 0.32);
+  --arc-teal: rgba(47, 216, 208, 0.24);
 
   --shadow-glass: 0 24px 54px -26px rgba(0, 0, 0, 0.76);
 }

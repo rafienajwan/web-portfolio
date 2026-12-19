@@ -280,51 +280,76 @@ test("homepage elements do not prerender with inline zero opacity", async () => 
 });
 
 test("the hero stage embeds the real local portrait photo cleanly", async () => {
-  const [html, portraitSrc] = await Promise.all([
+  const [html, portraitSrc, imgBytes] = await Promise.all([
     readHomepage(),
     readFile(profilePortraitSource, "utf8"),
+    readFile(path.resolve("public/assets/portfolio/profile-photo-real.jpg")),
   ]);
   const portraits = getMarkedElements(html, "figure", "data-profile-portrait");
 
   assert.equal(portraits.length, 1, "Expected one marked profile portrait.");
   assert.match(
     portraits[0].content,
-    /profile-photo-real\.png/,
-    "Portrait must load /assets/portfolio/profile-photo-real.png.",
+    /profile-photo-real\.jpg/,
+    "Portrait must load /assets/portfolio/profile-photo-real.jpg.",
   );
+  assert.equal(imgBytes.slice(0, 3).toString("hex"), "ffd8ff", "Portrait .jpg must be a real JPEG.");
   assert.match(portraitSrc, /\bobject-cover\b/, "Portrait must fill frame cleanly with object-cover.");
+  assert.match(portraitSrc, /\bobject-center\b/, "Cropped portrait must center cleanly.");
   assert.doesNotMatch(html, /figma\.com\/api\/mcp\/asset/i, "No external Figma asset URLs.");
 });
 
-test("both Light and Dark theme tokens meet WCAG AA text contrast", async () => {
+test("both Light and Dark theme tokens meet WCAG AA text contrast including direct over Petal Arc", async () => {
   const css = await readFile(globalsCssSource, "utf8");
   const lightMatch = css.match(/:root\s*\{([\s\S]*?)\}/);
   const darkMatch = css.match(/html\[data-theme="dark"\]\s*\{([\s\S]*?)\}/);
 
   assert.ok(lightMatch && darkMatch, "Expected both :root Light and html[data-theme=dark] blocks.");
 
+  const blendHex = (fgHex, bgHex, alpha) => {
+    const channels = [0, 2, 4].map((offset) => {
+      const f = parseInt(fgHex.slice(1 + offset, 3 + offset), 16);
+      const b = parseInt(bgHex.slice(1 + offset, 3 + offset), 16);
+      return Math.round(f * alpha + b * (1 - alpha))
+        .toString(16)
+        .padStart(2, "0");
+    });
+    return `#${channels.join("")}`;
+  };
+
   for (const [label, block] of [
     ["Light", lightMatch[1]],
     ["Dark", darkMatch[1]],
   ]) {
     const bg = getHexFromBlock(block, "bg-canvas");
+    const tealMatch = block.match(/--arc-teal:\s*rgba\(47,\s*216,\s*208,\s*([0-9.]+)\)/i);
+    assert.ok(tealMatch, `Expected --arc-teal rgba value in ${label}.`);
+    const directTealBg = blendHex("#2fd8d0", bg, Number(tealMatch[1]));
+
     for (const fgToken of ["fg-primary", "fg-muted", "accent-text"]) {
       const fg = getHexFromBlock(block, fgToken);
-      const ratio = contrastRatio(fg, bg);
+      const ratioCanvas = contrastRatio(fg, bg);
+      const ratioTeal = contrastRatio(fg, directTealBg);
       assert.ok(
-        ratio >= 4.5,
-        `${label} contrast failure: --${fgToken} (${fg}) on --bg-canvas (${bg}) = ${ratio.toFixed(2)}:1`,
+        ratioCanvas >= 4.5,
+        `${label} contrast failure: --${fgToken} (${fg}) on --bg-canvas (${bg}) = ${ratioCanvas.toFixed(2)}:1`,
+      );
+      assert.ok(
+        ratioTeal >= 4.5,
+        `${label} contrast failure: --${fgToken} (${fg}) on --arc-teal (${directTealBg}) = ${ratioTeal.toFixed(2)}:1`,
       );
     }
   }
 });
 
-test("navigation preserves theme switcher, backdrop z-order, and documentElement scroll lock", async () => {
+test("navigation preserves theme switcher, backdrop z-order, drawer scroll, and documentElement scroll lock", async () => {
   const source = await readFile(navbarSource, "utf8");
   const hrefs = [...source.matchAll(/\{ href: "(#[^"]+)", label:/g)].map((m) => m[1]);
 
   assert.deepEqual(hrefs, ["#about", "#experience", "#projects", "#contact"]);
   assert.match(source, /data-theme-switcher/, "Expected segmented Light | Dark switcher in header.");
+  assert.match(source, /useSyncExternalStore/, "Theme switcher must sync without 1-frame flash.");
+  assert.match(source, /overflow-y-auto/, "Mobile drawer must scroll on short landscape viewports.");
   assert.match(source, /z-30[\s\S]*z-40/, "Shell z-30 must remain below mobile backdrop z-40.");
   assert.match(source, /document\.documentElement/, "Scroll lock must target root element.");
 });
@@ -398,7 +423,24 @@ test("selected projects render as an interactive Rolling Gallery with filters an
   assert.match(html, /data-gallery-next/, "Expected Next arrow control.");
   assert.match(html, /role="tablist"/, "Expected category segmented filter tablist.");
   assert.match(showcaseSrc, /ArrowLeft[\s\S]*ArrowRight/, "Expected keyboard Left/Right navigation.");
+  assert.match(showcaseSrc, /maxOffset/, "Expected gallery offset clamped so last slide fills flush right.");
+  assert.match(showcaseSrc, /stopPropagation/, "Peeking card repo link must not bubble to slide activation.");
+  assert.match(showcaseSrc, /role="tabpanel"/, "Expected accessible tabpanel wired to category filter tabs.");
+  assert.match(previewSrc, /outline\.note/, "Expected outline.note rendered visibly to match aria-label.");
   assert.doesNotMatch(previewSrc, /whitespace-nowrap/, "Mobile preview labels must not overflow.");
+});
+
+test("footer landmark sits outside main and Reveal avoids near-fold flashes", async () => {
+  const [html, revealSrc] = await Promise.all([
+    readHomepage(),
+    readFile(path.resolve("src/components/Reveal.tsx"), "utf8"),
+  ]);
+  const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+  assert.ok(mainMatch, "Expected rendered <main> element.");
+  assert.doesNotMatch(mainMatch[1], /<footer\b/i, "Footer landmark must sit outside <main>.");
+  assert.match(html, /<footer\b[^>]*id="contact"/i, "Expected top-level footer#contact.");
+  assert.match(revealSrc, /rect\.top < window\.innerHeight\)/, "Reveal must not hide elements inside initial viewport.");
+  assert.match(revealSrc, /threshold:\s*0\b/, "Reveal must use threshold: 0 so tall sections cannot stall.");
 });
 
 test("containers retain horizontal side gutters below max-w-[1180px]", async () => {
@@ -413,7 +455,22 @@ test("containers retain horizontal side gutters below max-w-[1180px]", async () 
 });
 
 test("retired template files stay absent", async () => {
-  for (const file of ["CurrentFocus.tsx", "WorkAreas.tsx", "TechPill.tsx"]) {
+  for (const file of [
+    "CurrentFocus.tsx",
+    "WorkAreas.tsx",
+    "TechPill.tsx",
+    "Button.tsx",
+    "ExperienceResponsibilities.tsx",
+    "Footer.tsx",
+    "SectionContainer.tsx",
+    "SectionHeading.tsx",
+  ]) {
     await assert.rejects(access(path.resolve("src/components", file)), { code: "ENOENT" });
   }
+  await assert.rejects(access(path.resolve("public/assets/portfolio/profile-photo.png")), {
+    code: "ENOENT",
+  });
+  await assert.rejects(access(path.resolve("public/assets/portfolio/profile-photo-real.png")), {
+    code: "ENOENT",
+  });
 });
