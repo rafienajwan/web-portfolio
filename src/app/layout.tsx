@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-plex-sans",
+  variable: "--font-body",
   display: "swap",
 });
 
-const plexCondensed = IBM_Plex_Sans_Condensed({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   weight: ["600", "700"],
-  variable: "--font-plex-condensed",
+  variable: "--font-heading",
   display: "swap",
 });
 
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   },
 };
 
-const themeInitScript = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;}else{document.documentElement.dataset.theme="light";}}catch(e){document.documentElement.dataset.theme="light";}})();`;
+const initScript = `(function(){try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=(t==="dark"||t==="light")?t:"light";var l=localStorage.getItem("portfolio-locale");if(l==="id"||l==="en"){document.documentElement.dataset.locale=l;document.documentElement.lang=l;}}catch(e){document.documentElement.dataset.theme="light";}})();`;
 
 export default function RootLayout({
   children,
@@ -64,11 +64,12 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="light"
+      data-locale="en"
       suppressHydrationWarning
-      className={`scroll-smooth ${plexSans.variable} ${plexCondensed.variable}`}
+      className={`scroll-smooth ${plusJakarta.variable} ${bricolage.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: initScript }} />
       </head>
       <body className="antialiased">{children}</body>
     </html>
