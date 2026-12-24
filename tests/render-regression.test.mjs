@@ -226,16 +226,17 @@ test("the page follows the modern Petal Arc + Liquid Glass composition order", a
   );
 });
 
-test("typography stays disciplined with 2 IBM Plex fonts and no 3rd monospace font", async () => {
+test("typography stays disciplined with 2 role-differentiated fonts (Bricolage Grotesque + Plus Jakarta Sans) and no 3rd monospace font", async () => {
   const [layout, css] = await Promise.all([
     readFile(layoutSource, "utf8"),
     readFile(globalsCssSource, "utf8"),
   ]);
 
-  assert.match(layout, /IBM_Plex_Sans\b/, "Expected IBM Plex Sans.");
-  assert.match(layout, /IBM_Plex_Sans_Condensed\b/, "Expected IBM Plex Sans Condensed.");
-  assert.doesNotMatch(layout, /IBM_Plex_Mono/, "Do not load a 3rd monospace font.");
+  assert.match(layout, /Bricolage_Grotesque\b/, "Expected Bricolage Grotesque for headings/display.");
+  assert.match(layout, /Plus_Jakarta_Sans\b/, "Expected Plus Jakarta Sans for body/descriptions.");
+  assert.doesNotMatch(layout, /Mono\b/, "Do not load a 3rd monospace font.");
   assert.match(css, /font-variant-numeric:\s*tabular-nums/, "Expected tabular-nums on body.");
+  assert.match(css, /data-locale-transition/, "Expected smooth GPU transition on EN/ID switch.");
 });
 
 test("Petal Arc, Liquid Glass, and motion keyframes stay GPU-composited and reduced-motion safe", async () => {
@@ -342,12 +343,13 @@ test("both Light and Dark theme tokens meet WCAG AA text contrast including dire
   }
 });
 
-test("navigation preserves theme switcher, backdrop z-order, drawer scroll, and documentElement scroll lock", async () => {
+test("navigation preserves theme & language switchers, backdrop z-order, drawer scroll, and documentElement scroll lock", async () => {
   const source = await readFile(navbarSource, "utf8");
   const hrefs = [...source.matchAll(/\{ href: "(#[^"]+)", label:/g)].map((m) => m[1]);
 
   assert.deepEqual(hrefs, ["#about", "#experience", "#projects", "#contact"]);
   assert.match(source, /data-theme-switcher/, "Expected segmented Light | Dark switcher in header.");
+  assert.match(source, /data-locale-switcher/, "Expected segmented EN | ID language switcher in header.");
   assert.match(source, /useSyncExternalStore/, "Theme switcher must sync without 1-frame flash.");
   assert.match(source, /overflow-y-auto/, "Mobile drawer must scroll on short landscape viewports.");
   assert.match(source, /z-30[\s\S]*z-40/, "Shell z-30 must remain below mobile backdrop z-40.");
@@ -402,7 +404,7 @@ test("credentials follow the CV cleanly", async () => {
   );
 });
 
-test("selected projects render as an interactive Rolling Gallery with filters and arrow controls", async () => {
+test("selected projects render as an auto-rotating horizontal 3D carousel with flanking arrows and pause controls", async () => {
   const [html, showcaseSrc, previewSrc] = await Promise.all([
     readHomepage(),
     readFile(projectCardSource, "utf8"),
@@ -412,19 +414,22 @@ test("selected projects render as an interactive Rolling Gallery with filters an
   const cards = getMarkedElements(html, "article", "data-project-card");
   const previews = getMarkedElements(html, "div", "data-project-preview");
 
-  assert.equal(cards.length, 4, "Expected all 4 featured project slides in rolling track.");
-  assert.equal(previews.length, 5, "Expected one system outline in Hero plus four in gallery.");
+  assert.equal(cards.length, 4, "Expected all 4 featured project slides in horizontal carousel.");
+  assert.equal(previews.length, 5, "Expected one system outline in Hero plus four in carousel.");
   for (const card of cards) {
     const cardPreviews = getMarkedElements(card.content, "div", "data-project-preview");
     assert.equal(cardPreviews.length, 1, "Expected one system outline inside each project slide.");
   }
-  assert.match(html, /data-gallery-track/, "Expected rolling gallery sliding track.");
-  assert.match(html, /data-gallery-prev/, "Expected Previous arrow control.");
-  assert.match(html, /data-gallery-next/, "Expected Next arrow control.");
+  assert.match(html, /data-gallery-track/, "Expected project carousel track.");
+  assert.match(html, /data-carousel-stage/, "Expected horizontal 3D rotating carousel stage.");
+  assert.match(html, /data-gallery-autoplay/, "Expected Pause/Resume auto-rotation control.");
+  assert.match(html, /data-gallery-prev/, "Expected flanking Previous arrow control.");
+  assert.match(html, /data-gallery-next/, "Expected flanking Next arrow control.");
   assert.match(html, /role="tablist"/, "Expected category segmented filter tablist.");
   assert.match(showcaseSrc, /ArrowLeft[\s\S]*ArrowRight/, "Expected keyboard Left/Right navigation.");
-  assert.match(showcaseSrc, /maxOffset/, "Expected gallery offset clamped so last slide stays aligned.");
-  assert.match(showcaseSrc, /aspect-\[16\/10\]/, "Expected centered 16:10 framed gallery stage.");
+  assert.match(showcaseSrc, /prefers-reduced-motion/, "Auto-rotation must honor reduced motion.");
+  assert.match(showcaseSrc, /IntersectionObserver/, "Auto-rotation must pause when offscreen.");
+  assert.match(showcaseSrc, /aspect-\[16\/10\]/, "Expected centered 16:10 framed preview stage.");
   assert.match(showcaseSrc, /stopPropagation/, "Repo link must stop event propagation.");
   assert.match(showcaseSrc, /role="tabpanel"/, "Expected accessible tabpanel wired to category filter tabs.");
   assert.match(previewSrc, /outline\.note/, "Expected outline.note rendered visibly to match aria-label.");

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Menu, X } from "lucide-react";
 import { CV_URL } from "@/data/links";
+import { uiCopy } from "@/data/translations";
+import { setDocumentLocale, useLocale, type Locale } from "@/lib/locale";
 
 type ThemeMode = "light" | "dark";
 
@@ -38,12 +40,7 @@ function setDocumentTheme(nextTheme: ThemeMode) {
   window.dispatchEvent(new Event(THEME_EVENT));
 }
 
-const navLinks = [
-  { href: "#about", label: "Focus" },
-  { href: "#experience", label: "Experience" },
-  { href: "#projects", label: "Projects" },
-  { href: "#contact", label: "Contact" },
-];
+const sectionIds = ["about", "experience", "projects", "contact"] as const;
 
 const focusableSelector = [
   "a[href]",
@@ -53,22 +50,35 @@ const focusableSelector = [
 
 function getFocusableElements(container: HTMLElement) {
   return Array.from(container.querySelectorAll<HTMLElement>(focusableSelector)).filter(
-    (element) => !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true",
+    (element) =>
+      !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true",
   );
 }
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("");
+  const locale = useLocale();
+  const copy = uiCopy[locale].nav;
+
   const activeTheme = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
     getServerThemeSnapshot,
   );
 
+  const navLinks = [
+    { href: "#about", label: copy.focus },
+    { href: "#experience", label: copy.experience },
+    { href: "#projects", label: copy.projects },
+    { href: "#contact", label: copy.contact },
+  ];
+
   const logoRef = useRef<HTMLAnchorElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   const handleThemeKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -82,13 +92,42 @@ export default function Navbar() {
     nextButton?.focus();
   };
 
+  const handleLocaleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const next: Locale = locale === "en" ? "id" : "en";
+    setDocumentLocale(next);
+    const nextButton = event.currentTarget.querySelector<HTMLButtonElement>(
+      `[data-locale-option="${next}"]`,
+    );
+    nextButton?.focus();
+  };
+
   useEffect(() => {
-    const syncInitial = window.requestAnimationFrame(() => {
-      setScrolled(window.scrollY > 24);
-    });
+    let rafId = 0;
+
+    const updateScrollState = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      setScrolled(y > 24);
+
+      if (progressBarRef.current) {
+        const maxScroll = Math.max(
+          1,
+          document.documentElement.scrollHeight - window.innerHeight,
+        );
+        const ratio = Math.min(1, Math.max(0, y / maxScroll));
+        progressBarRef.current.style.transform = `scaleX(${ratio})`;
+      }
+
+      if (y < 140) {
+        setActiveSection("");
+      }
+    };
 
     const handleScroll = () => {
-      setScrolled(window.scrollY > 24);
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateScrollState);
     };
 
     const handleResize = () => {
@@ -96,13 +135,41 @@ export default function Navbar() {
         returnFocusRef.current = logoRef.current;
         setMobileOpen(false);
       }
+      handleScroll();
     };
 
+    rafId = window.requestAnimationFrame(updateScrollState);
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
+
+    const observed = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    let observer: IntersectionObserver | null = null;
+    if (observed.length > 0) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible[0]?.target.id) {
+            setActiveSection(`#${visible[0].target.id}`);
+          }
+        },
+        {
+          rootMargin: "-24% 0px -54% 0px",
+          threshold: [0, 0.25, 0.5],
+        },
+      );
+      for (const el of observed) {
+        observer.observe(el);
+      }
+    }
 
     return () => {
-      window.cancelAnimationFrame(syncInitial);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
     };
@@ -193,64 +260,128 @@ export default function Navbar() {
       <header
         data-navigation-shell
         data-scrolled={scrolled}
-        className={`fixed inset-x-0 top-0 z-30 transition-[background-color,border-color,backdrop-filter] duration-200 ease-out ${
+        className={`fixed inset-x-0 top-0 z-30 transition-[background-color,border-color,backdrop-filter,box-shadow] duration-200 ease-out ${
           scrolled
-            ? "border-b border-[var(--glass-border)] bg-[var(--glass-surface)] backdrop-blur-xl"
+            ? "border-b border-[var(--glass-border)] bg-[var(--glass-surface)] shadow-[0_8px_30px_-18px_rgba(14,16,24,0.22)] backdrop-blur-xl"
             : "border-b border-transparent bg-transparent"
         }`}
       >
         <nav
-          className="mx-auto flex h-18 w-full max-w-[1180px] items-center justify-between px-5 sm:px-8 xl:px-0"
+          className="mx-auto flex h-18 w-full max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-8 xl:px-0"
           aria-label="Main navigation"
         >
           <a
             ref={logoRef}
             href="#hero"
-            className="text-xl font-bold tracking-tight text-foreground transition-colors duration-150 hover:text-accent"
-            aria-label="Anjas - back to top"
+            className="font-display text-xl font-bold tracking-[-0.02em] text-foreground transition-colors duration-150 hover:text-accent"
+            aria-label={copy.backToTop}
           >
             Anjas
           </a>
 
-          <div className="hidden items-center gap-7 md:flex">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-foreground-secondary transition-colors duration-150 hover:text-accent"
-              >
-                {link.label}
-              </a>
-            ))}
-
-            <div
-              role="radiogroup"
-              aria-label="Color theme"
-              data-theme-switcher
-              onKeyDown={handleThemeKeyDown}
-              className="liquid-glass-control inline-flex items-center gap-0.5 rounded-xl p-1"
-            >
-              {(["light", "dark"] as const).map((mode) => {
-                const active = activeTheme === mode;
+          <div className="hidden items-center gap-6 md:flex">
+            <div data-i18n-stage="" className="flex items-center gap-6">
+              {navLinks.map((link) => {
+                const isCurrent = activeSection === link.href;
                 return (
-                  <button
-                    key={mode}
-                    type="button"
-                    role="radio"
-                    data-theme-option={mode}
-                    aria-checked={active}
-                    tabIndex={active ? 0 : -1}
-                    onClick={() => setDocumentTheme(mode)}
-                    className={`min-h-8 rounded-lg px-3 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 ${
-                      active
-                        ? "bg-[var(--glass-elevated)] font-semibold text-foreground shadow-xs"
-                        : "text-foreground-muted hover:text-foreground"
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    aria-current={isCurrent ? "location" : undefined}
+                    className={`relative py-1 text-sm font-medium transition-colors duration-150 ${
+                      isCurrent
+                        ? "text-foreground"
+                        : "text-foreground-secondary hover:text-accent"
                     }`}
                   >
-                    {mode === "light" ? "Light" : "Dark"}
-                  </button>
+                    {link.label}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left rounded-full bg-accent transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isCurrent ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                      }`}
+                    />
+                  </a>
                 );
               })}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div
+                role="radiogroup"
+                aria-label={copy.languageLabel}
+                data-locale-switcher
+                onKeyDown={handleLocaleKeyDown}
+                className="relative inline-grid grid-cols-2 items-center rounded-xl border border-line bg-[var(--glass-tint)] p-1"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-lg border border-line bg-[var(--glass-elevated)] shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{
+                    transform:
+                      locale === "id" ? "translate3d(100%, 0, 0)" : "translate3d(0, 0, 0)",
+                  }}
+                />
+                {(["en", "id"] as const).map((code) => {
+                  const active = locale === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      role="radio"
+                      data-locale-option={code}
+                      aria-checked={active}
+                      tabIndex={active ? 0 : -1}
+                      onClick={() => setDocumentLocale(code)}
+                      className={`relative z-10 min-h-8 rounded-lg px-2.5 text-[13px] transition-colors duration-150 ${
+                        active
+                          ? "font-semibold text-foreground"
+                          : "font-medium text-foreground-muted hover:text-foreground"
+                      }`}
+                    >
+                      {code === "en" ? "EN" : "ID"}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="radiogroup"
+                aria-label={copy.themeLabel}
+                data-theme-switcher
+                onKeyDown={handleThemeKeyDown}
+                className="relative inline-grid grid-cols-2 items-center rounded-xl border border-line bg-[var(--glass-tint)] p-1"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-lg border border-line bg-[var(--glass-elevated)] shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{
+                    transform:
+                      activeTheme === "dark" ? "translate3d(100%, 0, 0)" : "translate3d(0, 0, 0)",
+                  }}
+                />
+                {(["light", "dark"] as const).map((mode) => {
+                  const active = activeTheme === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="radio"
+                      data-theme-option={mode}
+                      aria-checked={active}
+                      tabIndex={active ? 0 : -1}
+                      onClick={() => setDocumentTheme(mode)}
+                      className={`relative z-10 min-h-8 rounded-lg px-3 text-sm transition-colors duration-150 ${
+                        active
+                          ? "font-semibold text-foreground"
+                          : "font-medium text-foreground-muted hover:text-foreground"
+                      }`}
+                    >
+                      {mode === "light" ? copy.light : copy.dark}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -259,7 +390,7 @@ export default function Navbar() {
             type="button"
             className="liquid-glass-control flex h-10 w-10 items-center justify-center rounded-xl text-foreground md:hidden"
             onClick={toggleMobileMenu}
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={mobileOpen ? copy.closeMenu : copy.openMenu}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
           >
@@ -270,6 +401,20 @@ export default function Navbar() {
             )}
           </button>
         </nav>
+
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden transition-opacity duration-200 ${
+            scrolled ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <div
+            ref={progressBarRef}
+            data-scroll-progress
+            className="h-full w-full origin-left bg-accent/80"
+            style={{ transform: "scaleX(0)" }}
+          />
+        </div>
       </header>
 
       {mobileOpen && (
@@ -288,10 +433,10 @@ export default function Navbar() {
             aria-modal="true"
             aria-labelledby="mobile-menu-title"
             tabIndex={-1}
-            className="liquid-glass fixed bottom-0 right-0 top-0 z-[60] flex w-[min(82vw,300px)] flex-col overflow-y-auto rounded-none border-l border-[var(--glass-border)] md:hidden"
+            className="surface-panel fixed bottom-0 right-0 top-0 z-[60] flex w-[min(82vw,300px)] flex-col overflow-y-auto rounded-none border-l border-line md:hidden"
           >
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
-              <span id="mobile-menu-title" className="text-xl font-bold text-foreground">
+              <span id="mobile-menu-title" className="font-display text-xl font-bold text-foreground">
                 Anjas
               </span>
               <button
@@ -299,23 +444,31 @@ export default function Navbar() {
                 type="button"
                 onClick={() => closeMobileMenu()}
                 className="liquid-glass-control flex h-9 w-9 items-center justify-center rounded-lg text-foreground"
-                aria-label="Close navigation menu"
+                aria-label={copy.closeMenu}
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             <nav className="flex-1 space-y-1 px-4 py-5" aria-label="Mobile navigation">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => closeMobileMenu("none")}
-                  className="flex min-h-11 items-center rounded-xl px-3.5 text-[15px] font-medium text-foreground transition-colors duration-150 hover:bg-[var(--accent-soft)] hover:text-accent"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {navLinks.map((link) => {
+                const isCurrent = activeSection === link.href;
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    aria-current={isCurrent ? "location" : undefined}
+                    onClick={() => closeMobileMenu("none")}
+                    className={`flex min-h-11 items-center rounded-xl px-3.5 text-[15px] font-medium transition-colors duration-150 ${
+                      isCurrent
+                        ? "bg-[var(--accent-soft)] text-accent"
+                        : "text-foreground hover:bg-[var(--accent-soft)] hover:text-accent"
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
               <a
                 href={CV_URL}
                 target="_blank"
@@ -323,14 +476,43 @@ export default function Navbar() {
                 onClick={() => closeMobileMenu("none")}
                 className="flex min-h-11 items-center rounded-xl px-3.5 text-[15px] font-medium text-accent transition-colors duration-150 hover:bg-[var(--accent-soft)]"
               >
-                Open CV
+                {copy.openCv}
               </a>
             </nav>
 
-            <div className="shrink-0 border-t border-line p-4">
+            <div className="shrink-0 space-y-2.5 border-t border-line p-4">
               <div
                 role="radiogroup"
-                aria-label="Mobile color theme"
+                aria-label={copy.languageLabel}
+                onKeyDown={handleLocaleKeyDown}
+                className="flex w-full items-center gap-1 rounded-xl border border-line bg-[var(--glass-tint)] p-1"
+              >
+                {(["en", "id"] as const).map((code) => {
+                  const active = locale === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      role="radio"
+                      data-locale-option={code}
+                      aria-checked={active}
+                      tabIndex={active ? 0 : -1}
+                      onClick={() => setDocumentLocale(code)}
+                      className={`min-h-9 flex-1 rounded-lg text-[13px] font-medium transition-[background-color,color] duration-150 ${
+                        active
+                          ? "bg-[var(--glass-elevated)] font-semibold text-foreground"
+                          : "text-foreground-muted hover:text-foreground"
+                      }`}
+                    >
+                      {code === "en" ? "English" : "Indonesia"}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="radiogroup"
+                aria-label={copy.mobileThemeLabel}
                 onKeyDown={handleThemeKeyDown}
                 className="flex w-full items-center gap-1 rounded-xl border border-line bg-[var(--glass-tint)] p-1"
               >
@@ -351,7 +533,7 @@ export default function Navbar() {
                           : "text-foreground-muted hover:text-foreground"
                       }`}
                     >
-                      {mode === "light" ? "Light" : "Dark"}
+                      {mode === "light" ? copy.light : copy.dark}
                     </button>
                   );
                 })}

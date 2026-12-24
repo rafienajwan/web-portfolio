@@ -1,6 +1,9 @@
+import type { Locale } from "@/lib/locale";
+
 export interface WorkArea {
   id: string;
   title: string;
+  titleId: string;
   tags: string[];
 }
 
@@ -8,21 +11,53 @@ export const workAreas: WorkArea[] = [
   {
     id: "frontend",
     title: "Frontend and web",
-    tags: ["React", "Vue.js", "Inertia.js", "TypeScript"],
+    titleId: "Frontend & web",
+    tags: [
+      "Next.js",
+      "React",
+      "Astro",
+      "Vue.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Inertia.js",
+    ],
   },
   {
     id: "backend",
     title: "Backend and APIs",
-    tags: ["NestJS", "Go", "Gin", "Laravel", "Node.js", "FastAPI"],
+    titleId: "Backend & API",
+    tags: ["NestJS", "Go", "Gin", "Laravel", "Node.js", "FastAPI", "BullMQ"],
   },
   {
     id: "data-auth",
     title: "Data and auth",
-    tags: ["MySQL", "PostgreSQL", "Redis", "Firebase", "JWT", "Sanctum"],
+    titleId: "Data & autentikasi",
+    tags: [
+      "PostgreSQL",
+      "MySQL",
+      "Supabase",
+      "Redis",
+      "Drizzle ORM",
+      "Firebase",
+      "JWT",
+      "Sanctum",
+    ],
   },
   {
     id: "cloud-delivery",
     title: "Cloud and delivery",
-    tags: ["Google Cloud Platform", "Docker", "Nginx", "GitHub Actions"],
+    titleId: "Cloud & rilis",
+    tags: [
+      "Docker",
+      "Google Cloud Platform",
+      "Nginx",
+      "GitHub Actions",
+      "Vitest",
+      "Playwright",
+    ],
   },
 ];
+
+export function getWorkAreaTitle(area: WorkArea, locale: Locale): string {
+  return locale === "id" ? area.titleId : area.title;
+}

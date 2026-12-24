@@ -11,7 +11,7 @@ export default function Home() {
     <div className="relative min-h-screen overflow-x-clip">
       <PetalArcBackdrop />
       <Navbar />
-      <main className="relative z-10">
+      <main data-i18n-stage="" className="relative z-10">
         <Hero />
         <About />
         <ExperienceAndAchievements />
