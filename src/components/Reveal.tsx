@@ -6,9 +6,15 @@ interface RevealProps {
   children: React.ReactNode;
   className?: string;
   delayMs?: number;
+  direction?: "up" | "left";
 }
 
-export default function Reveal({ children, className = "", delayMs = 0 }: RevealProps) {
+export default function Reveal({
+  children,
+  className = "",
+  delayMs = 0,
+  direction = "up",
+}: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"idle" | "pending" | "visible">("idle");
 
@@ -54,6 +60,7 @@ export default function Reveal({ children, className = "", delayMs = 0 }: Reveal
     <div
       ref={ref}
       data-reveal=""
+      data-reveal-dir={direction === "left" ? "left" : undefined}
       data-reveal-state={state}
       style={delayMs ? { transitionDelay: `${delayMs}ms` } : undefined}
       className={className}

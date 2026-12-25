@@ -61,8 +61,12 @@ export default function ExperienceAndAchievements() {
                     <li
                       key={item.id}
                       data-credential={item.id}
-                      className="flex flex-col justify-between gap-2 rounded-xl px-2 py-4 -mx-2 transition-colors duration-200 ease-out hover:bg-[var(--accent-soft)]/35 sm:flex-row sm:items-center sm:gap-6"
+                      className="group relative flex flex-col justify-between gap-2 overflow-hidden rounded-xl px-3 py-4 -mx-3 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:translate-x-1 hover:bg-[var(--accent-soft)]/35 sm:flex-row sm:items-center sm:gap-6"
                     >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-3 left-0 top-3 w-[2px] origin-center scale-y-0 rounded-full bg-accent transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
+                      />
                       <div className="min-w-0">
                         <h3 className="font-display text-[16px] font-bold tracking-[-0.01em] text-foreground sm:text-[17px]">
                           {localized.title}

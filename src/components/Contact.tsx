@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import GlassSpotlight from "./GlassSpotlight";
+import Magnetic from "./Magnetic";
 import Reveal from "./Reveal";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "@/data/links";
 import { uiCopy } from "@/data/translations";
@@ -75,6 +76,7 @@ export default function Contact() {
                   </a>
                   <button
                     type="button"
+                    data-copy-pop={copied ? "true" : undefined}
                     onClick={handleCopyEmail}
                     aria-label={copied ? copy.copiedAria : copy.copyAria}
                     className="liquid-glass-control inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-foreground-secondary hover:text-foreground"
@@ -94,12 +96,14 @@ export default function Contact() {
                 </div>
               </div>
 
-              <a
-                href={`mailto:${EMAIL}`}
-                className="inline-flex min-h-12 w-fit shrink-0 items-center justify-center rounded-xl bg-cta px-6 text-[15px] font-semibold text-cta-ink shadow-[0_14px_30px_-14px_rgba(14,16,24,0.38)] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[var(--cta-solid-hover)] active:translate-y-0 sm:text-base"
-              >
-                {copy.sendEmail}
-              </a>
+              <Magnetic className="w-fit shrink-0">
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="cta-sheen inline-flex min-h-12 w-fit shrink-0 items-center justify-center rounded-xl bg-cta px-6 text-[15px] font-semibold text-cta-ink shadow-[0_14px_30px_-14px_rgba(14,16,24,0.38)] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[var(--cta-solid-hover)] active:translate-y-0 sm:text-base"
+                >
+                  {copy.sendEmail}
+                </a>
+              </Magnetic>
             </div>
 
             <div className="relative z-10 mt-9 flex flex-col justify-between gap-4 border-t border-line pt-5 text-[13px] text-foreground-muted sm:flex-row sm:items-center sm:text-sm">

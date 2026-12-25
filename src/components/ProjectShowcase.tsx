@@ -5,6 +5,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-rea
 import type { Project, ProjectCategory } from "@/data/projects";
 import { projectTranslations, uiCopy } from "@/data/translations";
 import { useLocale } from "@/lib/locale";
+import Magnetic from "./Magnetic";
 import ProjectOrnaments from "./ProjectOrnaments";
 import ProjectPreview from "./ProjectPreview";
 
@@ -289,16 +290,18 @@ export default function ProjectShowcase({ projects }: ProjectShowcaseProps) {
           <div className="mx-auto max-w-[1140px]">
             {/* Left Arrow + Horizontal 3D Rotating Carousel Stage + Right Arrow */}
             <div className="relative flex items-center gap-2 sm:gap-4 lg:gap-6">
-              <button
-                type="button"
-                data-gallery-prev
-                onClick={handlePrev}
-                disabled={total <= 1}
-                aria-label={copy.prev}
-                className="liquid-glass-control relative z-40 hidden h-12 w-12 shrink-0 items-center justify-center rounded-full text-foreground disabled:cursor-not-allowed disabled:opacity-35 sm:flex"
-              >
-                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-              </button>
+              <Magnetic className="relative z-40 hidden shrink-0 sm:inline-flex" strength={0.28}>
+                <button
+                  type="button"
+                  data-gallery-prev
+                  onClick={handlePrev}
+                  disabled={total <= 1}
+                  aria-label={copy.prev}
+                  className="liquid-glass-control flex h-12 w-12 items-center justify-center rounded-full text-foreground disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </Magnetic>
 
               <div
                 data-gallery-track
@@ -414,27 +417,34 @@ export default function ProjectShowcase({ projects }: ProjectShowcaseProps) {
                 </div>
               </div>
 
-              <button
-                type="button"
-                data-gallery-next
-                onClick={handleNext}
-                disabled={total <= 1}
-                aria-label={copy.next}
-                className="liquid-glass-control relative z-40 hidden h-12 w-12 shrink-0 items-center justify-center rounded-full text-foreground disabled:cursor-not-allowed disabled:opacity-35 sm:flex"
-              >
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
-              </button>
+              <Magnetic className="relative z-40 hidden shrink-0 sm:inline-flex" strength={0.28}>
+                <button
+                  type="button"
+                  data-gallery-next
+                  onClick={handleNext}
+                  disabled={total <= 1}
+                  aria-label={copy.next}
+                  className="liquid-glass-control flex h-12 w-12 items-center justify-center rounded-full text-foreground disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </Magnetic>
             </div>
 
-            {/* Bottom Progress Rail + Mobile Left/Right Arrows & Pause Control */}
-            <div className="mx-auto mt-5 flex max-w-[840px] flex-col gap-4 sm:mt-6">
+            {/* Compact Centered Controls: Rounded Progress Dots + Pause/Play + Counter */}
+            <div className="mx-auto mt-6 flex max-w-[840px] flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={handlePrev}
+                disabled={total <= 1}
+                aria-label={copy.prev}
+                className="liquid-glass-control flex h-9 w-9 items-center justify-center rounded-full text-foreground disabled:cursor-not-allowed disabled:opacity-35 sm:hidden"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+
               {total > 1 && (
-                <div
-                  className="grid gap-2.5 sm:gap-3"
-                  style={{
-                    gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))`,
-                  }}
-                >
+                <div className="flex items-center gap-2 rounded-full border border-line bg-[var(--glass-tint)] px-3.5 py-2.5">
                   {filtered.map((project, index) => {
                     const isCurrent = index === safeIndex;
                     const label = projectTranslations[locale][project.id].tabLabel;
@@ -446,85 +456,59 @@ export default function ProjectShowcase({ projects }: ProjectShowcaseProps) {
                         onClick={() => rotateTo(index)}
                         aria-label={copy.showProject(label)}
                         aria-current={isCurrent ? "true" : undefined}
-                        className="group flex min-w-0 flex-col gap-2 rounded-xl px-2 py-2 text-left transition-colors duration-150 hover:bg-[var(--accent-soft)]/40"
+                        className={`relative block h-2 overflow-hidden rounded-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isCurrent
+                            ? "w-9 bg-line-strong/60"
+                            : "w-2 bg-foreground-muted/35 hover:bg-foreground-muted/70"
+                        }`}
                       >
-                        <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-line">
-                          {isCurrent && (
-                            <span
-                              ref={progressBarRef}
-                              data-deck-progress=""
-                              style={{ transform: "scaleX(0)" }}
-                              className="block h-full w-full origin-left rounded-full bg-accent will-change-transform"
-                            />
-                          )}
-                        </span>
-                        <span
-                          className={`truncate text-[13px] transition-colors duration-150 ${
-                            isCurrent
-                              ? "font-semibold text-foreground"
-                              : "font-medium text-foreground-muted group-hover:text-foreground"
-                          }`}
-                        >
-                          {label}
-                        </span>
+                        {isCurrent && (
+                          <span
+                            ref={progressBarRef}
+                            data-deck-progress=""
+                            style={{ transform: "scaleX(0)" }}
+                            className="block h-full w-full origin-left rounded-full bg-accent will-change-transform"
+                          />
+                        )}
                       </button>
                     );
                   })}
                 </div>
               )}
 
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2.5 sm:hidden">
-                  <button
-                    type="button"
-                    onClick={handlePrev}
-                    disabled={total <= 1}
-                    aria-label={copy.prev}
-                    className="liquid-glass-control flex h-10 w-10 items-center justify-center rounded-full text-foreground disabled:cursor-not-allowed disabled:opacity-35"
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    disabled={total <= 1}
-                    aria-label={copy.next}
-                    className="liquid-glass-control flex h-10 w-10 items-center justify-center rounded-full text-foreground disabled:cursor-not-allowed disabled:opacity-35"
-                  >
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-
-                <p
-                  data-gallery-counter
-                  className="text-sm font-semibold text-accent"
+              {total > 1 && (
+                <button
+                  type="button"
+                  data-gallery-autoplay
+                  onClick={() => setUserPaused((paused) => !paused)}
+                  aria-pressed={userPaused}
+                  aria-label={userPaused ? copy.resumeAria : copy.pauseAria}
+                  className="liquid-glass-control flex h-9 w-9 items-center justify-center rounded-full text-foreground"
                 >
-                  {safeIndex + 1} / {total}
-                </p>
+                  {userPaused ? (
+                    <Play className="h-3.5 w-3.5 translate-x-[0.5px]" aria-hidden="true" />
+                  ) : (
+                    <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              )}
 
-                {total > 1 && (
-                  <button
-                    type="button"
-                    data-gallery-autoplay
-                    onClick={() => setUserPaused((paused) => !paused)}
-                    aria-pressed={userPaused}
-                    aria-label={userPaused ? copy.resumeAria : copy.pauseAria}
-                    className="liquid-glass-control inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium text-foreground"
-                  >
-                    {userPaused ? (
-                      <>
-                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{copy.resume}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{copy.pause}</span>
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
+              <p
+                data-gallery-counter
+                className="min-w-[3ch] text-center text-[13px] font-semibold text-foreground-muted"
+              >
+                {safeIndex + 1} / {total}
+              </p>
+
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={total <= 1}
+                aria-label={copy.next}
+                className="liquid-glass-control flex h-9 w-9 items-center justify-center rounded-full text-foreground disabled:cursor-not-allowed disabled:opacity-35 sm:hidden"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
           </div>
         )}

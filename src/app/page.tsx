@@ -5,6 +5,7 @@ import About from "@/components/About";
 import ExperienceAndAchievements from "@/components/ExperienceAndAchievements";
 import FeaturedProjects from "@/components/FeaturedProjects";
 import Contact from "@/components/Contact";
+import BackToTop from "@/components/BackToTop";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
         <FeaturedProjects />
       </main>
       <Contact />
+      <BackToTop />
     </div>
   );
 }

@@ -289,6 +289,84 @@ html[data-locale-transition="in"] [data-i18n-stage] {
     transform 460ms var(--ease-out-expo);
 }
 
+/* CTA diagonal sheen sweep on hover (GPU-composited transform) */
+.cta-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 75%
+  );
+  transform: translate3d(-120%, 0, 0);
+  transition: transform 620ms var(--ease-out-expo);
+}
+
+html[data-theme="dark"] .cta-sheen::before {
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(14, 16, 24, 0.16) 50%,
+    transparent 75%
+  );
+}
+
+.cta-sheen:hover::before {
+  transform: translate3d(120%, 0, 0);
+}
+
+/* Interactive flanking wing lift in project carousel */
+[data-carousel-card][data-carousel-offset="-1"]:hover {
+  transform: translate3d(-17%, -4px, 0) scale(0.91) rotateY(7deg) !important;
+  opacity: 0.86 !important;
+}
+
+[data-carousel-card][data-carousel-offset="1"]:hover {
+  transform: translate3d(17%, -4px, 0) scale(0.91) rotateY(-7deg) !important;
+  opacity: 0.86 !important;
+}
+
+/* Single-shot sonar ripple when scroll rail reaches a milestone dot */
+@keyframes milestone-ripple {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes slow-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes copy-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 /* Smooth infinite tech capability ribbon (CSS-only, zero JS frames) */
 .marquee-mask {
   mask-image: linear-gradient(
@@ -356,11 +434,13 @@ html[data-locale-transition="in"] [data-i18n-stage] {
 @keyframes hero-rise {
   from {
     opacity: 0.01;
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 22px, 0);
+    clip-path: inset(0 0 14% 0);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0% 0);
   }
 }
 
@@ -435,15 +515,71 @@ html[data-locale-transition="in"] [data-i18n-stage] {
 
 @keyframes star-halo-bloom {
   0%,
-  36%,
-  68%,
+  34%,
+  70%,
   100% {
-    transform: scale(0.55);
+    transform: scale(0.5);
     opacity: 0;
   }
-  52% {
+  50% {
+    transform: scale(1.22);
+    opacity: 0.48;
+  }
+  58% {
+    transform: scale(0.9);
+    opacity: 0.22;
+  }
+  64% {
+    transform: scale(1.12);
+    opacity: 0.36;
+  }
+}
+
+/* Sharp diagonal diffraction cross-flare glitter flash */
+@keyframes star-flare-flash {
+  0%,
+  36%,
+  72%,
+  100% {
+    transform: scale(0.28) rotate(0deg);
+    opacity: 0;
+  }
+  48% {
+    transform: scale(1.28) rotate(36deg);
+    opacity: 0.95;
+  }
+  56% {
+    transform: scale(0.75) rotate(48deg);
+    opacity: 0.35;
+  }
+  62% {
+    transform: scale(1.14) rotate(64deg);
+    opacity: 0.85;
+  }
+}
+
+/* Rapid multi-beat night-sky stardust glitter */
+@keyframes sky-glitter {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0.12;
+  }
+  18% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+  32% {
+    transform: scale(0.55);
+    opacity: 0.25;
+  }
+  46% {
     transform: scale(1.15);
-    opacity: 0.42;
+    opacity: 0.92;
+  }
+  68% {
+    transform: scale(0.4);
+    opacity: 0.14;
   }
 }
 
@@ -528,8 +664,52 @@ html[data-locale-transition="in"] [data-i18n-stage] {
     animation: star-halo-bloom 3.2s ease-in-out -0.6s infinite;
   }
 
+  [data-star-ornament="a"] [data-star-flare] {
+    animation: star-flare-flash 3.6s ease-in-out infinite;
+  }
+
+  [data-star-ornament="b"] [data-star-flare] {
+    animation: star-flare-flash 4.3s ease-in-out -1.1s infinite;
+  }
+
+  [data-star-ornament="c"] [data-star-flare] {
+    animation: star-flare-flash 4.0s ease-in-out -2.2s infinite;
+  }
+
+  [data-star-ornament="d"] [data-star-flare] {
+    animation: star-flare-flash 3.2s ease-in-out -0.6s infinite;
+  }
+
+  [data-glitter-speck="1"] {
+    animation: sky-glitter 2.1s ease-in-out -0.3s infinite;
+  }
+
+  [data-glitter-speck="2"] {
+    animation: sky-glitter 2.7s ease-in-out -1.1s infinite;
+  }
+
+  [data-glitter-speck="3"] {
+    animation: sky-glitter 3.3s ease-in-out -0.7s infinite;
+  }
+
+  [data-glitter-speck="4"] {
+    animation: sky-glitter 3.9s ease-in-out -2.0s infinite;
+  }
+
   [data-node-icon="alive"] {
     animation: node-icon-alive 3.1s var(--ease-out-expo) infinite;
+  }
+
+  [data-milestone-ripple="active"] {
+    animation: milestone-ripple 720ms var(--ease-out-expo) forwards;
+  }
+
+  [data-orbit-ring] {
+    animation: slow-orbit-spin 28s linear infinite;
+  }
+
+  [data-copy-pop="true"] {
+    animation: copy-pop 340ms var(--ease-out-expo) both;
   }
 
   .marquee-track {
@@ -544,7 +724,12 @@ html[data-locale-transition="in"] [data-i18n-stage] {
 
   [data-reveal][data-reveal-state="pending"] {
     opacity: 0.01;
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 20px, 0);
+  }
+
+  [data-reveal][data-reveal-dir="left"][data-reveal-state="pending"] {
+    opacity: 0.01;
+    transform: translate3d(-16px, 0, 0);
   }
 
   [data-reveal][data-reveal-state="visible"] {
@@ -575,7 +760,12 @@ html[data-locale-transition="in"] [data-i18n-stage] {
   [data-flow-beam],
   [data-star-ornament],
   [data-star-halo],
+  [data-star-flare],
+  [data-glitter-speck],
   [data-node-icon],
+  [data-milestone-ripple],
+  [data-orbit-ring],
+  [data-copy-pop],
   [data-carousel-card],
   [data-i18n-stage],
   .marquee-track {

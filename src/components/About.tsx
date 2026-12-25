@@ -1,6 +1,7 @@
 "use client";
 
 import GlassSpotlight from "./GlassSpotlight";
+import { FourPointStar } from "./ProjectOrnaments";
 import Reveal from "./Reveal";
 import { uiCopy } from "@/data/translations";
 import { getWorkAreaTitle, workAreas } from "@/data/workAreas";
@@ -36,8 +37,12 @@ export default function About() {
             <div className="relative z-10 mt-7 grid border-y border-line lg:grid-cols-[1.37fr_1fr]">
               <Reveal
                 delayMs={40}
-                className="border-b border-line py-6 transition-colors duration-200 hover:bg-[var(--accent-soft)]/30 lg:border-b-0 lg:border-r lg:pr-8"
+                className="group relative border-b border-line py-6 transition-colors duration-200 hover:bg-[var(--accent-soft)]/28 lg:border-b-0 lg:border-r lg:pr-8"
               >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-accent/70 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                />
                 <h3 className="font-display text-[17px] font-bold tracking-[-0.015em] text-foreground sm:text-[18px]">
                   {copy.pillars[0].title}
                 </h3>
@@ -48,8 +53,12 @@ export default function About() {
 
               <Reveal
                 delayMs={100}
-                className="py-6 transition-colors duration-200 hover:bg-[var(--accent-soft)]/30 lg:pl-8"
+                className="group relative py-6 transition-colors duration-200 hover:bg-[var(--accent-soft)]/28 lg:pl-8"
               >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-accent/70 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                />
                 <h3 className="font-display text-[17px] font-bold tracking-[-0.015em] text-foreground sm:text-[18px]">
                   {copy.pillars[1].title}
                 </h3>
@@ -67,8 +76,12 @@ export default function About() {
                 <li
                   key={area.id}
                   data-stack-group
-                  className="min-w-0 -mx-3 rounded-2xl p-3 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[var(--accent-soft)]/45"
+                  className="group relative min-w-0 -mx-3 overflow-hidden rounded-2xl p-3 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[var(--accent-soft)]/40"
                 >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-3 top-0 h-[2px] origin-left scale-x-0 rounded-full bg-accent transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                  />
                   <Reveal delayMs={60 + index * 55}>
                     <h3 className="text-[13px] font-semibold text-accent sm:text-sm">
                       {getWorkAreaTitle(area, locale)}
@@ -81,7 +94,7 @@ export default function About() {
               ))}
             </ul>
 
-            {/* Kinetic infinite capability ribbon */}
+            {/* Kinetic infinite capability ribbon with starlight separators */}
             <div
               aria-hidden="true"
               className="marquee-mask relative z-10 mt-7 overflow-hidden border-t border-line pt-5"
@@ -94,8 +107,10 @@ export default function About() {
                         key={`${dup}-${item}`}
                         className="inline-flex items-center gap-7"
                       >
-                        <span>{item}</span>
-                        <span className="h-1 w-1 rounded-full bg-accent/55" />
+                        <span className="transition-colors duration-150 hover:text-foreground">
+                          {item}
+                        </span>
+                        <FourPointStar className="h-2.5 w-2.5 text-accent/65" filled />
                       </span>
                     ))}
                   </div>
