@@ -2,7 +2,9 @@
 
 import { ArrowDownRight } from "lucide-react";
 import GlassSpotlight from "./GlassSpotlight";
+import Magnetic from "./Magnetic";
 import ProfilePortrait from "./ProfilePortrait";
+import { FourPointStar } from "./ProjectOrnaments";
 import ProjectPreview from "./ProjectPreview";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "@/data/links";
 import { uiCopy } from "@/data/translations";
@@ -18,7 +20,20 @@ export default function Hero() {
       aria-labelledby="hero-title"
       className="relative w-full pt-28 pb-12 sm:pt-36 sm:pb-16"
     >
-      <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
+      <div className="relative mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
+        {/* Subtle shimmering starlight accent in hero negative space */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-6 top-0 hidden sm:block xl:right-0"
+        >
+          <span data-star-ornament="a" className="block text-accent/90">
+            <FourPointStar className="h-8 w-8 lg:h-10 lg:w-10" filled glint glitter />
+          </span>
+          <span data-star-ornament="c" className="ml-8 mt-2 block text-accent/70">
+            <FourPointStar className="h-4 w-4 lg:h-5 lg:w-5" glint />
+          </span>
+        </div>
+
         <h1
           id="hero-title"
           data-hero-title
@@ -36,16 +51,18 @@ export default function Hero() {
             {copy.intro}
           </p>
 
-          <a
-            href="#projects"
-            className="group inline-flex min-h-12 w-fit shrink-0 items-center justify-center gap-2 rounded-xl bg-cta px-6 text-[15px] font-semibold text-cta-ink shadow-[0_14px_30px_-14px_rgba(14,16,24,0.38)] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[var(--cta-solid-hover)] active:translate-y-0 sm:text-base"
-          >
-            <span>{copy.cta}</span>
-            <ArrowDownRight
-              className="h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:translate-y-0.5"
-              aria-hidden="true"
-            />
-          </a>
+          <Magnetic className="w-fit shrink-0">
+            <a
+              href="#projects"
+              className="cta-sheen group inline-flex min-h-12 w-fit shrink-0 items-center justify-center gap-2 rounded-xl bg-cta px-6 text-[15px] font-semibold text-cta-ink shadow-[0_14px_30px_-14px_rgba(14,16,24,0.38)] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[var(--cta-solid-hover)] active:translate-y-0 sm:text-base"
+            >
+              <span>{copy.cta}</span>
+              <ArrowDownRight
+                className="h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          </Magnetic>
         </div>
 
         <GlassSpotlight

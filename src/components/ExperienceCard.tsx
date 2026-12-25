@@ -23,7 +23,7 @@ export default function ExperienceCard({
       data-experience-entry={exp.id}
       className="group relative border-b border-line py-6 first:border-t"
     >
-      {/* Scroll-illuminated milestone dot dead-centered on rail (x = 6px) and aligned with title */}
+      {/* Scroll-illuminated milestone dot dead-centered on rail (x = 6px) with single-shot ripple */}
       <span
         aria-hidden="true"
         className={`absolute -left-6 top-[38px] h-3 w-3 rounded-full border-2 border-accent transition-[transform,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-125 sm:-left-8 ${
@@ -31,9 +31,16 @@ export default function ExperienceCard({
             ? "scale-105 bg-accent shadow-[0_0_0_4px_var(--accent-soft)]"
             : "bg-[var(--bg-canvas)]"
         }`}
-      />
+      >
+        {reached && (
+          <span
+            data-milestone-ripple="active"
+            className="pointer-events-none absolute -inset-1 rounded-full border border-accent"
+          />
+        )}
+      </span>
 
-      <Reveal delayMs={Math.min(index * 55, 220)}>
+      <Reveal direction="left" delayMs={Math.min(index * 55, 220)}>
         <article className="grid gap-3 rounded-2xl px-3 py-2 -mx-3 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:bg-[var(--accent-soft)]/35 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] lg:gap-10">
           <div className="min-w-0">
             <h3 className="font-display text-[17px] font-bold tracking-[-0.015em] text-foreground sm:text-[18px]">
