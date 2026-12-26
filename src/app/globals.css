@@ -365,9 +365,76 @@ html[data-theme="dark"] .cta-sheen::before {
   }
 }
 
-/* Tool ribbon: fades at both edges, slides with the scroll */
-.ribbon-mask {
-  mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+/*
+ * Tool ribbon. The names stand still and wrap by default: for reduced motion, and without JavaScript.
+ * Otherwise they glide by in one row that fades out at both edges.
+ */
+[data-ribbon-window] {
+  padding-block: 0.625rem;
+}
+
+[data-ribbon-track] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 1.25rem;
+}
+
+[data-ribbon-group] {
+  display: contents;
+}
+
+[data-ribbon-copy],
+[data-ribbon-switch] {
+  display: none;
+}
+
+@keyframes ribbon-glide {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-js] [data-ribbon-window] {
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+  }
+
+  html[data-js] [data-ribbon-track] {
+    flex-wrap: nowrap;
+    gap: 0;
+    width: max-content;
+    animation: ribbon-glide 90s linear infinite;
+  }
+
+  /*
+   * The track only moves, the groups are the painted layers. Safari cuts a layer wider than about 1000px
+   * into tiles that the page has to supply on the way, so none of them may get that wide.
+   */
+  html[data-js] [data-ribbon-group] {
+    display: flex;
+    flex-shrink: 0;
+    gap: 1.25rem;
+    padding-right: 1.25rem;
+    will-change: transform;
+  }
+
+  html[data-js] [data-ribbon-switch] {
+    display: flex;
+  }
+
+  html[data-js] [data-tool-ribbon]:is([data-waiting], [data-off-screen], [data-held], [data-stopped]) [data-ribbon-track] {
+    animation-play-state: paused;
+  }
+
+  @media (hover: hover) {
+    html[data-js] [data-ribbon-window]:hover [data-ribbon-track] {
+      animation-play-state: paused;
+    }
+  }
 }
 
 /*
@@ -1082,7 +1149,6 @@ html:not([data-js]) [data-capture-thumb] {
 /* These move on every scroll frame. On their own layers they are shifted, not repainted. */
 [data-scroll-progress],
 [data-timeline-progress],
-[data-tool-ribbon],
 [data-doodle] {
   will-change: transform;
 }

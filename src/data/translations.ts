@@ -31,6 +31,8 @@ export interface UiCopy {
   about: {
     heading: string;
     subtitle: string;
+    ribbonStop: string;
+    ribbonStart: string;
     pillars: [
       { title: string; body: string },
       { title: string; body: string },
@@ -101,6 +103,8 @@ export const uiCopy: Record<Locale, UiCopy> = {
     about: {
       heading: "Core focus",
       subtitle: "What I work on, and the tools I build it with.",
+      ribbonStop: "Stop the row of tools",
+      ribbonStart: "Let the row of tools move",
       pillars: [
         {
           title: "Fullstack web and APIs",
@@ -178,6 +182,8 @@ export const uiCopy: Record<Locale, UiCopy> = {
     about: {
       heading: "Fokus utama",
       subtitle: "Yang saya kerjakan, dan alat yang saya pakai untuk membangunnya.",
+      ribbonStop: "Hentikan barisan teknologi",
+      ribbonStart: "Jalankan barisan teknologi",
       pillars: [
         {
           title: "Web fullstack & API",
