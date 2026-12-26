@@ -65,8 +65,8 @@ One small family of die-cut laptop stickers and a handful of hand-drawn pen mark
   5. **Work experience:** a calendar chat bubble with ticks, for the WhatsApp booking flow.
   6. **Core focus:** a small laptop, a relative of the hero laptop.
   7. **Contact:** a letter in its envelope.
-- **Pen marks** (leaf, plus, pulse, tick, cursor, star) sit beside the Projects heading, around the portrait and between the items of the tool ribbon.
-- **Motion answers the visitor, then settles:** stickers climb up when scrolled into view, watch the pointer, and do one short trick on hover, tap or focus. A trick waits until the page and the cards stand still. Pen marks sway with the scroll and step away from the pointer. Nothing here loops.
+- **Pen marks** (leaf, plus, pulse, tick, cursor, star) sit beside the Projects heading, around the portrait and between the names in the tool row.
+- **Motion answers the visitor, then settles:** stickers climb up when scrolled into view, watch the pointer, and do one short trick on hover, tap or focus. A trick waits until the page and the cards stand still. Pen marks beside the heading and the portrait sway with the scroll and step away from the pointer. None of these loop.
 - **`prefers-reduced-motion: reduce`:** every sticker stands still in its finished pose.
 
 ---
@@ -93,17 +93,30 @@ The four projects stand on one 3D ring: one card in front, a neighbour tilted an
 
 ---
 
-## 6. Keeping Motion Smooth on Phones
+## 6. Tool Row
+
+Under the four stack lists every tool glides by in one row, with a pen mark between the names.
+
+- **On its own, in one direction,** at a calm 36px or so a second, the same on every screen and in both languages. The page scroll does not move it.
+- **No seam.** Two equal lists move by the width of one, so the end looks exactly like the start. The row waits for the fonts before it sets off, so names never change width on the way.
+- **The visitor can stop it.** It rests while pointed at or held. A tap on the row, or the small pause mark at its end, stops and starts it. The mark is also there for the keyboard.
+- **It rests out of sight,** and both ends fade out.
+- **`prefers-reduced-motion: reduce` or no JavaScript:** all names stand still, wrapped over a few lines, without copies.
+
+---
+
+## 7. Keeping Motion Smooth on Phones
 
 - **Only `transform` and `opacity` move.** Anything that loops or glides is handed to the browser whole, so it keeps running while the page is busy. This also holds for browsers without scroll-driven animations, such as Safari 18.
 - **One frame loop for the whole page** (`src/lib/frames.ts`). It reads the scroll position once per frame for every part. Sizes and places are measured when the page changes size, never while it scrolls.
 - **Out of sight means stopped.** Parts off screen are skipped and their loops are paused.
 - **One thing at a time.** While the laptop turns on a phone, pen marks and the progress line rest and then catch up. Project pictures are decoded only while the page stands still.
+- **No layer wider than about 1000px.** Safari cuts wider ones into tiles that the page has to supply on the way. The tool row therefore moves as four groups per round.
 - **No layer without need.** Sections and headings give theirs back once they have arrived, and the background keeps its size when Safari's toolbar slides away.
 - **Phones get lighter surfaces:** a solid header instead of blurred glass, and a still background on one layer.
 
 ---
 
-## 7. Going Live
+## 8. Going Live
 
 `vercel.json` lets `main` go live only when its newest commit is a merged pull request: `Merge pull request #N ...`, or a squash title that ends in `(#N)`. Any other commit on `main` is skipped. Every other branch gets a preview.

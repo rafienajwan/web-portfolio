@@ -615,6 +615,60 @@ test("a light circles the photo frame while the photo stands still", async () =>
   assert.match(reduced, /\[data-portrait-light\] \{\s*animation: none !important;/, "It must stand still with reduced motion.");
 });
 
+test("the tool row glides by itself, and stands still with reduced motion", async () => {
+  const [html, css, source, about, translations, { workAreas }] = await Promise.all([
+    readHomepage(),
+    readFile(globalsCssSource, "utf8"),
+    readFile(path.resolve("src/components/ToolRibbon.tsx"), "utf8"),
+    readFile(aboutSource, "utf8"),
+    readFile(path.resolve("src/data/translations.ts"), "utf8"),
+    import("../src/data/workAreas.ts"),
+  ]);
+  const names = workAreas.flatMap((area) => area.tags);
+  const [row] = getMarkedElements(html, "div", "data-tool-ribbon");
+  const groups = getMarkedElements(row.content, "div", "data-ribbon-group");
+  const read = (list) => list.flatMap(({ content }) => [...content.matchAll(/<span[^>]*>([^<]+)</g)].map((match) => match[1]));
+
+  // No seam: the second list is the first one again, and the animation ends exactly where it began.
+  const half = groups.length / 2;
+  assert.deepEqual(read(groups.slice(0, half)), names, "Every tool must be in the row.");
+  assert.deepEqual(read(groups.slice(half)), names, "The second list must repeat the first one.");
+  assert.ok(groups.slice(half).every(({ openingTag }) => /data-ribbon-copy/.test(openingTag)));
+  assert.match(css, /@keyframes ribbon-glide \{\s*to \{\s*transform: translate3d\(-50%, 0, 0\);\s*\}\s*\}/, "It moves by transform only.");
+
+  const moving = css.slice(css.indexOf("@keyframes ribbon-glide"));
+  assert.match(
+    moving,
+    /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?animation: ribbon-glide [\d.]+s linear infinite;/,
+    "It may only move for visitors who do not mind.",
+  );
+  const still = css.slice(css.indexOf("[data-ribbon-window] {"), css.indexOf("@keyframes ribbon-glide"));
+  assert.match(still, /flex-wrap: wrap;/, "With reduced motion all names stand there, wrapped.");
+  assert.match(still, /\[data-ribbon-copy\],\s*\[data-ribbon-switch\] \{\s*display: none;/, "Standing still it needs no copies and no switch.");
+  for (const state of ["waiting", "off-screen", "held", "stopped"]) {
+    assert.match(moving, new RegExp(`\\[data-${state}\\][^{]*\\[data-ribbon-track\\] \\{\\s*animation-play-state: paused`), `It must rest while ${state}.`);
+  }
+  assert.match(moving, /\[data-ribbon-window\]:hover \[data-ribbon-track\] \{\s*animation-play-state: paused/, "It must rest while pointed at.");
+
+  // The same speed everywhere, without measuring the page.
+  const seconds = Number(/animation-duration:\s*([\d.]+)s/.exec(row.content)?.[1]);
+  const width = names.reduce((sum, name) => sum + name.length * 7.5 + 56, 0);
+  assert.ok(width / seconds > 28 && width / seconds < 46, `Expected a calm speed, found ${(width / seconds).toFixed(0)}px a second.`);
+  assert.doesNotMatch(source, /addPart|requestAnimationFrame|getBoundingClientRect|offsetWidth|scrollWidth|"scroll"/, "No script may move or measure it.");
+  assert.doesNotMatch(about, /addPart|scroll/i, "The page scroll no longer moves it.");
+  for (const area of workAreas) {
+    const layer = area.tags.reduce((sum, name) => sum + name.length * 8.5 + 56, 0);
+    assert.ok(layer < 1024, `${area.id}: Safari cuts wider layers into tiles.`);
+  }
+
+  // The visitor can stop it, also with the keyboard. Screen readers have the same names in the list above.
+  assert.match(row.content, /<button\b[^>]*data-ribbon-switch[^>]*aria-label="Stop the row of tools"/);
+  assert.match(row.content, /data-ribbon-window="" aria-hidden="true"/);
+  for (const word of ["ribbonStop", "ribbonStart"]) {
+    assert.equal([...translations.matchAll(new RegExp(`^      ${word}: "`, "gm"))].length, 2, `Expected "${word}" in both languages.`);
+  }
+});
+
 test("motion stays cheap on phones", async () => {
   const css = await readFile(globalsCssSource, "utf8");
   // Anything else makes Safari repaint on every frame. The pen stroke of a sticker's one-second trick is the exception.
@@ -683,8 +737,8 @@ test("stickers and pen marks answer the visitor instead of looping", async () =>
   const loops = [...css.matchAll(/animation:\s*([a-z-]+)[^;]*\binfinite\b/g)].map((match) => match[1]);
   assert.deepEqual(
     [...new Set(loops)].sort(),
-    ["code-cursor-blink", "code-line-type", "portrait-orbit"],
-    "Only the hero laptop's screen and the light around the photo may loop.",
+    ["code-cursor-blink", "code-line-type", "portrait-orbit", "ribbon-glide"],
+    "Only the hero laptop's screen, the light around the photo and the tool row may loop.",
   );
 });
 

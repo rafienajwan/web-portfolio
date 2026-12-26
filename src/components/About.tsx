@@ -1,62 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import GlassSpotlight from "./GlassSpotlight";
-import { Doodle, type Mark } from "./ProjectOrnaments";
 import Reveal from "./Reveal";
 import SectionMascot from "./SectionMascot";
+import ToolRibbon from "./ToolRibbon";
 import { uiCopy } from "@/data/translations";
 import { getWorkAreaTitle, workAreas } from "@/data/workAreas";
-import { addPart } from "@/lib/frames";
 import { useLocale } from "@/lib/locale";
-
-const ribbonItems = workAreas.flatMap((area) => area.tags);
-const ribbonMarks: Mark[] = ["star", "plus", "leaf", "tick", "pulse"];
-
-/** One pass of every tool. It slides as the page scrolls and stays put otherwise. */
-function ToolRibbon() {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const track = ref.current;
-    if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let top = 0;
-    let travel = 0;
-    return addPart(track, {
-      measure: ({ scroll }) => {
-        const box = track.parentElement?.getBoundingClientRect();
-        if (!box) return;
-        top = box.top + scroll;
-        travel = Math.max(0, track.scrollWidth - box.width);
-      },
-      draw: ({ scroll, height }) => {
-        const seen = Math.min(1, Math.max(0, 1 - (top - scroll) / height));
-        track.style.transform = `translate3d(${(-seen * travel).toFixed(1)}px, 0, 0)`;
-      },
-    }).remove;
-  }, []);
-
-  return (
-    <div
-      aria-hidden="true"
-      className="ribbon-mask relative z-10 mt-7 overflow-hidden border-t border-line pt-5"
-    >
-      <div
-        ref={ref}
-        data-tool-ribbon=""
-        className="flex w-max items-center gap-5 px-8 text-[13px] font-medium text-foreground-muted sm:text-sm"
-      >
-        {ribbonItems.map((item, index) => (
-          <span key={item} className="inline-flex items-center gap-5">
-            {item}
-            <Doodle mark={ribbonMarks[index % ribbonMarks.length]} className="h-4 w-4 text-accent" />
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export default function About() {
   const locale = useLocale();
