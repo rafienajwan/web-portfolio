@@ -61,11 +61,18 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
     };
 
     updateProgress();
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    // Listens only while the timeline is near the window, so it costs nothing in the project gallery.
+    const nearby = new IntersectionObserver(([entry]) => {
+      window.removeEventListener("scroll", handleScroll);
+      if (entry.isIntersecting) window.addEventListener("scroll", handleScroll, { passive: true });
+      handleScroll();
+    });
+    nearby.observe(listNode);
     window.addEventListener("resize", handleScroll, { passive: true });
 
     return () => {
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      nearby.disconnect();
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
     };

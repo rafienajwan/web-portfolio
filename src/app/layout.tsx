@@ -41,8 +41,9 @@ export const metadata: Metadata = {
     locale: "en_US",
   },
   twitter: {
-    // TODO: switch back to "summary_large_image" once an OG image and metadataBase exist.
-    card: "summary",
+    // The picture is app/opengraph-image.jpg. Vercel fills in the site address for it;
+    // any other host needs metadataBase set to the public address.
+    card: "summary_large_image",
     title: "Anjas | Software Engineer & Fullstack Developer",
     description:
       "Fullstack applications, REST APIs, and cloud deployments built with React, NestJS, Laravel, Go, and Google Cloud Platform.",
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
   },
 };
 
-const initScript = `(function(){try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=(t==="dark"||t==="light")?t:"light";var l=localStorage.getItem("portfolio-locale");if(l==="id"||l==="en"){document.documentElement.dataset.locale=l;document.documentElement.lang=l;}}catch(e){document.documentElement.dataset.theme="light";}})();`;
+const initScript = `(function(){document.documentElement.dataset.js="";try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=(t==="dark"||t==="light")?t:"light";var l=localStorage.getItem("portfolio-locale");if(l==="id"||l==="en"){document.documentElement.dataset.locale=l;document.documentElement.lang=l;}}catch(e){document.documentElement.dataset.theme="light";}})();`;
 
 export default function RootLayout({
   children,
