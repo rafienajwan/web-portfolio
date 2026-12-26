@@ -14,9 +14,9 @@ export default function Home() {
       <Navbar />
       <main data-i18n-stage="" className="relative z-10">
         <Hero />
-        <About />
-        <ExperienceAndAchievements />
         <FeaturedProjects />
+        <ExperienceAndAchievements />
+        <About />
       </main>
       <Contact />
       <BackToTop />

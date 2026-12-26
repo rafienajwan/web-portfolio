@@ -3,6 +3,7 @@
 import ExperienceTimeline from "./ExperienceTimeline";
 import GlassSpotlight from "./GlassSpotlight";
 import Reveal from "./Reveal";
+import SectionMascot from "./SectionMascot";
 import { achievements } from "@/data/achievements";
 import { experiences } from "@/data/experience";
 import { uiCopy } from "@/data/translations";
@@ -36,8 +37,10 @@ export default function ExperienceAndAchievements() {
     >
       <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
         <Reveal>
-          <GlassSpotlight className="surface-panel rounded-3xl p-6 sm:p-11">
-            <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div data-mascot-host="" className="relative">
+            <SectionMascot variant="booking" className="right-5 sm:right-9" />
+            <GlassSpotlight className="surface-panel rounded-3xl p-6 sm:p-11">
+            <div className="relative z-10 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
               <h2
                 id="experience-heading"
                 className="font-display text-[28px] font-bold leading-tight tracking-[-0.025em] text-foreground sm:text-[38px]"
@@ -83,7 +86,7 @@ export default function ExperienceAndAchievements() {
                             href={item.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-semibold text-accent underline decoration-line-strong underline-offset-4 transition-opacity duration-150 hover:opacity-75"
+                            className="inline-flex min-h-11 items-center font-semibold text-accent underline decoration-line-strong underline-offset-4 transition-opacity duration-150 hover:opacity-75"
                           >
                             {copy.publicProfile}
                           </a>
@@ -95,6 +98,7 @@ export default function ExperienceAndAchievements() {
               </ul>
             </div>
           </GlassSpotlight>
+          </div>
         </Reveal>
       </div>
     </section>

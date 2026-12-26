@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/locale";
-import type { ProjectCategory, ProjectId } from "./projects";
+import type { ProjectId } from "./projects";
 
 export interface UiCopy {
   nav: {
@@ -22,7 +22,6 @@ export interface UiCopy {
     intro: string;
     cta: string;
     roleLine: string;
-    previewKind: string;
     links: {
       github: string;
       linkedin: string;
@@ -41,23 +40,18 @@ export interface UiCopy {
     heading: string;
     subtitle: string;
     publicProfile: string;
+    showMore: (count: number) => string;
+    showLess: string;
   };
   projects: {
     heading: string;
     subtitle: string;
-    filterLabel: string;
-    filters: Record<"All" | ProjectCategory, string>;
-    emptyTitle: string;
-    emptyBody: string;
-    showAll: string;
-    viewRepo: (name: string) => string;
-    prev: string;
+    galleryLabel: string;
+    previous: string;
     next: string;
-    pause: string;
-    resume: string;
-    pauseAria: string;
-    resumeAria: string;
     showProject: (name: string) => string;
+    showCapture: (position: number, total: number) => string;
+    repoLink: string;
     architectureLabel: string;
   };
   contact: {
@@ -92,10 +86,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     hero: {
       headline: "Software engineer building fullstack apps, APIs, and cloud systems.",
       intro:
-        "I'm Anjas (Rafie Najwan Anjasmara) in Surabaya. I build web applications, backend APIs, and cloud systems that product teams rely on every day.",
+        "I'm Anjas. I recently built and launched Medini CRM, one system for appointments, clinical notes, billing, and inventory across clinic branches.",
       cta: "See selected work",
       roleLine: "Software Engineer · Fullstack Developer · Surabaya, Indonesia",
-      previewKind: "Marketplace system",
       links: {
         github: "GitHub",
         linkedin: "LinkedIn",
@@ -104,53 +97,41 @@ export const uiCopy: Record<Locale, UiCopy> = {
     },
     about: {
       heading: "Core focus",
-      subtitle:
-        "Delivering products from web interfaces and API contracts through cloud deployment.",
+      subtitle: "What I work on, and the tools I build it with.",
       pillars: [
         {
           title: "Fullstack web and APIs",
-          body: "Building multi-role web applications, clean relational schemas, and structured APIs that keep daily operations fast and maintainable.",
+          body: "Web apps where every role has its own workflow: customers, vendors, and admins in Medic E-Commerce, branches and head office in Medini CRM. Behind them are relational schemas and APIs in NestJS, Laravel, and Go.",
         },
         {
           title: "Cloud and delivery",
-          body: "Packaging services with Docker, cloud infrastructure, and automated release pipelines so deployments remain predictable and ready to scale.",
+          body: "I package services with Docker and automate their releases. The BiteWise backend went live on Google Cloud Platform, and my thesis prototype schedules containers and restarts the ones that fail.",
         },
       ],
     },
     experience: {
       heading: "Work experience",
-      subtitle:
-        "Key engineering contributions structured around the problem addressed, actions taken, and outcomes delivered.",
+      subtitle: "Where I have worked and trained since 2024, newest first.",
       publicProfile: "Public profile",
+      showMore: (count) => `Show ${count} more`,
+      showLess: "Show less",
     },
     projects: {
       heading: "Selected projects",
       subtitle:
-        "Use the left and right arrows, or swipe, to review the context, architecture, and repository of each project.",
-      filterLabel: "Filter projects by category",
-      filters: {
-        All: "All",
-        Fullstack: "Fullstack",
-        Infrastructure: "Infrastructure",
-        "APIs & Cloud": "APIs & Cloud",
-      },
-      emptyTitle: "No projects in this category yet",
-      emptyBody: "Switch back to All to view every featured project.",
-      showAll: "Show all projects",
-      viewRepo: (name) => `View repository for ${name}`,
-      prev: "Previous project",
+        "A medical marketplace, a container orchestrator, a nutrition app backend, and a plant shop API. Each one links to its code.",
+      galleryLabel: "Project gallery",
+      previous: "Previous project",
       next: "Next project",
-      pause: "Pause",
-      resume: "Resume",
-      pauseAria: "Pause auto-rotation",
-      resumeAria: "Resume auto-rotation",
       showProject: (name) => `Show ${name}`,
+      showCapture: (position, total) => `Show picture ${position} of ${total}`,
+      repoLink: "View code on GitHub",
       architectureLabel: "System flow",
     },
     contact: {
-      heading: "Let's work together",
+      heading: "Need a software engineer?",
       subtitle:
-        "Based in Surabaya and available for software engineering and fullstack roles.",
+        "I'm based in Surabaya and available for software engineering and fullstack roles.",
       copy: "Copy",
       copied: "Copied",
       copyAria: "Copy email address",
@@ -178,10 +159,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     hero: {
       headline: "Software engineer untuk aplikasi web, API, dan sistem cloud.",
       intro:
-        "Saya Anjas (Rafie Najwan Anjasmara) di Surabaya. Saya membangun aplikasi web, API backend, dan sistem cloud yang andal untuk mendukung operasional produk.",
+        "Saya Anjas. Baru-baru ini saya membangun dan meluncurkan Medini CRM, satu sistem untuk janji temu, catatan klinis, tagihan, dan inventaris lintas cabang klinik.",
       cta: "Lihat proyek pilihan",
       roleLine: "Software Engineer · Fullstack Developer · Surabaya, Indonesia",
-      previewKind: "Sistem marketplace",
       links: {
         github: "GitHub",
         linkedin: "LinkedIn",
@@ -190,53 +170,41 @@ export const uiCopy: Record<Locale, UiCopy> = {
     },
     about: {
       heading: "Fokus utama",
-      subtitle:
-        "Menangani pengembangan produk secara menyeluruh, mulai dari antarmuka web, perancangan API, hingga deployment di cloud.",
+      subtitle: "Yang saya kerjakan, dan alat yang saya pakai untuk membangunnya.",
       pillars: [
         {
           title: "Web fullstack & API",
-          body: "Membangun aplikasi web multi-peran, struktur basis data relasional, dan API terstruktur agar operasional harian tetap cepat serta mudah dirawat.",
+          body: "Aplikasi web dengan alur kerja sendiri untuk tiap peran: pembeli, vendor, dan admin di Medic E-Commerce, cabang dan kantor pusat di Medini CRM. Di baliknya ada skema relasional dan API dengan NestJS, Laravel, dan Go.",
         },
         {
           title: "Cloud & deployment",
-          body: "Menyiapkan container Docker, infrastruktur cloud, dan alur rilis otomatis agar proses deployment tetap konsisten serta siap berkembang.",
+          body: "Saya mengemas layanan dengan Docker dan mengotomatiskan rilisnya. Backend BiteWise berjalan di Google Cloud Platform, dan prototipe skripsi saya menjadwalkan container serta menjalankan ulang yang gagal.",
         },
       ],
     },
     experience: {
       heading: "Pengalaman kerja",
-      subtitle:
-        "Ringkasan kontribusi teknis bersama tim produk, disusun berdasarkan konteks masalah, tindakan yang dilakukan, dan hasil yang dicapai.",
+      subtitle: "Tempat saya bekerja dan belajar sejak 2024, dari yang terbaru.",
       publicProfile: "Lihat profil publik",
+      showMore: (count) => `Tampilkan ${count} lagi`,
+      showLess: "Tampilkan lebih sedikit",
     },
     projects: {
       heading: "Proyek pilihan",
       subtitle:
-        "Gunakan panah kiri-kanan atau geser kartu untuk meninjau konteks masalah, arsitektur sistem, dan repositori tiap proyek.",
-      filterLabel: "Filter proyek berdasarkan kategori",
-      filters: {
-        All: "Semua",
-        Fullstack: "Fullstack",
-        Infrastructure: "Infrastruktur",
-        "APIs & Cloud": "API & Cloud",
-      },
-      emptyTitle: "Belum ada proyek di kategori ini",
-      emptyBody: "Kembali ke Semua untuk melihat seluruh proyek pilihan.",
-      showAll: "Tampilkan semua proyek",
-      viewRepo: (name) => `Lihat repositori ${name}`,
-      prev: "Proyek sebelumnya",
+        "Marketplace alat kesehatan, orkestrator container, backend aplikasi nutrisi, dan API toko tanaman. Semuanya menyertakan tautan ke kodenya.",
+      galleryLabel: "Galeri proyek",
+      previous: "Proyek sebelumnya",
       next: "Proyek berikutnya",
-      pause: "Jeda",
-      resume: "Lanjut",
-      pauseAria: "Jeda putar otomatis",
-      resumeAria: "Lanjutkan putar otomatis",
       showProject: (name) => `Tampilkan ${name}`,
+      showCapture: (position, total) => `Tampilkan gambar ${position} dari ${total}`,
+      repoLink: "Lihat kode di GitHub",
       architectureLabel: "Alur sistem",
     },
     contact: {
-      heading: "Mari bekerja sama",
+      heading: "Butuh software engineer?",
       subtitle:
-        "Berdomisili di Surabaya dan terbuka untuk peluang peran software engineer maupun fullstack developer.",
+        "Saya berdomisili di Surabaya dan terbuka untuk peran software engineer maupun fullstack developer.",
       copy: "Salin",
       copied: "Tersalin",
       copyAria: "Salin alamat email",
@@ -248,7 +216,6 @@ export const uiCopy: Record<Locale, UiCopy> = {
 };
 
 export interface LocalizedProjectText {
-  tabLabel: string;
   kind: string;
   scope: string;
   impact: string;
@@ -259,73 +226,65 @@ export interface LocalizedProjectText {
 export const projectTranslations: Record<Locale, Record<ProjectId, LocalizedProjectText>> = {
   en: {
     medic: {
-      tabLabel: "Medic E-Commerce",
-      kind: "Marketplace system",
+      kind: "Multi-vendor marketplace",
       scope:
-        "Medical suppliers and buyers needed one organized platform to transact reliably. Built a multi-vendor marketplace covering catalogs, cart, checkout, invoices, and analytics for customers, vendors, and administrators.",
-      impact: "Unified three distinct user roles into one structured ordering and tracking workflow.",
+        "A marketplace for medical equipment and healthcare products. Customers, vendors, and administrators each get their own workflow, from catalog, cart, and checkout to invoices and analytics.",
+      impact: "All three roles share one ordering and tracking flow.",
       modules: ["Customer", "Vendor", "Admin", "Checkout", "Invoices", "Analytics"],
     },
     orchestrator: {
-      tabLabel: "Mini Orchestrator",
       kind: "Thesis prototype",
       scope:
-        "Small teams running real-time services often face steep operational overhead with full orchestration suites. Built a lightweight controller-worker prototype that schedules containers, monitors heartbeats, and automatically restarts or reschedules failing services.",
-      impact: "Enabled automated container recovery without full Kubernetes complexity.",
+        "Full orchestration suites are a lot to operate for a small team running real-time services. I built a lightweight controller and workers that schedule containers and watch their heartbeats.",
+      impact: "Services that fail are restarted or rescheduled automatically, without running full Kubernetes.",
       modules: ["Scheduling", "Heartbeats", "Deploy", "Restart", "Reschedule"],
-      note: "Powered by Redis, Nginx, and Docker Compose",
+      note: "Also uses Redis, Nginx, and Docker Compose",
     },
     bitewise: {
-      tabLabel: "BiteWise",
       kind: "Bangkit capstone",
       scope:
-        "Users working toward healthier eating habits needed a straightforward way to log meals and follow nutrition targets. Built the backend API and cloud setup connecting user profiles, nutrition logs, and progress reports.",
-      impact: "Delivered a live cloud-hosted backend supporting end-to-end capstone evaluation.",
-      modules: ["User data", "Nutrition tracking", "Progress reporting"],
-      note: "Deployed on Google Cloud Platform",
+        "A team project: an app for logging meals and following nutrition targets. I worked on the backend API and cloud setup for user profiles, daily nutrient tracking, and goal estimates.",
+      impact: "The backend was built for Google Cloud.",
+      modules: ["User data", "Daily nutrient tracking", "Goal estimates"],
+      note: "Built for Google Cloud Platform",
     },
     floou: {
-      tabLabel: "Floou API",
-      kind: "Laravel API",
+      kind: "Laravel REST API",
       scope:
-        "An online plant store needed a dependable backend for its catalog and order operations. Developed a structured REST API covering authentication, product management, order workflows, reviews, notifications, admin tools, and image handling.",
-      impact: "Provided client applications with one consistent API across customer and admin flows.",
+        "The backend for an online plant store: authentication, products, orders, reviews, notifications, admin tools, and image handling.",
+      impact: "Customer and admin flows use the same API.",
       modules: ["Auth", "Products", "Orders", "Reviews", "Notifications", "Admin", "Images"],
     },
   },
   id: {
     medic: {
-      tabLabel: "Medic E-Commerce",
-      kind: "Sistem marketplace",
+      kind: "Marketplace multi-vendor",
       scope:
-        "Pemasok alat kesehatan dan pembeli membutuhkan satu platform transaksi yang terstruktur. Membangun marketplace multi-vendor mencakup katalog, keranjang, checkout, invoice, serta analitik bagi pembeli, vendor, dan admin.",
-      impact: "Menyatukan tiga peran pengguna ke dalam satu alur pemesanan dan pemantauan yang rapi.",
+        "Marketplace untuk alat dan produk kesehatan. Pembeli, vendor, dan admin punya alur kerja masing-masing, dari katalog, keranjang, dan checkout sampai invoice dan analitik.",
+      impact: "Ketiga peran memakai satu alur pemesanan dan pelacakan yang sama.",
       modules: ["Pembeli", "Vendor", "Admin", "Checkout", "Invoice", "Analitik"],
     },
     orchestrator: {
-      tabLabel: "Mini Orchestrator",
       kind: "Prototipe skripsi",
       scope:
-        "Tim kecil yang menjalankan layanan real-time kerap menghadapi beban operasional tinggi saat memakai orkestrator penuh. Merancang prototipe controller-worker ringan untuk penjadwalan container, pemantauan heartbeat, serta restart dan reschedule otomatis.",
-      impact: "Menjaga layanan tetap pulih otomatis tanpa kompleksitas penuh Kubernetes.",
+        "Orkestrator penuh terlalu berat dikelola tim kecil yang menjalankan layanan real-time. Saya membangun controller dan worker ringan yang menjadwalkan container dan memantau heartbeat-nya.",
+      impact: "Layanan yang gagal otomatis di-restart atau dijadwalkan ulang, tanpa Kubernetes penuh.",
       modules: ["Penjadwalan", "Heartbeat", "Deploy", "Restart", "Reschedule"],
-      note: "Didukung Redis, Nginx, dan Docker Compose",
+      note: "Juga memakai Redis, Nginx, dan Docker Compose",
     },
     bitewise: {
-      tabLabel: "BiteWise",
       kind: "Capstone Bangkit",
       scope:
-        "Pengguna yang ingin menjaga pola makan memerlukan cara praktis untuk mencatat asupan dan target nutrisi harian. Membangun API backend serta infrastruktur cloud untuk profil pengguna, pelacakan nutrisi, dan laporan progres.",
-      impact: "Menghadirkan backend cloud yang aktif beroperasi untuk kebutuhan evaluasi capstone.",
-      modules: ["Data pengguna", "Pelacakan nutrisi", "Laporan progres"],
-      note: "Berjalan di Google Cloud Platform",
+        "Proyek tim: aplikasi untuk mencatat makanan dan mengikuti target nutrisi. Saya mengerjakan API backend dan infrastruktur cloud untuk profil pengguna, pelacakan nutrisi harian, dan estimasi target.",
+      impact: "Backend-nya dibangun untuk Google Cloud.",
+      modules: ["Data pengguna", "Pelacakan nutrisi harian", "Estimasi target"],
+      note: "Dibangun untuk Google Cloud Platform",
     },
     floou: {
-      tabLabel: "Floou API",
-      kind: "API Laravel",
+      kind: "REST API Laravel",
       scope:
-        "Toko tanaman daring membutuhkan backend terstruktur untuk katalog dan pengelolaan pesanan. Mengembangkan REST API mencakup autentikasi, manajemen produk, alur pesanan, ulasan, notifikasi, operasi admin, serta pengelolaan gambar.",
-      impact: "Menyediakan satu API yang konsisten bagi aplikasi pelanggan maupun admin toko.",
+        "Backend untuk toko tanaman daring: autentikasi, produk, pesanan, ulasan, notifikasi, alat admin, dan pengelolaan gambar.",
+      impact: "Alur pelanggan dan admin memakai API yang sama.",
       modules: ["Autentikasi", "Produk", "Pesanan", "Ulasan", "Notifikasi", "Admin", "Gambar"],
     },
   },

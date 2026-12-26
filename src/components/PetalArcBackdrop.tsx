@@ -10,6 +10,8 @@ export default function PetalArcBackdrop() {
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mediaQuery.matches) return;
+    // Browsers with scroll-driven animations move the washes themselves (globals.css), without this script.
+    if (CSS.supports("animation-timeline: scroll()")) return;
 
     let rafId = 0;
 

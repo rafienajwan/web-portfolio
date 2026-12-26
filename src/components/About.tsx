@@ -1,13 +1,74 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import GlassSpotlight from "./GlassSpotlight";
-import { FourPointStar } from "./ProjectOrnaments";
+import { Doodle, type Mark } from "./ProjectOrnaments";
 import Reveal from "./Reveal";
+import SectionMascot from "./SectionMascot";
 import { uiCopy } from "@/data/translations";
 import { getWorkAreaTitle, workAreas } from "@/data/workAreas";
 import { useLocale } from "@/lib/locale";
 
 const ribbonItems = workAreas.flatMap((area) => area.tags);
+const ribbonMarks: Mark[] = ["star", "plus", "leaf", "tick", "pulse"];
+
+/** One pass of every tool. It slides as the page scrolls and stays put otherwise. */
+function ToolRibbon() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const track = ref.current;
+    if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let frame = 0;
+    const slide = () => {
+      frame = 0;
+      const box = track.parentElement?.getBoundingClientRect();
+      if (!box) return;
+      const seen = Math.min(1, Math.max(0, 1 - box.top / window.innerHeight));
+      const travel = Math.max(0, track.scrollWidth - box.width);
+      track.style.transform = `translate3d(${(-seen * travel).toFixed(1)}px, 0, 0)`;
+    };
+    const queue = () => {
+      if (!frame) frame = window.requestAnimationFrame(slide);
+    };
+
+    slide();
+    const nearby = new IntersectionObserver(([entry]) => {
+      window.removeEventListener("scroll", queue);
+      if (entry.isIntersecting) window.addEventListener("scroll", queue, { passive: true });
+      queue();
+    });
+    nearby.observe(track);
+    window.addEventListener("resize", queue, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      nearby.disconnect();
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, []);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="ribbon-mask relative z-10 mt-7 overflow-hidden border-t border-line pt-5"
+    >
+      <div
+        ref={ref}
+        data-tool-ribbon=""
+        className="flex w-max items-center gap-5 px-8 text-[13px] font-medium text-foreground-muted sm:text-sm"
+      >
+        {ribbonItems.map((item, index) => (
+          <span key={item} className="inline-flex items-center gap-5">
+            {item}
+            <Doodle mark={ribbonMarks[index % ribbonMarks.length]} className="h-4 w-4 text-accent" />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function About() {
   const locale = useLocale();
@@ -21,8 +82,10 @@ export default function About() {
     >
       <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
         <Reveal>
-          <GlassSpotlight className="surface-panel rounded-3xl p-6 sm:p-10">
-            <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div data-mascot-host="" className="relative">
+            <SectionMascot variant="laptop" className="right-5 sm:right-9" />
+            <GlassSpotlight className="surface-panel rounded-3xl p-6 sm:p-10">
+            <div className="relative z-10 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
               <h2
                 id="focus-heading"
                 className="font-display text-[28px] font-bold leading-tight tracking-[-0.025em] text-foreground sm:text-[38px]"
@@ -94,30 +157,9 @@ export default function About() {
               ))}
             </ul>
 
-            {/* Kinetic infinite capability ribbon with starlight separators */}
-            <div
-              aria-hidden="true"
-              className="marquee-mask relative z-10 mt-7 overflow-hidden border-t border-line pt-5"
-            >
-              <div className="marquee-track text-[13px] font-medium text-foreground-muted sm:text-sm">
-                {[0, 1].map((dup) => (
-                  <div key={dup} className="flex shrink-0 items-center gap-7">
-                    {ribbonItems.map((item) => (
-                      <span
-                        key={`${dup}-${item}`}
-                        className="inline-flex items-center gap-7"
-                      >
-                        <span className="transition-colors duration-150 hover:text-foreground">
-                          {item}
-                        </span>
-                        <FourPointStar className="h-2.5 w-2.5 text-accent/65" filled />
-                      </span>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
+            <ToolRibbon />
           </GlassSpotlight>
+          </div>
         </Reveal>
       </div>
     </section>

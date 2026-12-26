@@ -1,8 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import type { Experience } from "@/data/experience";
+import { uiCopy } from "@/data/translations";
 import { useLocale } from "@/lib/locale";
 import Reveal from "./Reveal";
+
+const VISIBLE_BULLETS = 2;
 
 interface ExperienceCardProps {
   exp: Experience;
@@ -17,6 +21,10 @@ export default function ExperienceCard({
 }: ExperienceCardProps) {
   const locale = useLocale();
   const localized = exp.i18n[locale];
+  const copy = uiCopy[locale].experience;
+  const [expanded, setExpanded] = useState(false);
+  const extraCount = localized.bullets.length - VISIBLE_BULLETS;
+  const listId = `experience-bullets-${exp.id}`;
 
   return (
     <li
@@ -57,7 +65,7 @@ export default function ExperienceCard({
                 {localized.role}
               </p>
               <p className="text-[13px] font-medium text-foreground-muted sm:text-sm">
-                {exp.tags.join(" · ")}
+                {exp.tags.join(", ")}
               </p>
             </div>
 
@@ -66,13 +74,31 @@ export default function ExperienceCard({
             </p>
 
             {localized.bullets.length > 0 && (
-              <ul className="space-y-2 pt-1 text-[15px] leading-relaxed text-foreground-muted sm:text-base">
-                {localized.bullets.map((bullet) => (
-                  <li key={bullet} className="max-w-[65ch]">
-                    · {bullet}
+              <ul
+                id={listId}
+                className="list-disc space-y-2 pl-5 pt-1 text-[15px] leading-relaxed text-foreground-muted marker:text-accent sm:text-base"
+              >
+                {localized.bullets.map((bullet, position) => (
+                  <li
+                    key={bullet}
+                    hidden={!expanded && position >= VISIBLE_BULLETS}
+                    className="max-w-[65ch]"
+                  >
+                    {bullet}
                   </li>
                 ))}
               </ul>
+            )}
+            {extraCount > 0 && (
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls={listId}
+                onClick={() => setExpanded((open) => !open)}
+                className="inline-flex min-h-11 items-center text-[15px] font-semibold text-accent underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-foreground hover:decoration-current active:opacity-70"
+              >
+                {expanded ? copy.showLess : copy.showMore(extraCount)}
+              </button>
             )}
           </div>
         </article>

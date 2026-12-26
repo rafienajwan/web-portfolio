@@ -5,6 +5,7 @@ import { Check, Copy } from "lucide-react";
 import GlassSpotlight from "./GlassSpotlight";
 import Magnetic from "./Magnetic";
 import Reveal from "./Reveal";
+import SectionMascot from "./SectionMascot";
 import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "@/data/links";
 import { uiCopy } from "@/data/translations";
 import { useLocale } from "@/lib/locale";
@@ -51,10 +52,12 @@ export default function Contact() {
     >
       <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
         <Reveal>
-          <GlassSpotlight
-            data-contact-band
-            className="surface-panel rounded-3xl p-6 sm:p-11"
-          >
+          <div data-mascot-host="" className="relative">
+            <SectionMascot variant="letter" className="right-5 sm:right-9" />
+            <GlassSpotlight
+              data-contact-band
+              className="surface-panel rounded-3xl p-6 sm:p-11"
+            >
             <div className="relative z-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
               <div>
                 <h2
@@ -70,7 +73,7 @@ export default function Contact() {
                   <a
                     data-primary-contact
                     href={`mailto:${EMAIL}`}
-                    className="inline-block text-[15px] font-semibold text-accent underline decoration-line-strong underline-offset-4 transition-opacity duration-150 hover:opacity-80 sm:text-base"
+                    className="inline-flex min-h-11 items-center text-[15px] font-semibold text-accent underline decoration-line-strong underline-offset-4 transition-opacity duration-150 hover:opacity-80 sm:text-base"
                   >
                     {EMAIL}
                   </a>
@@ -79,7 +82,7 @@ export default function Contact() {
                     data-copy-pop={copied ? "true" : undefined}
                     onClick={handleCopyEmail}
                     aria-label={copied ? copy.copiedAria : copy.copyAria}
-                    className="liquid-glass-control inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-foreground-secondary hover:text-foreground"
+                    className="liquid-glass-control inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 text-[13px] font-medium text-foreground-secondary hover:text-foreground"
                   >
                     {copied ? (
                       <>
@@ -111,7 +114,7 @@ export default function Contact() {
                 &copy; {currentYear} Rafie Najwan Anjasmara · {copy.location}
               </p>
 
-              <div className="flex flex-wrap items-center gap-5 font-medium text-foreground-secondary">
+              <div className="flex flex-wrap items-center gap-x-5 font-medium text-foreground-secondary">
                 {[
                   { href: LINKEDIN_URL, label: "LinkedIn" },
                   { href: GITHUB_URL, label: "GitHub" },
@@ -122,7 +125,7 @@ export default function Contact() {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="transition-colors duration-150 hover:text-accent"
+                    className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-accent"
                   >
                     {link.label}
                   </a>
@@ -130,6 +133,7 @@ export default function Contact() {
               </div>
             </div>
           </GlassSpotlight>
+          </div>
         </Reveal>
       </div>
     </footer>

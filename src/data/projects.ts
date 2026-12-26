@@ -1,16 +1,24 @@
+import type { Locale } from "@/lib/locale";
+
 export type ProjectId = "medic" | "orchestrator" | "bitewise" | "floou";
-export type ProjectCategory = "Fullstack" | "Infrastructure" | "APIs & Cloud";
+
+/** A real capture from the running project, stored under /public/assets/projects. */
+export interface ProjectMedia {
+  src: string;
+  width: number;
+  height: number;
+  alt: Record<Locale, string>;
+}
 
 export interface Project {
   id: ProjectId;
   name: string;
-  kind: string;
-  category: ProjectCategory;
-  summary: string;
   tech: string[];
-  scope: string;
   repo: string;
-  featured?: boolean;
+  /** Without captures, the card shows the project's system outline instead. */
+  media?: ProjectMedia[];
+  /** Shown under the captures when someone else made what they show. */
+  mediaCredit?: Record<Locale, string>;
 }
 
 export interface OutlineNode {
@@ -20,11 +28,10 @@ export interface OutlineNode {
 
 export interface ProjectOutline {
   nodes: [OutlineNode, OutlineNode, OutlineNode];
-  modules: string[];
   note?: string;
 }
 
-// Each outline restates facts from the project's tech list and scope; nothing here is invented.
+// Each outline restates facts from the project's tech list; nothing here is invented.
 export const projectOutlines: Record<ProjectId, ProjectOutline> = {
   medic: {
     nodes: [
@@ -32,7 +39,6 @@ export const projectOutlines: Record<ProjectId, ProjectOutline> = {
       { role: "App", tech: "Laravel 12, Jetstream" },
       { role: "Data", tech: "PostgreSQL" },
     ],
-    modules: ["Customer", "Vendor", "Admin", "Checkout", "Invoices", "Analytics"],
   },
   orchestrator: {
     nodes: [
@@ -40,7 +46,6 @@ export const projectOutlines: Record<ProjectId, ProjectOutline> = {
       { role: "Workers", tech: "Docker SDK" },
       { role: "Services", tech: "Containers" },
     ],
-    modules: ["Scheduling", "Heartbeats", "Deploy", "Restart", "Reschedule"],
     note: "Also uses Redis, Nginx, and Docker Compose",
   },
   bitewise: {
@@ -49,94 +54,122 @@ export const projectOutlines: Record<ProjectId, ProjectOutline> = {
       { role: "API", tech: "Node.js" },
       { role: "Data", tech: "Firebase" },
     ],
-    modules: ["User data", "Nutrition tracking", "Progress reporting"],
-    note: "Deployed on Google Cloud Platform",
+    note: "Built for Google Cloud Platform",
   },
   floou: {
     nodes: [
       { role: "Client", tech: "API consumers" },
-      { role: "API", tech: "Laravel 11, Sanctum" },
+      { role: "API", tech: "Laravel 12, Sanctum" },
       { role: "Data", tech: "MySQL" },
     ],
-    modules: ["Auth", "Products", "Orders", "Reviews", "Notifications", "Admin", "Images"],
   },
 };
 
+/** Strongest first: the first project opens the gallery. */
 export const projects: Project[] = [
   {
     id: "medic",
-    name: "Medic E-Commerce - Multi-Vendor Medical Marketplace",
-    kind: "Marketplace system",
-    category: "Fullstack",
-    summary:
-      "A multi-role marketplace platform for medical equipment and healthcare products.",
-    tech: [
-      "Laravel 12",
-      "Inertia.js",
-      "Vue.js",
-      "PostgreSQL",
-      "Jetstream",
-      "Sanctum",
-    ],
-    scope:
-      "Customer, vendor, and administrator workflows with catalog, cart, checkout, order handling, reviews, invoices, and admin analytics.",
+    name: "Medic E-Commerce",
+    tech: ["Laravel 12", "Inertia.js", "Vue.js", "PostgreSQL", "Jetstream", "Sanctum"],
     repo: "https://github.com/rafienajwan/medic-ecommerce",
-    featured: true,
+    media: [
+      {
+        src: "/assets/projects/medic-catalog.webp",
+        width: 1600,
+        height: 1000,
+        alt: {
+          en: "Medic E-Commerce product catalog with search, category filter, and medical products with prices",
+          id: "Katalog produk Medic E-Commerce dengan pencarian, filter kategori, dan alat kesehatan beserta harganya",
+        },
+      },
+      {
+        src: "/assets/projects/medic-vendor-dashboard.webp",
+        width: 1200,
+        height: 750,
+        alt: {
+          en: "Vendor dashboard showing product and order totals, revenue, and recent products",
+          id: "Dashboard vendor berisi jumlah produk dan pesanan, pendapatan, serta produk terbaru",
+        },
+      },
+      {
+        src: "/assets/projects/medic-admin-reports.webp",
+        width: 1200,
+        height: 750,
+        alt: {
+          en: "Admin report with revenue, order count, payment methods, and order status",
+          id: "Laporan admin berisi pendapatan, jumlah pesanan, metode pembayaran, dan status pesanan",
+        },
+      },
+    ],
   },
   {
     id: "orchestrator",
-    name: "Mini Orchestrator Thesis Prototype",
-    kind: "Thesis prototype",
-    category: "Infrastructure",
-    summary:
-      "A lightweight Docker orchestration prototype for real-time services.",
-    tech: [
-      "Python 3.12",
-      "FastAPI",
-      "Docker SDK",
-      "Redis",
-      "Docker Compose",
-      "Nginx",
-    ],
-    scope:
-      "Controller-worker architecture with scheduling, heartbeat monitoring, service deployment, restart, and rescheduling workflows.",
+    name: "Mini Orchestrator",
+    tech: ["Python 3.12", "FastAPI", "Docker SDK", "Redis", "Docker Compose", "Nginx"],
     repo: "https://github.com/rafienajwan/orchestrator-thesis",
-    featured: true,
+    media: [
+      {
+        src: "/assets/projects/orchestrator-self-healing.webp",
+        width: 1920,
+        height: 1200,
+        alt: {
+          en: "Terminal showing a service restarted after failed health checks, then moved to a healthy worker",
+          id: "Terminal menampilkan layanan yang dimulai ulang setelah health check gagal, lalu dipindahkan ke worker yang sehat",
+        },
+      },
+    ],
   },
   {
     id: "bitewise",
-    name: "BiteWise - Health & Nutrition Companion",
-    kind: "Bangkit capstone",
-    category: "APIs & Cloud",
-    summary:
-      "A Bangkit Academy 2024 Batch 2 capstone product focused on nutrition tracking, health goals, and practical user workflows.",
-    tech: [
-      "Node.js",
-      "JavaScript",
-      "Firebase",
-      "Google Cloud Platform",
-    ],
-    scope:
-      "Backend and cloud integration for user data, nutrition tracking, and progress reporting.",
+    name: "BiteWise",
+    tech: ["Node.js", "JavaScript", "Firebase", "Google Cloud Platform"],
     repo: "https://github.com/rafienajwan/BiteWise-C242-PS475",
-    featured: true,
+    media: [
+      {
+        src: "/assets/projects/bitewise-food-log.webp",
+        width: 1920,
+        height: 1200,
+        alt: {
+          en: "Terminal showing the BiteWise API logging grilled chicken to lunch and returning daily nutrient totals",
+          id: "Terminal menampilkan API BiteWise mencatat ayam panggang ke makan siang dan menghitung total nutrisi harian",
+        },
+      },
+    ],
   },
   {
     id: "floou",
-    name: "Floou Backend API - Plant E-Commerce Backend",
-    kind: "Laravel API",
-    category: "APIs & Cloud",
-    summary: "A Laravel-based backend API for plant e-commerce workflows.",
-    tech: [
-      "Laravel 11",
-      "PHP",
-      "Laravel Sanctum",
-      "MySQL",
-      "RESTful API",
-    ],
-    scope:
-      "Authentication, product management, order workflows, reviews, notifications, admin operations, and image handling.",
+    name: "Floou API",
+    tech: ["Laravel 12", "PHP", "Laravel Sanctum", "MySQL", "RESTful API"],
     repo: "https://github.com/rafienajwan/floou",
-    featured: true,
+    media: [
+      {
+        src: "/assets/projects/floou-catalog.webp",
+        width: 1600,
+        height: 1000,
+        alt: {
+          en: "Floou plant catalog loaded from the API",
+          id: "Katalog tanaman Floou yang dimuat dari API",
+        },
+      },
+      {
+        src: "/assets/projects/floou-order-history.webp",
+        width: 1200,
+        height: 750,
+        alt: {
+          en: "Floou order history with pending, confirmed, and completed orders",
+          id: "Riwayat pesanan Floou dengan status pending, confirmed, dan completed",
+        },
+      },
+      {
+        src: "/assets/projects/floou-api.webp",
+        width: 1200,
+        height: 750,
+        alt: {
+          en: "Terminal showing Floou API responses for a plant, store totals, and customer orders",
+          id: "Terminal menampilkan respons API Floou untuk tanaman, total toko, dan pesanan pelanggan",
+        },
+      },
+    ],
+    mediaCredit: { en: "Web client by the Floou team", id: "Klien web oleh tim Floou" },
   },
 ];

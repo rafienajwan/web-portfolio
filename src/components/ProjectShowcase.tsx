@@ -1,518 +1,243 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import type { Project, ProjectCategory } from "@/data/projects";
+import { memo, useCallback, useRef, useState } from "react";
+import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { Project, ProjectId, ProjectMedia } from "@/data/projects";
 import { projectTranslations, uiCopy } from "@/data/translations";
 import { useLocale } from "@/lib/locale";
-import Magnetic from "./Magnetic";
+import { useGallery } from "@/lib/useGallery";
 import ProjectOrnaments from "./ProjectOrnaments";
 import ProjectPreview from "./ProjectPreview";
+import SectionMascot, { type MascotVariant } from "./SectionMascot";
 
-type FilterOption = "All" | ProjectCategory;
+const mascots: Record<ProjectId, MascotVariant> = {
+  medic: "parcel",
+  orchestrator: "container",
+  bitewise: "bowl",
+  floou: "sprout",
+};
 
-const FILTER_OPTIONS: FilterOption[] = [
-  "All",
-  "Fullstack",
-  "Infrastructure",
-  "APIs & Cloud",
-];
-
-const AUTOPLAY_MS = 5200;
-
-function tabIdFor(option: FilterOption) {
-  return `project-tab-${option.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-}
-
-function shortName(project: Project) {
-  return project.name.split(/\s(?:-|--)\s/)[0];
-}
-
-function getCircularOffset(index: number, activeIndex: number, total: number): number {
-  if (total <= 1) return 0;
-  let diff = (index - activeIndex) % total;
-  if (diff > total / 2) diff -= total;
-  if (diff <= -total / 2) diff += total;
-  return diff;
-}
-
-interface ProjectShowcaseProps {
-  projects: Project[];
-}
-
-export default function ProjectShowcase({ projects }: ProjectShowcaseProps) {
+/** Real captures in the same dark metal as the hero laptop. Several captures share one large screen. */
+function ProjectCaptures({ media, credit }: { media: ProjectMedia[]; credit?: string }) {
   const locale = useLocale();
   const copy = uiCopy[locale].projects;
-
-  const [filter, setFilter] = useState<FilterOption>("All");
-  const [active, setActive] = useState(0);
-  const [userPaused, setUserPaused] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
-  const [isInView, setIsInView] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const progressBarRef = useRef<HTMLSpanElement>(null);
-  const elapsedRef = useRef(0);
-  const touchStartX = useRef<number | null>(null);
-
-  const filtered =
-    filter === "All"
-      ? projects
-      : projects.filter((item) => item.category === filter);
-
-  const total = filtered.length;
-  const safeIndex = total > 0 ? ((active % total) + total) % total : 0;
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncPreference = () => setReducedMotion(mediaQuery.matches);
-    syncPreference();
-    mediaQuery.addEventListener("change", syncPreference);
-    return () => mediaQuery.removeEventListener("change", syncPreference);
-  }, []);
-
-  useEffect(() => {
-    const node = containerRef.current;
-    if (!node) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          setIsInView(entry.isIntersecting);
-        }
-      },
-      { threshold: 0.2 },
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  const rotateTo = useCallback(
-    (nextIndex: number) => {
-      if (total <= 1) return;
-      const normalized = ((nextIndex % total) + total) % total;
-      elapsedRef.current = 0;
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = "scaleX(0)";
-      }
-      setActive(normalized);
-    },
-    [total],
-  );
-
-  const canAutoPlay = total > 1 && !reducedMotion;
-  const isPlaying = canAutoPlay && !userPaused && !isHovered && !isFocused && isInView;
-
-  useEffect(() => {
-    if (!canAutoPlay) {
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = "scaleX(1)";
-      }
-      return;
-    }
-
-    if (!isPlaying) {
-      if (progressBarRef.current) {
-        const ratio = Math.min(1, Math.max(0, elapsedRef.current / AUTOPLAY_MS));
-        progressBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
-      }
-      return;
-    }
-
-    let rafId = 0;
-    let lastTime = performance.now();
-
-    const tick = (now: number) => {
-      const dt = Math.min(50, Math.max(0, now - lastTime));
-      lastTime = now;
-      elapsedRef.current += dt;
-
-      const ratio = Math.min(1, elapsedRef.current / AUTOPLAY_MS);
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
-      }
-
-      if (elapsedRef.current >= AUTOPLAY_MS) {
-        elapsedRef.current = 0;
-        rotateTo(safeIndex + 1);
-        return;
-      }
-
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [canAutoPlay, isPlaying, rotateTo, safeIndex]);
-
-  const handleSelectFilter = (nextFilter: FilterOption) => {
-    elapsedRef.current = 0;
-    setFilter(nextFilter);
-    setActive(0);
-  };
-
-  const handlePrev = () => {
-    rotateTo(safeIndex - 1);
-  };
-
-  const handleNext = () => {
-    rotateTo(safeIndex + 1);
-  };
-
-  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    event.stopPropagation();
-    const currIdx = FILTER_OPTIONS.indexOf(filter);
-    const delta = event.key === "ArrowRight" ? 1 : -1;
-    const nextIdx = (currIdx + delta + FILTER_OPTIONS.length) % FILTER_OPTIONS.length;
-    const nextOption = FILTER_OPTIONS[nextIdx];
-    handleSelectFilter(nextOption);
-    document.getElementById(tabIdFor(nextOption))?.focus();
-  };
-
-  const handleShowcaseKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if ((event.target as HTMLElement | null)?.closest('[role="tablist"]')) {
-      return;
-    }
-    if (event.key === "ArrowLeft") {
-      handlePrev();
-    } else if (event.key === "ArrowRight") {
-      handleNext();
-    }
-  };
-
-  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
-    touchStartX.current = event.touches[0]?.clientX ?? null;
-  };
-
-  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
-    if (touchStartX.current === null || total <= 1) return;
-    const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
-    const delta = endX - touchStartX.current;
-    touchStartX.current = null;
-    if (Math.abs(delta) < 38) return;
-    if (delta < 0) {
-      handleNext();
-    } else {
-      handlePrev();
-    }
-  };
+  const [shown, setShown] = useState(0);
 
   return (
-    <div
-      ref={containerRef}
-      data-project-showcase
-      className="relative"
-      onKeyDown={handleShowcaseKeyDown}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onFocusCapture={(event) => {
-        if ((event.target as HTMLElement | null)?.matches(":focus-visible")) {
-          setIsFocused(true);
-        }
-      }}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setIsFocused(false);
-        }
-      }}
+    <div data-project-media-stage="">
+      <div
+        data-capture-frame=""
+        className="border border-[#444A68] bg-gradient-to-br from-[#2F354F] via-[#1C2032] to-[#111422]"
+      >
+        <div data-capture-screen="" className="grid">
+          {media.map((item, index) => (
+            <Image
+              key={item.src}
+              src={item.src}
+              alt={item.alt[locale]}
+              width={item.width}
+              height={item.height}
+              sizes="(max-width: 639px) 87vw, (max-width: 1023px) 560px, 650px"
+              decoding="sync"
+              data-capture=""
+              aria-hidden={index !== shown}
+              className={`col-start-1 row-start-1 block h-auto w-full transition-opacity duration-200 ${
+                index === shown ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div data-capture-row="" className="flex flex-wrap items-center gap-2">
+        {media.length > 1 &&
+          media.map((item, index) => (
+            <button
+              key={item.src}
+              type="button"
+              data-capture-thumb=""
+              aria-pressed={index === shown}
+              aria-label={copy.showCapture(index + 1, media.length)}
+              onClick={() => setShown(index)}
+              className={`h-11 w-[70px] overflow-hidden lg:h-[52px] lg:w-[83px] rounded-[9px] border-2 transition-[border-color,opacity] duration-150 ${
+                index === shown
+                  ? "border-accent"
+                  : "border-line-strong opacity-70 hover:opacity-100"
+              }`}
+            >
+              <Image
+                src={item.src}
+                alt=""
+                width={166}
+                height={104}
+                sizes="83px"
+                decoding="sync"
+                className="h-full w-full object-cover"
+              />
+            </button>
+          ))}
+        {credit && (
+          <p className="max-w-[13rem] pl-1 text-[13px] leading-snug text-foreground-muted">{credit}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Memoised: moving the gallery must never re-render a card. */
+const ProjectCard = memo(function ProjectCard({ project }: { project: Project }) {
+  const locale = useLocale();
+  const copy = uiCopy[locale].projects;
+  const text = projectTranslations[locale][project.id];
+
+  return (
+    <article
+      data-gallery-card=""
+      data-project-card={project.id}
+      data-mascot-host=""
+      className="relative rounded-[26px] border border-line bg-[var(--gallery-surface)] shadow-[var(--shadow-glass)]"
     >
-      <ProjectOrnaments />
+      <div data-card-media="">
+        {project.media?.length ? (
+          <ProjectCaptures media={project.media} credit={project.mediaCredit?.[locale]} />
+        ) : (
+          <ProjectPreview projectId={project.id} />
+        )}
+      </div>
 
-      <div className="relative z-10 mx-auto max-w-[680px] text-center">
-        <h2
-          id="projects-heading"
-          className="font-display text-[32px] font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-[42px]"
+      <div data-card-text="">
+        <h3 className="font-display text-[24px] font-bold leading-[1.05] tracking-[-0.025em] text-foreground sm:text-[30px]">
+          {project.name}
+        </h3>
+        <p className="mt-0.5 text-[15px] font-semibold text-foreground-secondary lg:mt-1.5">{text.kind}</p>
+        <p className="mt-2 text-foreground-secondary lg:mt-3">{text.scope}</p>
+        <p className="mt-2 font-semibold text-foreground lg:mt-3">{text.impact}</p>
+        <p className="mt-2 text-[13px] leading-[1.42] text-foreground-muted lg:mt-3 lg:leading-normal">{project.tech.join(", ")}</p>
+        <a
+          href={project.repo}
+          target="_blank"
+          rel="noopener noreferrer"
+          id={`project-repo-${project.id}`}
+          className="inline-flex min-h-11 items-center lg:mt-1 text-[15px] font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-[5px] transition-colors duration-150 hover:text-accent active:opacity-70"
         >
-          {copy.heading}
-        </h2>
-        <p className="mt-3 text-[15px] leading-relaxed text-foreground-muted sm:text-base">
-          {copy.subtitle}
-        </p>
+          {copy.repoLink}
+          <span className="sr-only">: {project.name}</span>
+        </a>
+      </div>
 
-        <div
-          role="tablist"
-          aria-label={copy.filterLabel}
-          onKeyDown={handleTabKeyDown}
-          className="mt-6 inline-flex w-fit flex-wrap items-center justify-center gap-0.5 rounded-xl border border-line bg-[var(--glass-tint)] p-1"
-        >
-          {FILTER_OPTIONS.map((option) => {
-            const isSelected = filter === option;
-            return (
-              <button
-                key={option}
-                id={tabIdFor(option)}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls="gallery-tabpanel"
-                tabIndex={isSelected ? 0 : -1}
-                onClick={() => handleSelectFilter(option)}
-                className={`min-h-8 rounded-lg px-3.5 text-[13px] font-medium transition-[background-color,color,box-shadow,border-color] duration-150 sm:text-sm ${
-                  isSelected
-                    ? "border border-line bg-[var(--glass-elevated)] font-semibold text-foreground shadow-xs"
-                    : "border border-transparent text-foreground-muted hover:text-foreground"
-                }`}
-              >
-                {copy.filters[option]}
-              </button>
-            );
-          })}
+      <SectionMascot variant={mascots[project.id]} stand="floor" />
+    </article>
+  );
+});
+
+export default function ProjectShowcase({ projects }: { projects: Project[] }) {
+  const locale = useLocale();
+  const copy = uiCopy[locale].projects;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLOListElement>(null);
+  const [front, setFront] = useState(0);
+  const goTo = useGallery({ track: trackRef, row: rowRef, onFront: setFront });
+
+  const step = useCallback(
+    (delta: number) => {
+      const next = front + delta;
+      if (next >= 0 && next < projects.length) goTo(next);
+    },
+    [front, goTo, projects.length],
+  );
+
+  return (
+    <>
+      <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
+        {/* Centred, unlike the other sections: heading, front card and controls share one centre line. */}
+        <div className="relative text-center">
+          <ProjectOrnaments />
+          <h2
+            id="projects-heading"
+            className="font-display text-[32px] font-bold leading-tight tracking-[-0.025em] text-foreground sm:text-[46px]"
+          >
+            {copy.heading}
+          </h2>
+          <p className="mx-auto mt-3 max-w-[52ch] text-[15px] leading-relaxed text-balance text-foreground-muted sm:max-w-[min(52ch,60%)] sm:text-base">
+            {copy.subtitle}
+          </p>
         </div>
       </div>
 
       <div
-        id="gallery-tabpanel"
-        role="tabpanel"
-        aria-labelledby={tabIdFor(filter)}
-        className="mt-8"
+        ref={trackRef}
+        data-gallery=""
+        role="group"
+        aria-label={copy.galleryLabel}
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          step(event.key === "ArrowRight" ? 1 : -1);
+        }}
       >
-        {total === 0 ? (
-          <div
-            data-empty-filter-state
-            className="liquid-glass flex flex-col items-center justify-center gap-3 rounded-3xl p-8 text-center"
-          >
-            <p className="text-base font-semibold text-foreground">{copy.emptyTitle}</p>
-            <p className="text-sm text-foreground-muted">{copy.emptyBody}</p>
-            <button
-              type="button"
-              onClick={() => handleSelectFilter("All")}
-              className="mt-1 inline-flex min-h-10 items-center justify-center rounded-xl bg-cta px-5 text-sm font-semibold text-cta-ink transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-[var(--cta-solid-hover)]"
-            >
-              {copy.showAll}
-            </button>
-          </div>
-        ) : (
-          <div className="mx-auto max-w-[1140px]">
-            {/* Left Arrow + Horizontal 3D Rotating Carousel Stage + Right Arrow */}
-            <div className="relative flex items-center gap-2 sm:gap-4 lg:gap-6">
-              <Magnetic className="relative z-40 hidden shrink-0 sm:inline-flex" strength={0.28}>
-                <button
-                  type="button"
-                  data-gallery-prev
-                  onClick={handlePrev}
-                  disabled={total <= 1}
-                  aria-label={copy.prev}
-                  className="liquid-glass-control flex h-12 w-12 items-center justify-center rounded-full text-foreground disabled:cursor-not-allowed disabled:opacity-35"
-                >
-                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </Magnetic>
-
-              <div
-                data-gallery-track
-                data-carousel-stage
-                onTouchStart={handleTouchStart}
-                onTouchEnd={handleTouchEnd}
-                className="relative min-w-0 flex-1 overflow-x-clip py-4 sm:px-6 lg:px-12"
+        <div data-gallery-stage="">
+          <ol ref={rowRef} data-gallery-row="">
+            {projects.map((project, index) => (
+              <li
+                key={project.id}
+                data-gallery-item=""
+                data-front={index === front}
+                onClick={index === front ? undefined : () => goTo(index)}
+                onFocus={(event) => {
+                  if (index !== front && event.target.matches(":focus-visible")) goTo(index);
+                }}
               >
-                <div className="mx-auto grid max-w-[840px] grid-cols-1">
-                  {filtered.map((project, index) => {
-                    const offset = getCircularOffset(index, safeIndex, total);
-                    const isActive = offset === 0;
-                    const isLeft = offset === -1;
-                    const isRight = offset === 1;
-                    const isFlank = isLeft || isRight;
-                    const name = shortName(project);
-                    const localized = projectTranslations[locale][project.id];
+                <ProjectCard project={project} />
+              </li>
+            ))}
+          </ol>
 
-                    let transform: string;
-                    let opacity: number;
-                    let zIndex: number;
-
-                    if (isActive) {
-                      transform = "translate3d(0%, 0, 0) scale(1) rotateY(0deg)";
-                      opacity = 1;
-                      zIndex = 30;
-                    } else if (isLeft) {
-                      transform = "translate3d(-14%, 0, 0) scale(0.88) rotateY(10deg)";
-                      opacity = 0.68;
-                      zIndex = 20;
-                    } else if (isRight) {
-                      transform = "translate3d(14%, 0, 0) scale(0.88) rotateY(-10deg)";
-                      opacity = 0.68;
-                      zIndex = 20;
-                    } else {
-                      transform = "translate3d(0%, 0, 0) scale(0.76) rotateY(0deg)";
-                      opacity = 0.14;
-                      zIndex = 10;
-                    }
-
-                    return (
-                      <article
-                        key={project.id}
-                        data-carousel-card=""
-                        data-project-card={project.id}
-                        data-carousel-offset={offset}
-                        data-active={isActive}
-                        aria-hidden={!isActive}
-                        onClick={isFlank ? () => rotateTo(index) : undefined}
-                        style={{
-                          transform,
-                          opacity,
-                          zIndex,
-                        }}
-                        className={`liquid-glass-elevated col-start-1 row-start-1 rounded-[26px] p-5 sm:p-8 lg:p-9 ${
-                          isActive
-                            ? "pointer-events-auto"
-                            : isFlank
-                              ? "cursor-pointer select-none hover:border-[var(--border-strong)]"
-                              : "pointer-events-none select-none"
-                        }`}
-                      >
-                        <div
-                          data-carousel-body=""
-                          className={`grid items-center gap-6 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:gap-8 ${
-                            isActive
-                              ? "translate-y-0 opacity-100"
-                              : "pointer-events-none translate-y-1 opacity-0"
-                          }`}
-                        >
-                          <div className="flex min-h-[240px] flex-col justify-center overflow-hidden rounded-2xl border border-line bg-[var(--glass-tint)] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[300px]">
-                            <ProjectPreview
-                              projectId={project.id}
-                              kind={`${localized.kind} · ${copy.filters[project.category]}`}
-                              animateFlow={isActive}
-                              stacked
-                            />
-                          </div>
-
-                          <div className="min-w-0 text-left">
-                            <h3 className="font-display text-[24px] font-bold leading-snug tracking-[-0.015em] text-foreground sm:text-[30px]">
-                              {name}
-                            </h3>
-                            <p className="mt-3 text-[15px] leading-relaxed text-foreground-muted sm:text-base">
-                              {localized.scope}
-                            </p>
-                            <p className="mt-2.5 text-[14px] font-medium leading-relaxed text-foreground sm:text-[15px]">
-                              {localized.impact}
-                            </p>
-                            <p className="mt-4 border-t border-line pt-4 text-[13px] font-medium text-foreground-secondary sm:text-sm">
-                              {project.tech.join(" · ")}
-                            </p>
-                            <a
-                              href={project.repo}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              id={`project-repo-${project.id}`}
-                              tabIndex={isActive ? undefined : -1}
-                              onClick={(event) => event.stopPropagation()}
-                              className="group mt-5 inline-block text-[14px] font-semibold text-accent underline decoration-line-strong underline-offset-4 transition-opacity duration-150 hover:opacity-80 sm:text-[15px]"
-                            >
-                              <span>{copy.viewRepo(name)}</span>
-                              <ArrowUpRight
-                                className="ml-1 inline-block h-4 w-4 align-text-bottom transition-transform duration-150 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                                aria-hidden="true"
-                              />
-                            </a>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
+          <div data-gallery-controls="">
+            <div className="relative flex items-center gap-2">
+              <button
+                type="button"
+                aria-label={copy.previous}
+                aria-disabled={front === 0}
+                onClick={() => step(-1)}
+                className="liquid-glass-control flex h-11 w-11 items-center justify-center rounded-full text-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <div data-gallery-dots="" className="flex items-center">
+                {projects.map((project, index) => (
+                  <button
+                    key={project.id}
+                    type="button"
+                    aria-label={copy.showProject(project.name)}
+                    aria-current={index === front ? "true" : undefined}
+                    onClick={() => goTo(index)}
+                    className="group/dot relative flex h-11 w-11 items-center justify-center"
+                  >
+                    <span className="h-2 w-2 rounded-full bg-foreground-muted/60 transition-colors duration-150 group-hover/dot:bg-foreground" />
+                    <span
+                      data-gallery-mark=""
+                      className="absolute left-1.5 top-[18px] h-2 w-8 rounded-full bg-accent"
+                    />
+                  </button>
+                ))}
               </div>
-
-              <Magnetic className="relative z-40 hidden shrink-0 sm:inline-flex" strength={0.28}>
-                <button
-                  type="button"
-                  data-gallery-next
-                  onClick={handleNext}
-                  disabled={total <= 1}
-                  aria-label={copy.next}
-                  className="liquid-glass-control flex h-12 w-12 items-center justify-center rounded-full text-foreground disabled:cursor-not-allowed disabled:opacity-35"
-                >
-                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </Magnetic>
-            </div>
-
-            {/* Compact Centered Controls: Rounded Progress Dots + Pause/Play + Counter */}
-            <div className="mx-auto mt-6 flex max-w-[840px] flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={handlePrev}
-                disabled={total <= 1}
-                aria-label={copy.prev}
-                className="liquid-glass-control flex h-9 w-9 items-center justify-center rounded-full text-foreground disabled:cursor-not-allowed disabled:opacity-35 sm:hidden"
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              </button>
-
-              {total > 1 && (
-                <div className="flex items-center gap-2 rounded-full border border-line bg-[var(--glass-tint)] px-3.5 py-2.5">
-                  {filtered.map((project, index) => {
-                    const isCurrent = index === safeIndex;
-                    const label = projectTranslations[locale][project.id].tabLabel;
-
-                    return (
-                      <button
-                        key={project.id}
-                        type="button"
-                        onClick={() => rotateTo(index)}
-                        aria-label={copy.showProject(label)}
-                        aria-current={isCurrent ? "true" : undefined}
-                        className={`relative block h-2 overflow-hidden rounded-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          isCurrent
-                            ? "w-9 bg-line-strong/60"
-                            : "w-2 bg-foreground-muted/35 hover:bg-foreground-muted/70"
-                        }`}
-                      >
-                        {isCurrent && (
-                          <span
-                            ref={progressBarRef}
-                            data-deck-progress=""
-                            style={{ transform: "scaleX(0)" }}
-                            className="block h-full w-full origin-left rounded-full bg-accent will-change-transform"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {total > 1 && (
-                <button
-                  type="button"
-                  data-gallery-autoplay
-                  onClick={() => setUserPaused((paused) => !paused)}
-                  aria-pressed={userPaused}
-                  aria-label={userPaused ? copy.resumeAria : copy.pauseAria}
-                  className="liquid-glass-control flex h-9 w-9 items-center justify-center rounded-full text-foreground"
-                >
-                  {userPaused ? (
-                    <Play className="h-3.5 w-3.5 translate-x-[0.5px]" aria-hidden="true" />
-                  ) : (
-                    <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                </button>
-              )}
-
-              <p
-                data-gallery-counter
-                className="min-w-[3ch] text-center text-[13px] font-semibold text-foreground-muted"
-              >
-                {safeIndex + 1} / {total}
-              </p>
-
-              <button
-                type="button"
-                onClick={handleNext}
-                disabled={total <= 1}
                 aria-label={copy.next}
-                className="liquid-glass-control flex h-9 w-9 items-center justify-center rounded-full text-foreground disabled:cursor-not-allowed disabled:opacity-35 sm:hidden"
+                aria-disabled={front === projects.length - 1}
+                onClick={() => step(1)}
+                className="liquid-glass-control flex h-11 w-11 items-center justify-center rounded-full text-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
               >
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
+              <p data-gallery-count="" className="text-[13px] font-semibold text-foreground-muted">
+                {front + 1} / {projects.length}
+              </p>
             </div>
           </div>
-        )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

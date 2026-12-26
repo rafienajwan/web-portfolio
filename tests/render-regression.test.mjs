@@ -15,6 +15,7 @@ const experienceSectionSource = path.resolve("src/components/ExperienceAndAchiev
 const contactSource = path.resolve("src/components/Contact.tsx");
 const projectCardSource = path.resolve("src/components/ProjectShowcase.tsx");
 const projectPreviewSource = path.resolve("src/components/ProjectPreview.tsx");
+const gallerySource = path.resolve("src/lib/useGallery.ts");
 
 function getMarkedList(html, tagName, marker) {
   const openingTagPattern = new RegExp(
@@ -208,16 +209,16 @@ test("the page follows the modern Petal Arc + Liquid Glass composition order", a
     "<PetalArcBackdrop",
     "<Navbar",
     "<Hero",
-    "<About",
-    "<ExperienceAndAchievements",
     "<FeaturedProjects",
+    "<ExperienceAndAchievements",
+    "<About",
     "<Contact",
   ];
   const positions = markers.map((marker) => source.indexOf(marker));
 
   assert.ok(
     positions.every((position) => position >= 0),
-    "Expected PetalArcBackdrop, Navbar, Hero, About, Experience, Projects, and Contact.",
+    "Expected PetalArcBackdrop, Navbar, Hero, Projects, Experience, About, and Contact.",
   );
   assert.deepEqual(
     positions,
@@ -347,7 +348,8 @@ test("navigation preserves theme & language switchers, backdrop z-order, drawer 
   const source = await readFile(navbarSource, "utf8");
   const hrefs = [...source.matchAll(/\{ href: "(#[^"]+)", label:/g)].map((m) => m[1]);
 
-  assert.deepEqual(hrefs, ["#about", "#experience", "#projects", "#contact"]);
+  assert.deepEqual(hrefs, ["#projects", "#experience", "#about", "#contact"]);
+  assert.match(source, /surface-panel fixed!/, "Drawer must stay fixed: .surface-panel sets position: relative.");
   assert.match(source, /data-theme-switcher/, "Expected segmented Light | Dark switcher in header.");
   assert.match(source, /data-locale-switcher/, "Expected segmented EN | ID language switcher in header.");
   assert.match(source, /useSyncExternalStore/, "Theme switcher must sync without 1-frame flash.");
@@ -373,7 +375,7 @@ test("work experience lists all 5 roles in reverse chronological order with upda
 
   assert.deepEqual(
     entries.map((e) => getAttribute(e.openingTag, "data-experience-entry")),
-    ["kerjabaik", "blacknova", "kamar-pelajar", "flyhigh", "bangkit"],
+    ["kerjabaik", "blacknova", "flyhigh", "kamar-pelajar", "bangkit"],
   );
 
   for (const expectedText of [
@@ -382,11 +384,12 @@ test("work experience lists all 5 roles in reverse chronological order with upda
     "BlackNovaAI Solutions · Contract",
     "October 2026 - Present",
     "Medini CRM",
-    "20 modules",
+    "23 modules",
     "WhatsApp booking",
-    "17 high-risk security findings",
-    "2,200\\+ automated tests",
-    "Kamar Pelajar",
+    "27 security findings, 8 of them critical or high",
+    "10,000\\+ automated tests",
+    "Kamar Pelajar · Internship",
+    "January 2025 - March 2025",
     "FlyHigh Sinergi Indonesia",
     "Bangkit Academy",
   ]) {
@@ -404,7 +407,7 @@ test("credentials follow the CV cleanly", async () => {
   );
 });
 
-test("selected projects render as an auto-rotating horizontal 3D carousel with flanking arrows and pause controls", async () => {
+test("all four projects stay on the page, each with real captures or its system outline", async () => {
   const [html, showcaseSrc, previewSrc] = await Promise.all([
     readHomepage(),
     readFile(projectCardSource, "utf8"),
@@ -412,28 +415,59 @@ test("selected projects render as an auto-rotating horizontal 3D carousel with f
   ]);
 
   const cards = getMarkedElements(html, "article", "data-project-card");
-  const previews = getMarkedElements(html, "div", "data-project-preview");
 
-  assert.equal(cards.length, 4, "Expected all 4 featured project slides in horizontal carousel.");
-  assert.equal(previews.length, 5, "Expected one system outline in Hero plus four in carousel.");
+  assert.match(html, /data-luxury-laptop-3d/, "Expected 3D live-coding luxury laptop in Hero.");
+  assert.deepEqual(
+    cards.map((card) => getAttribute(card.openingTag, "data-project-card")),
+    ["medic", "orchestrator", "bitewise", "floou"],
+  );
   for (const card of cards) {
-    const cardPreviews = getMarkedElements(card.content, "div", "data-project-preview");
-    assert.equal(cardPreviews.length, 1, "Expected one system outline inside each project slide.");
+    const outlines = getMarkedElements(card.content, "div", "data-project-preview").length;
+    const captures = getMarkedElements(card.content, "div", "data-project-media-stage").length;
+    assert.equal(outlines + captures, 1, "Expected either captures or one system outline per project.");
+    assert.match(card.content, /href="https:\/\/github\.com\/rafienajwan\//, "Expected a code link per project.");
+    assert.doesNotMatch(card.openingTag, /aria-hidden/, "Every project must be readable, not hidden.");
   }
-  assert.match(html, /data-gallery-track/, "Expected project carousel track.");
-  assert.match(html, /data-carousel-stage/, "Expected horizontal 3D rotating carousel stage.");
-  assert.match(html, /data-gallery-autoplay/, "Expected Pause/Resume auto-rotation control.");
-  assert.match(html, /data-gallery-prev/, "Expected flanking Previous arrow control.");
-  assert.match(html, /data-gallery-next/, "Expected flanking Next arrow control.");
-  assert.match(html, /role="tablist"/, "Expected category segmented filter tablist.");
-  assert.match(showcaseSrc, /ArrowLeft[\s\S]*ArrowRight/, "Expected keyboard Left/Right navigation.");
-  assert.match(showcaseSrc, /prefers-reduced-motion/, "Auto-rotation must honor reduced motion.");
-  assert.match(showcaseSrc, /IntersectionObserver/, "Auto-rotation must pause when offscreen.");
-  assert.match(showcaseSrc, /aspect-\[16\/10\]/, "Expected centered 16:10 framed preview stage.");
-  assert.match(showcaseSrc, /stopPropagation/, "Repo link must stop event propagation.");
-  assert.match(showcaseSrc, /role="tabpanel"/, "Expected accessible tabpanel wired to category filter tabs.");
+  assert.doesNotMatch(showcaseSrc, /setInterval|requestAnimationFrame|autoplay/i, "Projects must not rotate by themselves.");
   assert.match(previewSrc, /outline\.note/, "Expected outline.note rendered visibly to match aria-label.");
   assert.doesNotMatch(previewSrc, /whitespace-nowrap/, "Mobile preview labels must not overflow.");
+});
+
+test("the project gallery moves only when the visitor does, and falls back to a plain list", async () => {
+  const [html, css, gallery] = await Promise.all([
+    readHomepage(),
+    readFile(globalsCssSource, "utf8"),
+    readFile(gallerySource, "utf8"),
+  ]);
+
+  assert.doesNotMatch(gallery, /setInterval|setTimeout|autoplay/i, "The gallery must not move on a timer.");
+  assert.doesNotMatch(gallery, /preventDefault|addEventListener\("(?:wheel|touchmove)"/, "The browser keeps its own scrolling.");
+  assert.match(html, /dataset\.js=/, "Expected the head script that marks JavaScript as available.");
+  assert.match(css, /html\[data-js\] \[data-gallery-stage\] \{\s*position: sticky/, "The held stage needs JavaScript.");
+  assert.match(css, /scroll-snap-align: center/, "Swiped cards must rest in the middle.");
+  assert.match(
+    css,
+    /padding: [\d.]+rem calc\(\(100% - var\(--gallery-item\)\) \/ 2\) [\d.]+rem;/,
+    "Equal space on both sides lets the first and last card rest in the middle too.",
+  );
+  assert.match(gallery, /still \? Math\.round\(goal\(\)\)/, "The held card must settle in the middle.");
+  for (const block of css.split("@media").filter((part) => part.includes("html[data-js] [data-gallery-row]"))) {
+    assert.match(block, /^ \(prefers-reduced-motion: no-preference\)/, "Reduced motion must get the plain list.");
+  }
+});
+
+test("stickers and pen marks answer the visitor instead of looping", async () => {
+  const [html, css] = await Promise.all([readHomepage(), readFile(globalsCssSource, "utf8")]);
+
+  for (const sticker of ["laptop", "parcel", "container", "bowl", "sprout", "booking", "letter"]) {
+    assert.match(html, new RegExp(`data-section-mascot="${sticker}"`), `Expected the ${sticker} sticker.`);
+  }
+  const loops = [...css.matchAll(/animation:\s*([a-z-]+)[^;]*\binfinite\b/g)].map((match) => match[1]);
+  assert.deepEqual(
+    [...new Set(loops)].sort(),
+    ["code-cursor-blink", "code-line-type"],
+    "Only the hero laptop's screen may loop.",
+  );
 });
 
 test("footer landmark sits outside main and Reveal avoids near-fold flashes", async () => {

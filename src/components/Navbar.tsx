@@ -40,7 +40,7 @@ function setDocumentTheme(nextTheme: ThemeMode) {
   window.dispatchEvent(new Event(THEME_EVENT));
 }
 
-const sectionIds = ["about", "experience", "projects", "contact"] as const;
+const sectionIds = ["projects", "experience", "about", "contact"] as const;
 
 const focusableSelector = [
   "a[href]",
@@ -69,9 +69,9 @@ export default function Navbar() {
   );
 
   const navLinks = [
-    { href: "#about", label: copy.focus },
-    { href: "#experience", label: copy.experience },
     { href: "#projects", label: copy.projects },
+    { href: "#experience", label: copy.experience },
+    { href: "#about", label: copy.focus },
     { href: "#contact", label: copy.contact },
   ];
 
@@ -273,7 +273,7 @@ export default function Navbar() {
           <a
             ref={logoRef}
             href="#hero"
-            className="font-display text-xl font-bold tracking-[-0.02em] text-foreground transition-colors duration-150 hover:text-accent"
+            className="inline-flex min-h-11 items-center font-display text-xl font-bold tracking-[-0.02em] text-foreground transition-colors duration-150 hover:text-accent"
             aria-label={copy.backToTop}
           >
             Anjas
@@ -288,7 +288,7 @@ export default function Navbar() {
                     key={link.href}
                     href={link.href}
                     aria-current={isCurrent ? "location" : undefined}
-                    className={`relative py-1 text-sm font-medium transition-colors duration-150 ${
+                    className={`relative inline-flex min-h-11 items-center text-sm font-medium transition-colors duration-150 ${
                       isCurrent
                         ? "text-foreground"
                         : "text-foreground-secondary hover:text-accent"
@@ -297,7 +297,7 @@ export default function Navbar() {
                     {link.label}
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left rounded-full bg-accent transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      className={`absolute inset-x-0 bottom-1.5 h-[2px] origin-left rounded-full bg-accent transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isCurrent ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
                       }`}
                     />
@@ -333,7 +333,7 @@ export default function Navbar() {
                       aria-checked={active}
                       tabIndex={active ? 0 : -1}
                       onClick={() => setDocumentLocale(code)}
-                      className={`relative z-10 min-h-8 rounded-lg px-2.5 text-[13px] transition-colors duration-150 ${
+                      className={`relative z-10 min-h-8 rounded-lg px-2.5 text-[13px] pointer-coarse:min-h-11 pointer-coarse:min-w-11 transition-colors duration-150 ${
                         active
                           ? "font-semibold text-foreground"
                           : "font-medium text-foreground-muted hover:text-foreground"
@@ -371,7 +371,7 @@ export default function Navbar() {
                       aria-checked={active}
                       tabIndex={active ? 0 : -1}
                       onClick={() => setDocumentTheme(mode)}
-                      className={`relative z-10 min-h-8 rounded-lg px-3 text-sm transition-colors duration-150 ${
+                      className={`relative z-10 min-h-8 rounded-lg px-3 text-sm pointer-coarse:min-h-11 transition-colors duration-150 ${
                         active
                           ? "font-semibold text-foreground"
                           : "font-medium text-foreground-muted hover:text-foreground"
@@ -388,7 +388,7 @@ export default function Navbar() {
           <button
             ref={toggleRef}
             type="button"
-            className="liquid-glass-control flex h-10 w-10 items-center justify-center rounded-xl text-foreground md:hidden"
+            className="liquid-glass-control flex h-11 w-11 items-center justify-center rounded-xl text-foreground md:hidden"
             onClick={toggleMobileMenu}
             aria-label={mobileOpen ? copy.closeMenu : copy.openMenu}
             aria-expanded={mobileOpen}
@@ -433,7 +433,7 @@ export default function Navbar() {
             aria-modal="true"
             aria-labelledby="mobile-menu-title"
             tabIndex={-1}
-            className="surface-panel fixed bottom-0 right-0 top-0 z-[60] flex w-[min(82vw,300px)] flex-col overflow-y-auto rounded-none border-l border-line md:hidden"
+            className="surface-panel fixed! bottom-0 right-0 top-0 z-[60] flex w-[min(82vw,300px)] flex-col overflow-y-auto rounded-none border-l border-line md:hidden"
           >
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
               <span id="mobile-menu-title" className="font-display text-xl font-bold text-foreground">
@@ -443,7 +443,7 @@ export default function Navbar() {
                 data-menu-initial-focus
                 type="button"
                 onClick={() => closeMobileMenu()}
-                className="liquid-glass-control flex h-9 w-9 items-center justify-center rounded-lg text-foreground"
+                className="liquid-glass-control flex h-11 w-11 items-center justify-center rounded-xl text-foreground"
                 aria-label={copy.closeMenu}
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -498,7 +498,7 @@ export default function Navbar() {
                       aria-checked={active}
                       tabIndex={active ? 0 : -1}
                       onClick={() => setDocumentLocale(code)}
-                      className={`min-h-9 flex-1 rounded-lg text-[13px] font-medium transition-[background-color,color] duration-150 ${
+                      className={`min-h-11 flex-1 rounded-lg text-[13px] font-medium transition-[background-color,color] duration-150 ${
                         active
                           ? "bg-[var(--glass-elevated)] font-semibold text-foreground"
                           : "text-foreground-muted hover:text-foreground"
@@ -527,7 +527,7 @@ export default function Navbar() {
                       aria-checked={active}
                       tabIndex={active ? 0 : -1}
                       onClick={() => setDocumentTheme(mode)}
-                      className={`min-h-9 flex-1 rounded-lg text-[13px] font-medium transition-[background-color,color] duration-150 ${
+                      className={`min-h-11 flex-1 rounded-lg text-[13px] font-medium transition-[background-color,color] duration-150 ${
                         active
                           ? "bg-[var(--glass-elevated)] font-semibold text-foreground"
                           : "text-foreground-muted hover:text-foreground"
