@@ -1,6 +1,6 @@
-# Web Portfolio — Discord-Inspired Dual-Theme, 3D Live-Coding Laptop & Project Stickers
+# Web Portfolio: Dual Theme, 3D Live-Coding Laptop and Project Stickers
 
-Adapted from the Discord Style Reference (`https://styles.refero.design/style/faec4b0c-cf93-4150-97de-0a8e7eed1840`), tailored for Rafie Najwan Anjasmara (Anjas) with **Light Mode default + Dark Mode toggle**, a **CSS 3D Luxury Laptop** displaying a **live coding animation** that closes its lid as you scroll down, and **hand-drawn project stickers and pen marks** standing on each section's edge.
+The portfolio of Rafie Najwan Anjasmara (Anjas): **Light Mode default + Dark Mode toggle**, a **CSS 3D Luxury Laptop** with a **live coding animation** that closes its lid as you scroll down, a photo with a **light that circles its frame**, a **ring of projects that turns by itself**, and **hand-drawn project stickers and pen marks** standing on each section's edge.
 
 **Default Theme:** Light (`#F5F6FC` bright airy canvas) + Full Cosmic Dark Mode (`#0E0F2D`)  
 **Liveliness Dial:** `ENERGY 3 / RHYTHM 3 / MOTION 3`
@@ -23,7 +23,7 @@ Adapted from the Discord Style Reference (`https://styles.refero.design/style/fa
 ### Dark Mode (Cosmic Toggle)
 | Token | Hex | Role |
 |---|---|---|
-| `--bg-canvas` | `#0E0F2D` | Deep Discord cosmic indigo-navy full-bleed environment |
+| `--bg-canvas` | `#0E0F2D` | Deep cosmic indigo-navy full-bleed environment |
 | `--surface-card` | `#171A3C` | Cosmic section cards (`24px` radius) |
 | `--surface-chrome` | `#23272A` | Embedded dark UI chrome & app surfaces (`#2C2F33` inner) |
 | `--fg-primary` | `#FFFFFF` | Snow white display headlines |
@@ -37,22 +37,24 @@ Adapted from the Discord Style Reference (`https://styles.refero.design/style/fa
 
 ---
 
-## 2. Hero Centerpiece: 3D Luxury Laptop (Live Coding + Scroll-to-Close)
+## 2. Hero Centerpiece: 3D Luxury Laptop (Live Coding, Shuts as You Pass)
 
-- **Built with pure hardware-accelerated CSS 3D** (`perspective: 1400px`, `transform-style: preserve-3d`, zero Three.js bundle bloat).
-- **Theme-matched chassis:** Space Silver anodized aluminum in Light Mode; Midnight Obsidian aluminum in Dark Mode.
-- **Live Coding Screen Animation:** Displays a real-time typing code editor (NestJS/Go/TypeScript snippets with syntax highlighting, blinking cursor, and live `"✓ 10,000+ tests passed"` terminal bar).
-- **Scroll-Linked Lid Closing:**
-  - `0% scroll`: Lid open at `108°`, screen glowing & typing code live.
-  - `0% -> 100% scroll`: Hinge smoothly rotates shut (`rotateX`) per scroll pixel; screen dims cleanly onto the keyboard deck.
-  - `100% scroll`: Sleek closed luxury laptop monolith with Blurple rim sheen.
-  - `prefers-reduced-motion: reduce`: Static open laptop with completed code snippet.
+- **CSS 3D from flat layers:** base, keyboard deck, the two sides of the lid, and a shade over the screen share one `perspective: 1350px`. Nothing is nested in 3D, so a phone has little to work out.
+- **Midnight Obsidian aluminum** in both themes.
+- **Live Coding Screen Animation:** Displays a real-time typing code editor (NestJS/TypeScript snippet with syntax highlighting, blinking cursor, and a terminal bar).
+- **Typing never repaints:** each line lies under a cover in the screen's own colour that slides away. While the laptop moves or is shut, the typing stands still and is painted into the lid. It goes on from the same place.
+- **It really shuts.** The laptop swings round while its lid folds down, and the view rises from just below the screen to above the lid. At the end the visitor looks down on a shut laptop: the cover on top, the edge of the base in front, no screen in sight.
+- **Shut and opened in view:**
+  - On phones and tablets each turn plays by itself, because there the page scrolls ahead of the scripts. Scrolling down shuts it low in the window, scrolling up opens it once all of it is below the header. The two points are separate, a trembling finger changes nothing, and Safari's toolbar does not move them. A fast scroll gets a quicker turn, 0.38 to 0.95 seconds.
+  - With a mouse or trackpad the turn follows the scroll. It is shut well before it reaches the header.
+  - At the top of the page it always stands open. After a fast flick past it, it is shut when the visitor comes back.
+- **`prefers-reduced-motion: reduce`:** Static open laptop with completed code snippet.
 
 ---
 
 ## 3. Project Stickers & Pen Marks
 
-One small family of die-cut laptop stickers replaces the earlier 3D-shaded mascots, and hand-drawn pen marks replace the glitter stars.
+One small family of die-cut laptop stickers and a handful of hand-drawn pen marks.
 
 - **Same hand throughout:** 3px ink outline (`#1C2032`), white die-cut edge, flat palette colour printed slightly off the line, the same two-dot face and the same two feet. No gradients, gloss or glow. One drawing serves both themes.
 - **Every sticker is an object from real work**, standing on an edge of what it belongs to and never over text. Project stickers stand on the floor of their gallery card, the others on top of their section card:
@@ -64,19 +66,44 @@ One small family of die-cut laptop stickers replaces the earlier 3D-shaded masco
   6. **Core focus:** a small laptop, a relative of the hero laptop.
   7. **Contact:** a letter in its envelope.
 - **Pen marks** (leaf, plus, pulse, tick, cursor, star) sit beside the Projects heading, around the portrait and between the items of the tool ribbon.
-- **Motion answers the visitor, then settles:** stickers climb up when scrolled into view, watch the pointer, and do one short trick on hover, tap or focus. Pen marks sway with the scroll and step away from the pointer. Nothing here loops; the hero laptop's screen is the only loop on the page.
+- **Motion answers the visitor, then settles:** stickers climb up when scrolled into view, watch the pointer, and do one short trick on hover, tap or focus. A trick waits until the page and the cards stand still. Pen marks sway with the scroll and step away from the pointer. Nothing here loops.
 - **`prefers-reduced-motion: reduce`:** every sticker stands still in its finished pose.
 
 ---
 
-## 4. Project Gallery
+## 4. Photo Frame
 
-The four projects share one horizontal 3D gallery: one card in front, the next one tilted and peeking in from the side.
+A thin ring of light in the site's indigo, pink and teal turns slowly around the photo, one round in 9 seconds. It is one painted disc behind the photo that rotates as a whole; the photo itself stays still. It stops when the photo is out of sight, and it stands still for visitors who prefer reduced motion.
 
-- **The visitor moves it, never a timer.** From 1024px wide and 620px tall the section is held below the header, and the page scroll glides the cards for about two screens. Scrolling back reverses it. Smaller windows get a native swipe row with snapping. Arrows, dots, the left and right keys and keyboard focus go to the same positions.
-- **Each project rests in the exact middle.** The path eases between rests, and a card follows the scroll slightly even while it rests, so the page never feels stuck. When the scrolling stops, the nearest card settles in the middle. On phones every card snaps to the middle, the first and last too, with the same sliver of a neighbour on each side.
-- **One centre line.** This is the only section with a centred heading: heading, front card and dots share the middle. The counter hangs beside the arrows so it cannot push the dots off centre. On larger screens the card and its controls are centred together below the header.
+---
+
+## 5. Project Gallery
+
+The four projects stand on one 3D ring: one card in front, a neighbour tilted and peeking in on each side.
+
+- **It turns by itself.** After 5 seconds without the visitor doing anything here, the next card glides in. After the last comes the first, in the same direction, so nothing rewinds.
+- **The visitor comes first.** It waits while a finger, a moving pointer or keyboard focus is on it, and for 5 quiet seconds after any scroll, swipe or click. It only runs while at least half of it is on screen and the tab is open. A pause button beside the arrows stops it for good.
+- **The page never scrolls by itself.** The ring's position is the sum of two things: whole cards from the timer, arrows, dots, keys and swipes, and what the page scroll adds. They only add up, so both work at the same time without a jump.
+- **On larger screens the page scroll turns the ring too.** From 1024px wide and 620px tall the section is held below the header for about two screens. Smaller windows are not held; there the ring turns with a sideways swipe, and the browser keeps up-and-down scrolling.
+- **Each project rests in the exact middle,** with the same sliver of a neighbour on each side. When the page scroll stops between two cards, the nearest one settles.
+- **One centre line.** This is the only section with a centred heading: heading, front card and dots share the middle. The pause button and the counter hang beside the arrows so they cannot push the dots off centre. On larger screens the card and its controls are centred together below the header.
 - **Air around the card.** About two thirds of the window on larger screens: 960px at 1440. On a 390x844 phone the card and its controls fit on one screen.
 - **Pictures are large.** Several captures share one screen and switch with the thumbnails below it. Terminal captures are never shown narrower than 516px on desktop or 336px on a 390px phone.
-- **Smoothness:** only `transform` and `opacity` move. The cards follow the page scroll like a damped spring, so mouse-wheel notches become one glide; on phones the browser moves them exactly with the finger. Nothing re-renders per frame, and nothing runs while the visitor is still.
-- **`prefers-reduced-motion: reduce` or no JavaScript:** a plain list of all four projects, in order.
+- **`prefers-reduced-motion: reduce` or no JavaScript:** a plain list of all four projects, in order, without a timer.
+
+---
+
+## 6. Keeping Motion Smooth on Phones
+
+- **Only `transform` and `opacity` move.** Anything that loops or glides is handed to the browser whole, so it keeps running while the page is busy. This also holds for browsers without scroll-driven animations, such as Safari 18.
+- **One frame loop for the whole page** (`src/lib/frames.ts`). It reads the scroll position once per frame for every part. Sizes and places are measured when the page changes size, never while it scrolls.
+- **Out of sight means stopped.** Parts off screen are skipped and their loops are paused.
+- **One thing at a time.** While the laptop turns on a phone, pen marks and the progress line rest and then catch up. Project pictures are decoded only while the page stands still.
+- **No layer without need.** Sections and headings give theirs back once they have arrived, and the background keeps its size when Safari's toolbar slides away.
+- **Phones get lighter surfaces:** a solid header instead of blurred glass, and a still background on one layer.
+
+---
+
+## 7. Going Live
+
+`vercel.json` lets `main` go live only when its newest commit is a merged pull request: `Merge pull request #N ...`, or a squash title that ends in `(#N)`. Any other commit on `main` is skipped. Every other branch gets a preview.

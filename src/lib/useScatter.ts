@@ -1,7 +1,9 @@
 import { useEffect, type RefObject } from "react";
+import { addPart, follow } from "./frames";
 
 const REACH = 150;
 const MAX_PUSH = 12;
+const LAG_MS = 90;
 
 /**
  * Moves every [data-doodle] inside `ref`: it sways with the page scroll and steps away from the pointer.
@@ -13,64 +15,67 @@ export function useScatter(ref: RefObject<HTMLElement | null>) {
     const root = ref.current;
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const doodles = Array.from(root.querySelectorAll<HTMLElement>("[data-doodle]"));
-    let frame = 0;
-    let pointerX = Number.NEGATIVE_INFINITY;
-    let pointerY = Number.NEGATIVE_INFINITY;
+    const doodles = Array.from(root.querySelectorAll<HTMLElement>("[data-doodle]"), (node) => ({
+      node,
+      turns: node.dataset.doodle === "turn",
+      // The middle of its resting place, on the page rather than in the window.
+      left: 0,
+      top: 0,
+      x: 0,
+      y: 0,
+      angle: Number.NaN,
+    }));
+    let pointer: { x: number; y: number } | null = null;
 
-    const draw = () => {
-      frame = 0;
-      const anchors = doodles.map((doodle) => doodle.parentElement?.getBoundingClientRect());
-      const scroll = window.scrollY;
-
-      doodles.forEach((doodle, index) => {
-        const anchor = anchors[index];
-        if (!anchor) return;
-        const dx = anchor.left + anchor.width / 2 - pointerX;
-        const dy = anchor.top + anchor.height / 2 - pointerY;
-        const distance = Math.hypot(dx, dy) || 1;
-        const pinned = doodle.dataset.doodle === "turn" || !Number.isFinite(distance);
-        const push = pinned ? 0 : Math.max(0, 1 - distance / REACH) * MAX_PUSH;
-        const x = push ? (dx / distance) * push : 0;
-        const y = push ? (dy / distance) * push : 0;
-        // The ring keeps turning; marks only sway, so a plus never ends up reading as a cross.
-        const turn =
-          doodle.dataset.doodle === "turn"
-            ? scroll * 0.07
-            : Math.sin(scroll * 0.009 + index) * 16 + push * 2;
-        doodle.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${turn.toFixed(1)}deg)`;
-      });
-    };
-
-    const queue = () => {
-      if (!frame) frame = window.requestAnimationFrame(draw);
-    };
-    const followPointer = (event: PointerEvent) => {
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-      queue();
-    };
-
-    const stop = () => {
-      window.removeEventListener("scroll", queue);
-      window.removeEventListener("pointermove", followPointer);
-      window.removeEventListener("pointerdown", followPointer);
-    };
-
-    const observer = new IntersectionObserver(([entry]) => {
-      stop();
-      if (!entry.isIntersecting) return;
-      window.addEventListener("scroll", queue, { passive: true });
-      window.addEventListener("pointermove", followPointer, { passive: true });
-      window.addEventListener("pointerdown", followPointer, { passive: true });
-      queue();
+    const part = addPart(root, {
+      measure: ({ scroll }) => {
+        doodles.forEach((doodle) => {
+          const box = doodle.node.parentElement?.getBoundingClientRect();
+          if (!box) return;
+          doodle.left = box.left + box.width / 2;
+          doodle.top = box.top + box.height / 2 + scroll;
+        });
+      },
+      draw: ({ scroll, elapsed, quiet }) => {
+        if (quiet) return false;
+        let moving = false;
+        doodles.forEach((doodle, index) => {
+          let x = 0;
+          let y = 0;
+          let push = 0;
+          if (pointer && !doodle.turns) {
+            const dx = doodle.left - pointer.x;
+            const dy = doodle.top - scroll - pointer.y;
+            const distance = Math.hypot(dx, dy) || 1;
+            push = Math.max(0, 1 - distance / REACH) * MAX_PUSH;
+            x = (dx / distance) * push;
+            y = (dy / distance) * push;
+          }
+          // The ring keeps turning; marks only sway, so a plus never ends up reading as a cross.
+          const angle = doodle.turns ? scroll * 0.07 : Math.sin(scroll * 0.009 + index) * 16 + push * 2;
+          if (Number.isNaN(doodle.angle)) doodle.angle = angle;
+          const far = Math.abs(doodle.x - x) + Math.abs(doodle.y - y) + Math.abs(doodle.angle - angle);
+          if (far > 0.05) moving = true;
+          doodle.x = far > 0.05 ? follow(doodle.x, x, elapsed, LAG_MS) : x;
+          doodle.y = far > 0.05 ? follow(doodle.y, y, elapsed, LAG_MS) : y;
+          doodle.angle = far > 0.05 ? follow(doodle.angle, angle, elapsed, LAG_MS) : angle;
+          doodle.node.style.transform = `translate(${doodle.x.toFixed(1)}px, ${doodle.y.toFixed(1)}px) rotate(${doodle.angle.toFixed(2)}deg)`;
+        });
+        return moving;
+      },
     });
-    observer.observe(root);
+
+    const followPointer = (event: PointerEvent) => {
+      pointer = { x: event.clientX, y: event.clientY };
+      part.wake();
+    };
+    window.addEventListener("pointermove", followPointer, { passive: true });
+    window.addEventListener("pointerdown", followPointer, { passive: true });
 
     return () => {
-      observer.disconnect();
-      stop();
-      window.cancelAnimationFrame(frame);
+      part.remove();
+      window.removeEventListener("pointermove", followPointer);
+      window.removeEventListener("pointerdown", followPointer);
     };
   }, [ref]);
 }

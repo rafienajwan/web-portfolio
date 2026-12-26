@@ -1,32 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
+import { addPart } from "@/lib/frames";
 import { useLocale } from "@/lib/locale";
 
 export default function BackToTop() {
   const locale = useLocale();
   const [visible, setVisible] = useState(false);
+  const ref = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    let rafId = 0;
-
-    const checkScroll = () => {
-      rafId = 0;
-      setVisible(window.scrollY > 520);
-    };
-
-    const handleScroll = () => {
-      if (rafId !== 0) return;
-      rafId = window.requestAnimationFrame(checkScroll);
-    };
-
-    checkScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      if (rafId !== 0) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", handleScroll);
-    };
+    const button = ref.current;
+    if (!button) return;
+    let shown = false;
+    return addPart(button, {
+      draw: ({ scroll, quiet }) => {
+        if (!quiet && shown !== scroll > 520) setVisible((shown = scroll > 520));
+      },
+    }).remove;
   }, []);
 
   const handleClick = () => {
@@ -38,6 +30,7 @@ export default function BackToTop() {
 
   return (
     <button
+      ref={ref}
       type="button"
       data-back-to-top=""
       onClick={handleClick}

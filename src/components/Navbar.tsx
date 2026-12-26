@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Menu, X } from "lucide-react";
 import { CV_URL } from "@/data/links";
 import { uiCopy } from "@/data/translations";
+import { addPart } from "@/lib/frames";
 import { setDocumentLocale, useLocale, type Locale } from "@/lib/locale";
 
 type ThemeMode = "light" | "dark";
@@ -75,6 +76,7 @@ export default function Navbar() {
     { href: "#contact", label: copy.contact },
   ];
 
+  const headerRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -104,42 +106,31 @@ export default function Navbar() {
   };
 
   useEffect(() => {
-    let rafId = 0;
+    const header = headerRef.current;
+    if (!header) return;
+    let raised: boolean | null = null;
+    let atTop: boolean | null = null;
 
-    const updateScrollState = () => {
-      rafId = 0;
-      const y = window.scrollY;
-      setScrolled(y > 24);
-
-      if (progressBarRef.current) {
-        const maxScroll = Math.max(
-          1,
-          document.documentElement.scrollHeight - window.innerHeight,
-        );
-        const ratio = Math.min(1, Math.max(0, y / maxScroll));
-        progressBarRef.current.style.transform = `scaleX(${ratio})`;
-      }
-
-      if (y < 140) {
-        setActiveSection("");
-      }
-    };
-
-    const handleScroll = () => {
-      if (rafId !== 0) return;
-      rafId = window.requestAnimationFrame(updateScrollState);
-    };
+    const part = addPart(header, {
+      draw: ({ scroll, end, quiet }) => {
+        if (progressBarRef.current && !quiet) {
+          const ratio = Math.min(1, Math.max(0, scroll / end));
+          progressBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        }
+        // React hears about a change, not about every frame.
+        if (raised !== scroll > 24) setScrolled((raised = scroll > 24));
+        if (atTop !== scroll < 140) {
+          atTop = scroll < 140;
+          if (atTop) setActiveSection("");
+        }
+      },
+    });
 
     const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        returnFocusRef.current = logoRef.current;
-        setMobileOpen(false);
-      }
-      handleScroll();
+      if (window.innerWidth < 768) return;
+      returnFocusRef.current = logoRef.current;
+      setMobileOpen(false);
     };
-
-    rafId = window.requestAnimationFrame(updateScrollState);
-    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleResize, { passive: true });
 
     const observed = sectionIds
@@ -168,9 +159,8 @@ export default function Navbar() {
     }
 
     return () => {
-      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      part.remove();
       observer?.disconnect();
-      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
     };
   }, []);
@@ -258,6 +248,7 @@ export default function Navbar() {
   return (
     <>
       <header
+        ref={headerRef}
         data-navigation-shell
         data-scrolled={scrolled}
         className={`fixed inset-x-0 top-0 z-30 transition-[background-color,border-color,backdrop-filter,box-shadow] duration-200 ease-out ${

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Experience } from "@/data/experience";
+import { addPart } from "@/lib/frames";
 import ExperienceCard from "./ExperienceCard";
 
 interface ExperienceTimelineProps {
@@ -29,53 +30,34 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
       return;
     }
 
-    let rafId = 0;
+    // Places on the page, so scrolling needs no layout reads.
+    let top = 0;
+    let height = 1;
+    let railHeight = 0;
+    let entries: number[] = [];
 
-    const updateProgress = () => {
-      rafId = 0;
-      const rect = listNode.getBoundingClientRect();
-      const viewportTrigger = window.innerHeight * 0.68;
-      const traveled = viewportTrigger - rect.top;
-      const ratio = Math.min(1, Math.max(0, traveled / Math.max(1, rect.height)));
-      fillNode.style.transform = `scaleY(${ratio.toFixed(4)})`;
-
-      if (cometNode) {
-        const railHeight = railNode.offsetHeight;
-        cometNode.style.transform = `translate3d(-50%, ${(ratio * railHeight).toFixed(1)}px, 0)`;
-        cometNode.style.opacity = ratio > 0.02 && ratio < 0.99 ? "1" : "0";
-      }
-
-      const items = listNode.querySelectorAll<HTMLLIElement>("[data-experience-entry]");
-      let activeReached = 0;
-      items.forEach((item, idx) => {
-        if (item.getBoundingClientRect().top <= viewportTrigger) {
-          activeReached = idx + 1;
+    return addPart(listNode, {
+      measure: ({ scroll }) => {
+        const box = listNode.getBoundingClientRect();
+        top = box.top + scroll;
+        height = Math.max(1, box.height);
+        railHeight = railNode.offsetHeight;
+        entries = Array.from(
+          listNode.querySelectorAll("[data-experience-entry]"),
+          (item) => item.getBoundingClientRect().top + scroll,
+        );
+      },
+      draw: ({ scroll, height: windowHeight }) => {
+        const trigger = scroll + windowHeight * 0.68;
+        const ratio = Math.min(1, Math.max(0, (trigger - top) / height));
+        fillNode.style.transform = `scaleY(${ratio.toFixed(4)})`;
+        if (cometNode) {
+          cometNode.style.transform = `translate3d(-50%, ${(ratio * railHeight).toFixed(1)}px, 0)`;
+          cometNode.style.opacity = ratio > 0.02 && ratio < 0.99 ? "1" : "0";
         }
-      });
-      setReachedCount((prev) => (prev === activeReached ? prev : activeReached));
-    };
-
-    const handleScroll = () => {
-      if (rafId !== 0) return;
-      rafId = window.requestAnimationFrame(updateProgress);
-    };
-
-    updateProgress();
-    // Listens only while the timeline is near the window, so it costs nothing in the project gallery.
-    const nearby = new IntersectionObserver(([entry]) => {
-      window.removeEventListener("scroll", handleScroll);
-      if (entry.isIntersecting) window.addEventListener("scroll", handleScroll, { passive: true });
-      handleScroll();
-    });
-    nearby.observe(listNode);
-    window.addEventListener("resize", handleScroll, { passive: true });
-
-    return () => {
-      if (rafId !== 0) window.cancelAnimationFrame(rafId);
-      nearby.disconnect();
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-    };
+        setReachedCount(entries.filter((entry) => entry <= trigger).length);
+      },
+    }).remove;
   }, []);
 
   return (

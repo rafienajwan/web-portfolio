@@ -25,7 +25,7 @@ export const experiences: Experience[] = [
         company: "Kerjabaik.ai · Contract",
         period: "December 2026 - Present",
         description:
-          "Building fullstack web features and backend services with the product engineering team.",
+          "Building web features with the product team, from the screens people use to the services behind them.",
         bullets: [],
       },
       id: {
@@ -33,7 +33,7 @@ export const experiences: Experience[] = [
         company: "Kerjabaik.ai · Kontrak",
         period: "Desember 2026 - Sekarang",
         description:
-          "Mengerjakan fitur web fullstack dan layanan backend bersama tim engineering produk.",
+          "Mengerjakan fitur web bersama tim produk, dari tampilan yang dipakai pengguna sampai layanan di baliknya.",
         bullets: [],
       },
     },
@@ -47,11 +47,11 @@ export const experiences: Experience[] = [
         company: "BlackNovaAI Solutions · Contract",
         period: "October 2026 - Present",
         description:
-          "Built Medini CRM end to end and launched it into production for multi-branch clinic operations.",
+          "Building Medini CRM with a small team: bookings, patient records, and billing for a multi-branch clinic.",
         bullets: [
-          "Replaced separate scheduling, records, and billing workflows with one platform: 23 modules for appointments, clinical notes, billing, and inventory.",
-          "Designed the automated WhatsApp booking flow that head office manages, so patients can book across branches with double-booking checks.",
-          "Worked on 27 security findings, 8 of them critical or high, including data isolation between branches. All 8 are closed, and releases are structured around 10,000+ automated tests.",
+          "Built the doctor-to-counter flow the clinic asked for, so finished treatments reach the cashier ready to bill.",
+          "For patients who visit different branches, built shared records and booking checks that help staff recognize them and spot double bookings.",
+          "Developed a staff chat assistant to cut manual entry: it imports Excel schedules and books appointments, asking for confirmation before saving.",
         ],
       },
       id: {
@@ -59,11 +59,11 @@ export const experiences: Experience[] = [
         company: "BlackNovaAI Solutions · Kontrak",
         period: "Oktober 2026 - Sekarang",
         description:
-          "Membangun Medini CRM secara menyeluruh dan meluncurkannya ke produksi untuk operasional klinik multi-cabang.",
+          "Membangun Medini CRM bersama tim kecil: janji temu, data pasien, dan tagihan untuk klinik multi-cabang.",
         bullets: [
-          "Menggantikan alur penjadwalan, rekam medis, dan penagihan yang terpisah dengan satu platform: 23 modul untuk janji temu, catatan klinis, tagihan, dan inventaris.",
-          "Merancang alur WhatsApp booking otomatis yang dikelola kantor pusat, sehingga pasien bisa reservasi lintas cabang dengan pengecekan jadwal ganda.",
-          "Menangani 27 temuan keamanan, 8 di antaranya kritis atau tinggi, termasuk isolasi data antar cabang. Kedelapannya sudah ditutup, dan rilis ditata berbasis 10.000+ pengujian otomatis.",
+          "Membangun alur dari dokter ke kasir sesuai permintaan klinik, sehingga perawatan yang selesai langsung siap ditagih.",
+          "Untuk pasien yang datang ke cabang berbeda, membangun data bersama dan pengecekan jadwal agar staf mengenali mereka dan melihat jadwal bentrok.",
+          "Mengembangkan asisten chat staf untuk mengurangi input manual: mengimpor jadwal Excel dan membuat janji temu, dengan konfirmasi sebelum disimpan.",
         ],
       },
     },
@@ -74,24 +74,24 @@ export const experiences: Experience[] = [
     i18n: {
       en: {
         role: "Backend Developer",
-        company: "FlyHigh Sinergi Indonesia",
+        company: "FlyHigh Sinergi Indonesia · Internship",
         period: "March 2025 - June 2025",
-        description: "Backend for a career platform that serves certified welders and employers.",
+        description:
+          "Part of the team behind a career platform for welders, handling jobs, certification, and sign-in.",
         bullets: [
-          "Built Laravel REST APIs for JWT authentication, role-based access, certification records, company profiles, and job vacancies.",
-          "Designed the relational schema and ERD with the Zenith Team, covering applicants, employers, and certifications.",
-          "Ran functional tests across all core backend modules before frontend integration.",
+          "Built job listings and certification programs for welders looking for work, who can apply online and see whether they were accepted.",
+          "Set up one sign-in with separate admin access, ready for the teammates building the screens to connect across the website.",
         ],
       },
       id: {
         role: "Backend Developer",
-        company: "FlyHigh Sinergi Indonesia",
+        company: "FlyHigh Sinergi Indonesia · Magang",
         period: "Maret 2025 - Juni 2025",
-        description: "Backend untuk platform karier bagi welder bersertifikasi dan perusahaan.",
+        description:
+          "Bagian dari tim platform karier untuk welder, menangani lowongan kerja, sertifikasi, dan login.",
         bullets: [
-          "Membangun REST API Laravel untuk autentikasi JWT, akses berbasis peran, data sertifikasi, profil perusahaan, dan lowongan kerja.",
-          "Merancang skema relasional dan ERD bersama tim Zenith, mencakup pelamar, perusahaan, dan sertifikasi.",
-          "Menjalankan pengujian fungsional di seluruh modul inti backend sebelum integrasi frontend.",
+          "Membangun lowongan kerja dan program sertifikasi untuk welder yang mencari pekerjaan, tempat mereka mendaftar online dan melihat apakah diterima.",
+          "Menyiapkan satu sistem login dengan akses admin terpisah, siap dihubungkan ke seluruh website oleh rekan tim yang mengerjakan tampilan.",
         ],
       },
     },
@@ -104,20 +104,22 @@ export const experiences: Experience[] = [
         role: "Backend Developer",
         company: "Kamar Pelajar · Internship",
         period: "January 2025 - March 2025",
-        description: "Backend for room management on a coworking-space platform.",
+        description:
+          "Backend work on a service for planning group events.",
         bullets: [
-          "Built the room-management APIs for Ruang, the platform's core module, in Go.",
-          "Worked with the IT Research Team on the technical feasibility of new product ideas.",
+          "Built the event service groups needed to plan activities, so organizers can create, list, change, and remove events with dates and a repeat schedule.",
+          "Designed how events and their sessions are stored, with times and participant limits, giving the team a shared base and sample data to build on.",
         ],
       },
       id: {
         role: "Backend Developer",
         company: "Kamar Pelajar · Magang",
         period: "Januari 2025 - Maret 2025",
-        description: "Backend manajemen ruangan untuk platform coworking-space.",
+        description:
+          "Pengembangan backend untuk layanan perencanaan acara kelompok.",
         bullets: [
-          "Membangun API manajemen ruangan untuk Ruang, modul inti platform, dengan Go.",
-          "Bekerja dengan tim IT Research menilai kelayakan teknis ide produk baru.",
+          "Membangun layanan acara yang dibutuhkan grup untuk merencanakan kegiatan, sehingga penyelenggara bisa membuat, melihat, mengubah, dan menghapus acara beserta jadwal berulangnya.",
+          "Merancang penyimpanan acara dan sesinya, lengkap dengan waktu dan batas peserta, sehingga tim punya dasar bersama dan data contoh untuk melanjutkan pekerjaan.",
         ],
       },
     },
@@ -131,10 +133,10 @@ export const experiences: Experience[] = [
         company: "Bangkit Academy",
         period: "September 2024 - January 2025",
         description:
-          "Completed the MSIB Batch 7 Cloud Computing track and deployed the BiteWise capstone backend.",
+          "Completed MSIB Batch 7 Cloud Computing and built the Google Cloud backend of BiteWise, a team nutrition app.",
         bullets: [
-          "One of 4,636 participants selected from more than 45,000 applicants. Kept Ahead of Schedule standing and earned five stars on every Dicoding submission.",
-          "Connected machine-learning nutrition predictions to a Node.js and Hapi backend, then deployed the APIs on Google Cloud Platform.",
+          "Built the system that logs meals for the app, helping people manage what they eat with goals suggested by teammates' models.",
+          "Selected as one of 4,636 from more than 45,000 applicants, then finished ahead of schedule with five stars on every project.",
         ],
       },
       id: {
@@ -142,10 +144,10 @@ export const experiences: Experience[] = [
         company: "Bangkit Academy",
         period: "September 2024 - Januari 2025",
         description:
-          "Menyelesaikan jalur Cloud Computing MSIB Batch 7 dan mendeploy backend capstone BiteWise.",
+          "Menyelesaikan Cloud Computing MSIB Batch 7 dan membangun backend Google Cloud untuk BiteWise, aplikasi nutrisi buatan tim.",
         bullets: [
-          "Satu dari 4.636 peserta terpilih dari lebih dari 45.000 pendaftar. Menjaga status Ahead of Schedule dan meraih bintang lima di semua submission Dicoding.",
-          "Menghubungkan prediksi nutrisi machine learning ke backend Node.js dan Hapi, lalu mendeploy API-nya di Google Cloud Platform.",
+          "Membangun sistem pencatat makanan untuk aplikasi itu, membantu orang mengatur makanannya dengan target dari model buatan rekan tim.",
+          "Terpilih sebagai satu dari 4.636 peserta dari lebih dari 45.000 pendaftar, lalu selesai lebih cepat dengan bintang lima di semua tugas.",
         ],
       },
     },

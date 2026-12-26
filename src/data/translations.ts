@@ -49,6 +49,8 @@ export interface UiCopy {
     galleryLabel: string;
     previous: string;
     next: string;
+    pause: string;
+    resume: string;
     showProject: (name: string) => string;
     showCapture: (position: number, total: number) => string;
     repoLink: string;
@@ -57,6 +59,7 @@ export interface UiCopy {
   contact: {
     heading: string;
     subtitle: string;
+    invitation: string;
     copy: string;
     copied: string;
     copyAria: string;
@@ -111,7 +114,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
     },
     experience: {
       heading: "Work experience",
-      subtitle: "Where I have worked and trained since 2024, newest first.",
+      subtitle: "Roles and training since 2024, newest first.",
       publicProfile: "Public profile",
       showMore: (count) => `Show ${count} more`,
       showLess: "Show less",
@@ -123,6 +126,8 @@ export const uiCopy: Record<Locale, UiCopy> = {
       galleryLabel: "Project gallery",
       previous: "Previous project",
       next: "Next project",
+      pause: "Stop the projects from moving by themselves",
+      resume: "Let the projects move by themselves",
       showProject: (name) => `Show ${name}`,
       showCapture: (position, total) => `Show picture ${position} of ${total}`,
       repoLink: "View code on GitHub",
@@ -132,6 +137,8 @@ export const uiCopy: Record<Locale, UiCopy> = {
       heading: "Need a software engineer?",
       subtitle:
         "I'm based in Surabaya and available for software engineering and fullstack roles.",
+      invitation:
+        "Tell me what your team is trying to solve, and I'll reply with how I would build it.",
       copy: "Copy",
       copied: "Copied",
       copyAria: "Copy email address",
@@ -184,7 +191,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
     },
     experience: {
       heading: "Pengalaman kerja",
-      subtitle: "Tempat saya bekerja dan belajar sejak 2024, dari yang terbaru.",
+      subtitle: "Peran dan pelatihan sejak 2024, dari yang terbaru.",
       publicProfile: "Lihat profil publik",
       showMore: (count) => `Tampilkan ${count} lagi`,
       showLess: "Tampilkan lebih sedikit",
@@ -196,6 +203,8 @@ export const uiCopy: Record<Locale, UiCopy> = {
       galleryLabel: "Galeri proyek",
       previous: "Proyek sebelumnya",
       next: "Proyek berikutnya",
+      pause: "Hentikan pergantian proyek otomatis",
+      resume: "Jalankan pergantian proyek otomatis",
       showProject: (name) => `Tampilkan ${name}`,
       showCapture: (position, total) => `Tampilkan gambar ${position} dari ${total}`,
       repoLink: "Lihat kode di GitHub",
@@ -205,6 +214,8 @@ export const uiCopy: Record<Locale, UiCopy> = {
       heading: "Butuh software engineer?",
       subtitle:
         "Saya berdomisili di Surabaya dan terbuka untuk peran software engineer maupun fullstack developer.",
+      invitation:
+        "Ceritakan masalah yang ingin diselesaikan tim Anda, dan saya akan membalas dengan cara saya membangunnya.",
       copy: "Salin",
       copied: "Tersalin",
       copyAria: "Salin alamat email",

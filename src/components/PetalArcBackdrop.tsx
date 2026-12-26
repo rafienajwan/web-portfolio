@@ -1,60 +1,44 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { addPart } from "@/lib/frames";
 
 export default function PetalArcBackdrop() {
+  const rootRef = useRef<HTMLDivElement>(null);
   const layerARef = useRef<HTMLDivElement>(null);
   const layerBRef = useRef<HTMLDivElement>(null);
   const layerCRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mediaQuery.matches) return;
+    const root = rootRef.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // Browsers with scroll-driven animations move the washes themselves (globals.css), without this script.
     if (CSS.supports("animation-timeline: scroll()")) return;
+    // On phones the washes stand still and share one layer: three more full-screen layers cost too much there.
+    if (window.matchMedia("(max-width: 767px)").matches) return;
 
-    let rafId = 0;
-
-    const updateParallax = () => {
-      rafId = 0;
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight,
-      );
-      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-
-      if (layerARef.current) {
-        layerARef.current.style.transform = `translate3d(0, ${Math.round(progress * -44)}px, 0)`;
-      }
-      if (layerBRef.current) {
-        layerBRef.current.style.transform = `translate3d(0, ${Math.round(progress * 52)}px, 0)`;
-      }
-      if (layerCRef.current) {
-        layerCRef.current.style.transform = `translate3d(0, ${Math.round(progress * -32)}px, 0)`;
-      }
-    };
-
-    const handleScroll = () => {
-      if (rafId !== 0) return;
-      rafId = window.requestAnimationFrame(updateParallax);
-    };
-
-    updateParallax();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll, { passive: true });
-
-    return () => {
-      if (rafId !== 0) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-    };
+    const layers = [
+      { node: layerARef.current, travel: -44 },
+      { node: layerBRef.current, travel: 52 },
+      { node: layerCRef.current, travel: -32 },
+    ];
+    return addPart(root, {
+      draw: ({ scroll, end }) => {
+        const progress = Math.min(1, Math.max(0, scroll / end));
+        layers.forEach(({ node, travel }) => {
+          if (node) node.style.transform = `translate3d(0, ${Math.round(progress * travel)}px, 0)`;
+        });
+      },
+    }).remove;
   }, []);
 
   return (
     <div
+      ref={rootRef}
       data-petal-backdrop
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      // As high as the window with Safari's toolbar hidden, so the sliding toolbar never resizes and repaints it.
+      className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh overflow-hidden"
     >
       {/* Pure wide radial gradients without heavy CSS filter: blur() for lightweight 60fps painting */}
       <div ref={layerARef} className="absolute inset-0">
