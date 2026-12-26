@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { pageIsStill } from "@/lib/frames";
 
 /* Die-cut stickers, each one an object from Anjas's own projects. Same line, face and feet throughout. */
 export type MascotVariant =
@@ -231,12 +232,20 @@ export default function SectionMascot({
       }, TRICK_MS);
     };
 
-    const greet = () => {
-      if (!host.closest("[data-moving]")) play();
+    // A finger "enters" at the start of every swipe, so touch gets its trick from a tap instead.
+    const greet = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" && !host.closest("[data-moving]")) play();
     };
 
-    const look = (event: PointerEvent) => {
-      if (frame) return;
+    // A trick redraws the sticker, so it waits until nothing else on the page is moving.
+    const playWhenStill = () => {
+      if (pageIsStill() && !host.closest("[data-moving]")) play();
+      else climbTimer = window.setTimeout(playWhenStill, 300);
+    };
+
+    // Follows a mouse all the time and a finger only when it taps: a swipe or a scroll is no reason to look.
+    const look = (event: MouseEvent) => {
+      if (frame || (event.type === "pointermove" && (event as PointerEvent).pointerType !== "mouse")) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         const box = node.getBoundingClientRect();
@@ -254,13 +263,13 @@ export default function SectionMascot({
     const observer = new IntersectionObserver(
       ([entry]) => {
         window.removeEventListener("pointermove", look);
-        window.removeEventListener("pointerdown", look);
+        window.removeEventListener("click", look);
         if (!entry.isIntersecting) return;
         window.addEventListener("pointermove", look, { passive: true });
-        window.addEventListener("pointerdown", look, { passive: true });
+        window.addEventListener("click", look, { passive: true });
         if (node.dataset.climb === "waiting") {
           node.dataset.climb = "done";
-          climbTimer = window.setTimeout(play, 520);
+          climbTimer = window.setTimeout(playWhenStill, 520);
         }
       },
       { rootMargin: "0px 0px -10% 0px" },
@@ -268,7 +277,7 @@ export default function SectionMascot({
     observer.observe(node);
 
     host.addEventListener("pointerenter", greet);
-    host.addEventListener("pointerdown", play);
+    host.addEventListener("click", play);
     host.addEventListener("focusin", play);
 
     return () => {
@@ -277,9 +286,9 @@ export default function SectionMascot({
       window.clearTimeout(climbTimer);
       window.cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", look);
-      window.removeEventListener("pointerdown", look);
+      window.removeEventListener("click", look);
       host.removeEventListener("pointerenter", greet);
-      host.removeEventListener("pointerdown", play);
+      host.removeEventListener("click", play);
       host.removeEventListener("focusin", play);
       delete host.dataset.playing;
     };

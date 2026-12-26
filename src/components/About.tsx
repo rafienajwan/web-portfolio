@@ -7,6 +7,7 @@ import Reveal from "./Reveal";
 import SectionMascot from "./SectionMascot";
 import { uiCopy } from "@/data/translations";
 import { getWorkAreaTitle, workAreas } from "@/data/workAreas";
+import { addPart } from "@/lib/frames";
 import { useLocale } from "@/lib/locale";
 
 const ribbonItems = workAreas.flatMap((area) => area.tags);
@@ -20,33 +21,20 @@ function ToolRibbon() {
     const track = ref.current;
     if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let frame = 0;
-    const slide = () => {
-      frame = 0;
-      const box = track.parentElement?.getBoundingClientRect();
-      if (!box) return;
-      const seen = Math.min(1, Math.max(0, 1 - box.top / window.innerHeight));
-      const travel = Math.max(0, track.scrollWidth - box.width);
-      track.style.transform = `translate3d(${(-seen * travel).toFixed(1)}px, 0, 0)`;
-    };
-    const queue = () => {
-      if (!frame) frame = window.requestAnimationFrame(slide);
-    };
-
-    slide();
-    const nearby = new IntersectionObserver(([entry]) => {
-      window.removeEventListener("scroll", queue);
-      if (entry.isIntersecting) window.addEventListener("scroll", queue, { passive: true });
-      queue();
-    });
-    nearby.observe(track);
-    window.addEventListener("resize", queue, { passive: true });
-    return () => {
-      window.cancelAnimationFrame(frame);
-      nearby.disconnect();
-      window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
-    };
+    let top = 0;
+    let travel = 0;
+    return addPart(track, {
+      measure: ({ scroll }) => {
+        const box = track.parentElement?.getBoundingClientRect();
+        if (!box) return;
+        top = box.top + scroll;
+        travel = Math.max(0, track.scrollWidth - box.width);
+      },
+      draw: ({ scroll, height }) => {
+        const seen = Math.min(1, Math.max(0, 1 - (top - scroll) / height));
+        track.style.transform = `translate3d(${(-seen * travel).toFixed(1)}px, 0, 0)`;
+      },
+    }).remove;
   }, []);
 
   return (

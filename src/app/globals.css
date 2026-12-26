@@ -321,19 +321,47 @@ html[data-theme="dark"] .cta-sheen::before {
   }
 }
 
-/* Pure CSS zero-JS live coding typing reveal inside 3D laptop screen */
+/*
+ * Typing: a cover in the screen's own colour slides off each line and comes back at the end.
+ * A transform, so the graphics chip does it alone. Clipping the text instead would make Safari
+ * repaint the lid 60 times a second for as long as the page is open.
+ */
 @keyframes code-line-type {
   0%,
   6% {
-    clip-path: inset(0 100% 0 0);
+    transform: translate3d(0, 0, 0);
   }
   26%,
   88% {
-    clip-path: inset(0 0% 0 0);
+    transform: translate3d(100%, 0, 0);
   }
   96%,
   100% {
-    clip-path: inset(0 100% 0 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Without the animation the code simply stands there. */
+[data-code-cover] {
+  transform: translate3d(100%, 0, 0);
+}
+
+/* The light around the photo: one painted disc that turns as a whole. */
+[data-portrait-light] {
+  background: conic-gradient(
+    rgba(88, 101, 242, 0.2) 0deg,
+    rgba(88, 101, 242, 0.2) 100deg,
+    #5865f2 190deg,
+    #eb459e 265deg,
+    #2fd8d0 335deg,
+    #d6fffb 352deg,
+    rgba(88, 101, 242, 0.2) 360deg
+  );
+}
+
+@keyframes portrait-orbit {
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -521,23 +549,18 @@ html[data-theme="dark"] .cta-sheen::before {
   from {
     opacity: 0.01;
     transform: translate3d(0, 22px, 0);
-    clip-path: inset(0 0 14% 0);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    /* Outset, because the filled end state would otherwise cut off focus rings and shadows. */
-    clip-path: inset(-48px);
   }
 }
 
 @keyframes portrait-settle {
   from {
-    clip-path: inset(5% 5% 5% 5% round 18px);
-    transform: scale(0.97);
+    transform: scale(0.9);
   }
   to {
-    clip-path: inset(0 round 18px);
     transform: scale(1);
   }
 }
@@ -583,8 +606,8 @@ html[data-theme="dark"] .cta-sheen::before {
     animation: copy-pop 340ms var(--ease-out-expo) both;
   }
 
-  [data-doodle] {
-    transition: transform 260ms var(--ease-out-expo);
+  [data-portrait-light] {
+    animation: portrait-orbit 9s linear infinite;
   }
 
   [data-gaze] {
@@ -650,32 +673,43 @@ html[data-theme="dark"] .cta-sheen::before {
     animation-delay: 380ms;
   }
 
-  [data-code-cursor] {
-    animation: code-cursor-blink 1s steps(1, end) infinite;
+  /* A trick redraws the drawing on every frame, so it gives way as soon as the cards move. */
+  [data-moving] [data-playing] :is([data-eyes], [data-trick]) {
+    animation: none;
   }
 
-  [data-code-line="1"] {
+  [data-code-cursor] {
+    animation: code-cursor-blink 1s linear infinite;
+  }
+
+  [data-code-line="1"] > [data-code-cover] {
     animation: code-line-type 8s linear 0s infinite;
   }
 
-  [data-code-line="2"] {
+  [data-code-line="2"] > [data-code-cover] {
     animation: code-line-type 8s linear 0.6s infinite;
   }
 
-  [data-code-line="3"] {
+  [data-code-line="3"] > [data-code-cover] {
     animation: code-line-type 8s linear 1.2s infinite;
   }
 
-  [data-code-line="4"] {
+  [data-code-line="4"] > [data-code-cover] {
     animation: code-line-type 8s linear 1.8s infinite;
   }
 
-  [data-code-line="5"] {
+  [data-code-line="5"] > [data-code-cover] {
     animation: code-line-type 8s linear 2.4s infinite;
   }
 
-  [data-code-line="6"] {
+  [data-code-line="6"] > [data-code-cover] {
     animation: code-line-type 8s linear 2.9s infinite;
+  }
+
+  /* frames.ts marks what is out of sight. */
+  [data-off-screen] :is([data-code-cover], [data-code-cursor], [data-portrait-light]),
+  [data-closing] :is([data-code-cover], [data-code-cursor]) {
+    animation-play-state: paused;
   }
 
   [data-reveal] {
@@ -700,12 +734,24 @@ html[data-theme="dark"] .cta-sheen::before {
   }
 }
 
-/* Mobile 60fps performance budget: cut expensive backdrop blur & ambient background drift on phones */
+/*
+ * Phones: no blur behind moving content, and no layers beyond those that move.
+ * A solid header costs nothing while the page scrolls below it.
+ */
 @media (max-width: 767px) {
-  .liquid-glass {
+  .liquid-glass,
+  [data-navigation-shell],
+  [data-mobile-menu-backdrop] {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+
+  .liquid-glass {
     background-color: var(--surface-panel);
+  }
+
+  [data-navigation-shell][data-scrolled="true"] {
+    background-color: var(--glass-stack);
   }
 
   [data-petal-arc] {
@@ -716,8 +762,8 @@ html[data-theme="dark"] .cta-sheen::before {
 /*
  * Project gallery. One markup, three layouts, all chosen here so nothing shifts when scripts start:
  *  - plain list: the default, and what visitors with reduced motion or without JavaScript get
- *  - swipe row: phones, tablets and very short windows, scrolled natively with snapping
- *  - held stage: larger windows, where useGallery.ts glides the cards with the page scroll
+ *  - ring: phones, tablets and very short windows, turned by the timer, swipes and the controls
+ *  - held stage: larger windows, the same ring, which the page scroll turns as well
  */
 [data-gallery] {
   --gallery-surface: var(--glass-stack);
@@ -743,11 +789,21 @@ html[data-theme="dark"] .cta-sheen::before {
   gap: 0.5rem;
 }
 
-/* Hangs beside the arrows without a place in the row, so the dots stay on the centre line. */
+/* The two hang beside the arrows without a place in the row, so the dots stay on the centre line. */
 [data-gallery-count] {
   position: absolute;
   left: calc(100% + 0.5rem);
   white-space: nowrap;
+}
+
+[data-gallery-pause] {
+  position: absolute;
+  right: calc(100% + 0.25rem);
+}
+
+/* 44px each, less on narrow phones: the pause button needs its place beside the arrows. */
+[data-gallery-dot] {
+  width: clamp(24px, calc((100vw - 226px) / 4), 44px);
 }
 
 /* In one column the captures form the top of the card, so they stay as wide as the screen allows. */
@@ -852,44 +908,52 @@ html:not([data-js]) [data-capture-thumb] {
   }
 }
 
-/* Swipe row */
-@media (prefers-reduced-motion: no-preference) and (max-width: 1023.98px),
-  (prefers-reduced-motion: no-preference) and (max-height: 619.98px) {
-  html[data-js] [data-gallery] {
-    /* 86.2vw of picture: 336px on a 390px phone, the width the terminal captures were set for. */
-    --gallery-item: min(calc(86.2vw + 12px), 572px);
-    margin-top: 1rem;
+/* Both moving layouts: the cards share one cell, as tall as the tallest, and useGallery.ts turns the ring. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-js] [data-gallery-stage] {
+    overflow-x: clip;
   }
 
   html[data-js] [data-gallery-row] {
-    display: flex;
-    gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
     max-width: none;
-    /*
-     * The same space on both sides lets every card rest in the exact middle, the first and last too.
-     * Percent, not vw: vw also counts a desktop scrollbar and would push the card off centre.
-     */
-    padding: 0.5rem calc((100% - var(--gallery-item)) / 2) 1.25rem;
-    overflow-x: auto;
-    /* Without this, stickers waiting below a card let the row scroll up and down and swallow page drags. */
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
-  html[data-js] [data-gallery-row]::-webkit-scrollbar {
-    display: none;
+    /* Up and down stays with the browser, sideways turns the ring. */
+    touch-action: pan-y pinch-zoom;
   }
 
   html[data-js] [data-gallery-item] {
-    flex: 0 0 var(--gallery-item);
-    scroll-snap-align: center;
-    scroll-snap-stop: always;
+    grid-area: 1 / 1;
+  }
+
+  html[data-js] [data-gallery-item][data-front="false"] {
+    cursor: pointer;
+  }
+
+  /* The card on the far side of the ring is invisible and must not catch clicks. */
+  html[data-js] [data-gallery-item][data-far] {
+    pointer-events: none;
+  }
+
+  html[data-js] [data-gallery-card] {
+    will-change: transform, opacity;
   }
 
   html[data-js] [data-gallery-controls] {
     display: flex;
+  }
+}
+
+/* Ring on phones, tablets and very short windows */
+@media (prefers-reduced-motion: no-preference) and (max-width: 1023.98px),
+  (prefers-reduced-motion: no-preference) and (max-height: 619.98px) {
+  html[data-js] [data-gallery] {
+    margin-top: 1rem;
+  }
+
+  html[data-js] [data-gallery-row] {
+    /* 86.2vw of picture: 336px on a 390px phone, the width the terminal captures were set for. */
+    width: min(calc(86.2vw + 12px), 572px);
+    padding: 0.5rem 0 1.25rem;
   }
 
   html[data-js] [data-gallery-card] {
@@ -899,7 +963,6 @@ html:not([data-js]) [data-capture-thumb] {
     gap: 0.75rem;
     padding: 0;
     line-height: 1.45;
-    will-change: transform, opacity;
   }
 
   html[data-js] [data-capture-frame] {
@@ -925,9 +988,19 @@ html:not([data-js]) [data-capture-thumb] {
     padding: 0 1.125rem 0.5rem;
   }
 
+  /* Where the cards stand before the script takes over: one in front, one peeking in on each side. */
   html[data-js] [data-gallery-item]:not(:first-child) > [data-gallery-card] {
+    opacity: 0;
+  }
+
+  html[data-js] [data-gallery-item]:nth-child(2) > [data-gallery-card] {
     opacity: 0.6;
-    transform: perspective(1100px) translate3d(-6%, 0, -70px) rotateY(-10deg);
+    transform: translate3d(101.7%, 0, 0) perspective(1100px) translate3d(-6%, 0, -70px) rotateY(-10deg);
+  }
+
+  html[data-js] [data-gallery-item]:last-child > [data-gallery-card] {
+    opacity: 0.6;
+    transform: translate3d(-101.7%, 0, 0) perspective(1100px) translate3d(6%, 0, -70px) rotateY(10deg);
   }
 
   html[data-js] [data-gallery-card] > [data-section-mascot] {
@@ -958,44 +1031,30 @@ html:not([data-js]) [data-capture-thumb] {
     align-content: center;
     gap: 1.25rem;
     height: calc(100svh - 72px);
-    overflow-x: clip;
   }
 
   html[data-js] [data-gallery-row] {
-    /* One shared cell, as tall as the tallest card. */
-    grid-template-columns: minmax(0, 1fr);
     width: var(--gallery-width);
-    max-width: none;
     padding: 0;
-  }
-
-  html[data-js] [data-gallery-item] {
-    grid-area: 1 / 1;
-    width: 100%;
-  }
-
-  html[data-js] [data-gallery-item][data-front="false"] {
-    cursor: pointer;
   }
 
   html[data-js] [data-gallery-card] {
     min-height: calc(var(--gallery-media) * 0.625 + 122px);
-    will-change: transform, opacity;
   }
 
-  /* Where the cards stand before the script takes over: the first in front, the second peeking in. */
+  /* Where the cards stand before the script takes over: one in front, one peeking in on each side. */
+  html[data-js] [data-gallery-item]:not(:first-child) > [data-gallery-card] {
+    opacity: 0;
+  }
+
   html[data-js] [data-gallery-item]:nth-child(2) > [data-gallery-card] {
     opacity: 0.6;
     transform: perspective(1400px) translate3d(110%, 0, -140px) rotateY(-14deg);
   }
 
-  html[data-js] [data-gallery-item]:nth-child(n + 3) > [data-gallery-card] {
+  html[data-js] [data-gallery-item]:last-child > [data-gallery-card] {
     opacity: 0.6;
-    transform: perspective(1400px) translate3d(220%, 0, -140px) rotateY(-14deg);
-  }
-
-  html[data-js] [data-gallery-controls] {
-    display: flex;
+    transform: perspective(1400px) translate3d(-110%, 0, -140px) rotateY(14deg);
   }
 }
 
@@ -1006,15 +1065,32 @@ html:not([data-js]) [data-capture-thumb] {
   }
 }
 
-[data-gallery-dots] > button:not(:first-child) [data-gallery-mark] {
+/* The bar grows out of the dot of the card in front. */
+[data-gallery-mark] {
   opacity: 0;
+  transform: scaleX(0.25);
+  transition:
+    transform 420ms var(--ease-out-expo),
+    opacity 200ms ease-out;
+}
+
+[data-gallery-dot][aria-current="true"] > [data-gallery-mark] {
+  opacity: 1;
+  transform: scaleX(1);
 }
 
 /* These move on every scroll frame. On their own layers they are shifted, not repainted. */
-[data-gallery-mark],
 [data-scroll-progress],
-[data-petal-backdrop] > div {
+[data-timeline-progress],
+[data-tool-ribbon],
+[data-doodle] {
   will-change: transform;
+}
+
+@media (min-width: 768px) {
+  [data-petal-backdrop] > div {
+    will-change: transform;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1044,11 +1120,15 @@ html:not([data-js]) [data-capture-thumb] {
   [data-eyes],
   [data-trick],
   [data-code-cursor],
-  [data-code-line],
   [data-i18n-stage] {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;
+  }
+
+  [data-code-cover],
+  [data-portrait-light] {
+    animation: none !important;
   }
 
   .glass-spotlight::after {

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { execFileSync, spawnSync } from "node:child_process";
+import { access, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
@@ -298,7 +300,7 @@ test("the hero stage embeds the real local portrait photo cleanly", async () => 
   assert.equal(imgBytes.slice(0, 3).toString("hex"), "ffd8ff", "Portrait .jpg must be a real JPEG.");
   assert.match(portraitSrc, /\bobject-cover\b/, "Portrait must fill frame cleanly with object-cover.");
   assert.match(portraitSrc, /\bobject-center\b/, "Cropped portrait must center cleanly.");
-  assert.doesNotMatch(html, /figma\.com\/api\/mcp\/asset/i, "No external Figma asset URLs.");
+  assert.doesNotMatch(portraits[0].content, /(?:src|srcset)="https?:/i, "The portrait must come from this site.");
 });
 
 test("both Light and Dark theme tokens meet WCAG AA text contrast including direct over Petal Arc", async () => {
@@ -384,16 +386,30 @@ test("work experience lists all 5 roles in reverse chronological order with upda
     "BlackNovaAI Solutions · Contract",
     "October 2026 - Present",
     "Medini CRM",
-    "23 modules",
-    "WhatsApp booking",
-    "27 security findings, 8 of them critical or high",
-    "10,000\\+ automated tests",
+    "with a small team",
+    "doctor-to-counter flow the clinic asked for",
+    "recognize them and spot double bookings",
+    "staff chat assistant",
     "Kamar Pelajar · Internship",
     "January 2025 - March 2025",
-    "FlyHigh Sinergi Indonesia",
+    "FlyHigh Sinergi Indonesia · Internship",
     "Bangkit Academy",
   ]) {
     assert.match(timeline, new RegExp(expectedText), `Missing experience copy: ${expectedText}`);
+  }
+});
+
+test("work experience never speaks in the first person", async () => {
+  const { experiences } = await import("../src/data/experience.ts");
+  const firstPerson = /(?<![\p{L}\p{N}])(?:I|my|we|our|us|saya|kami|kita)(?![\p{L}\p{N}])/iu;
+  assert.ok(firstPerson.test("What we built") && !firstPerson.test("Built for users"), "The check itself must work.");
+
+  for (const { id, i18n } of experiences) {
+    for (const [locale, { role, company, period, description, bullets }] of Object.entries(i18n)) {
+      for (const text of [role, company, period, description, ...bullets]) {
+        assert.doesNotMatch(text, firstPerson, `${id} (${locale}): "${text}"`);
+      }
+    }
   }
 });
 
@@ -433,27 +449,148 @@ test("all four projects stay on the page, each with real captures or its system 
   assert.doesNotMatch(previewSrc, /whitespace-nowrap/, "Mobile preview labels must not overflow.");
 });
 
-test("the project gallery moves only when the visitor does, and falls back to a plain list", async () => {
-  const [html, css, gallery] = await Promise.all([
+/** Reads the numbers back from a card's style: sideways place in percent of a card, and opacity. */
+function standing(frame) {
+  const shifts = [...frame.transform.matchAll(/translate3d\((-?[\d.]+)%/g)].map((match) => Number(match[1]));
+  return { x: shifts.reduce((sum, shift) => sum + shift, 0), opacity: Number(frame.opacity) };
+}
+
+test("the project ring glides on without a rewind and rests in the exact middle", async () => {
+  const { cardFrame, glidePath, positionAt, wrap } = await import("../src/lib/ring.ts");
+  const cards = [0, 1, 2, 3];
+
+  for (const held of [true, false]) {
+    for (const from of [0, 1, 2, 3, 4, 7]) {
+      const paths = cards.map((card) => glidePath(card, from, from + 1, cards.length, held).map((stop) => ({ ...stop, ...standing(stop) })));
+      const inFront = paths.filter((way) => way.at(-1).x === 0);
+      assert.equal(inFront.length, 1, "Exactly one card must end in the exact middle.");
+      assert.equal(inFront[0].at(-1).opacity, 1);
+      assert.ok(inFront[0][0].x > 90, "The next card always comes in from the same side, after the last one too.");
+      for (const way of paths) {
+        assert.equal(way.length, 2, "One step needs nothing but its two ends.");
+        assert.deepEqual([way[0].offset, way[1].offset], [0, 1]);
+        assert.ok(way[1].x < way[0].x, "Every card must move forward, never back.");
+        assert.ok(way[0].x - way[1].x < 130, "No card may cross the front to change sides.");
+      }
+    }
+    for (const card of cards) {
+      assert.deepEqual(cardFrame(wrap(card - 4, 4), held), cardFrame(wrap(card, 4), held), "One round ends where it began.");
+    }
+    assert.equal(standing(cardFrame(2, held)).opacity, 0, "A card changes sides unseen.");
+    assert.equal(standing(cardFrame(-1, held)).x, -standing(cardFrame(1, held)).x, "Both neighbours stand equally far away.");
+  }
+
+  // Two steps at once: a card that changes sides on the way does so between two stops at the same moment.
+  const around = glidePath(3, 0, 2, 4, false).map((stop) => ({ ...stop, ...standing(stop) }));
+  assert.deepEqual(around.map((stop) => stop.offset), [0, 0.5, 0.5, 1]);
+  assert.ok(around[1].opacity === 0 && around[2].opacity === 0);
+
+  assert.equal(positionAt(0, 4), 0);
+  assert.equal(positionAt(1, 4), 3, "The held page scroll must pass all four projects.");
+});
+
+test("the project gallery moves by itself but gives way to the visitor", async () => {
+  const [html, css, gallery, showcase, translations] = await Promise.all([
     readHomepage(),
     readFile(globalsCssSource, "utf8"),
     readFile(gallerySource, "utf8"),
+    readFile(projectCardSource, "utf8"),
+    readFile(path.resolve("src/data/translations.ts"), "utf8"),
   ]);
 
-  assert.doesNotMatch(gallery, /setInterval|setTimeout|autoplay/i, "The gallery must not move on a timer.");
-  assert.doesNotMatch(gallery, /preventDefault|addEventListener\("(?:wheel|touchmove)"/, "The browser keeps its own scrolling.");
+  assert.match(gallery, /const REST_MS = 5000;/, "Expected the next project after about five seconds.");
+  for (const reason of ["away", "touch", "pointer", "focus", "hidden", "button", "reduced"]) {
+    assert.match(gallery, new RegExp(`(?:hold\\(|new Set\\(\\[)"${reason}"`), `The timer must wait for: ${reason}.`);
+  }
+  assert.match(gallery, /if \(holds\.size\) return;/, "Nothing may move while anything holds the timer.");
+  assert.doesNotMatch(gallery, /scrollTo|scrollBy|scrollIntoView|scrollTop\s*=|scrollLeft\s*=/, "The gallery must never scroll the page.");
+  assert.doesNotMatch(gallery, /preventDefault|addEventListener\("(?:wheel|touchmove|scroll)"/, "The browser keeps its own scrolling.");
+
+  assert.match(html, /<button\b[^>]*data-gallery-pause/, "Content that moves by itself needs a pause button.");
+  assert.match(showcase, /aria-label=\{paused \? copy\.resume : copy\.pause\}/, "The button must say what it will do.");
+  for (const word of ["pause", "resume"]) {
+    assert.equal([...translations.matchAll(new RegExp(`^      ${word}: "`, "gm"))].length, 2, `Expected "${word}" in both languages.`);
+  }
+
   assert.match(html, /dataset\.js=/, "Expected the head script that marks JavaScript as available.");
   assert.match(css, /html\[data-js\] \[data-gallery-stage\] \{\s*position: sticky/, "The held stage needs JavaScript.");
-  assert.match(css, /scroll-snap-align: center/, "Swiped cards must rest in the middle.");
-  assert.match(
-    css,
-    /padding: [\d.]+rem calc\(\(100% - var\(--gallery-item\)\) \/ 2\) [\d.]+rem;/,
-    "Equal space on both sides lets the first and last card rest in the middle too.",
-  );
-  assert.match(gallery, /still \? Math\.round\(goal\(\)\)/, "The held card must settle in the middle.");
+  assert.match(css, /touch-action: pan-y/, "Up-and-down panning on a card must stay with the browser.");
   for (const block of css.split("@media").filter((part) => part.includes("html[data-js] [data-gallery-row]"))) {
     assert.match(block, /^ \(prefers-reduced-motion: no-preference\)/, "Reduced motion must get the plain list.");
   }
+});
+
+test("a light circles the photo frame while the photo stands still", async () => {
+  const [html, css] = await Promise.all([readHomepage(), readFile(globalsCssSource, "utf8")]);
+  const [portrait] = getMarkedElements(html, "figure", "data-profile-portrait");
+  const [light] = getMarkedElements(portrait.content, "span", "data-portrait-light");
+
+  assert.ok(light, "Expected the light inside the photo frame.");
+  assert.equal(light.content, "", "The photo must not sit inside the part that turns.");
+  assert.match(css, /\[data-portrait-light\] \{\s*animation: portrait-orbit [\d.]+s linear infinite;/, "The light turns slowly and all the time.");
+  assert.match(css, /@keyframes portrait-orbit \{\s*to \{\s*transform: rotate\(360deg\);\s*\}\s*\}/, "Only one layer turns, nothing is repainted.");
+  assert.match(css, /\[data-off-screen\] :is\([^)]*\[data-portrait-light\]\)[^{]*\{\s*animation-play-state: paused;/, "It must stop out of sight.");
+  const reduced = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(reduced, /\[data-portrait-light\] \{\s*animation: none !important;/, "It must stand still with reduced motion.");
+});
+
+test("motion stays cheap on phones", async () => {
+  const css = await readFile(globalsCssSource, "utf8");
+  // Anything else makes Safari repaint on every frame. The pen stroke of a sticker's one-second trick is the exception.
+  for (const [, name, body] of css.matchAll(/@keyframes ([\w-]+) \{([\s\S]*?)\n\}/g)) {
+    const moved = new Set([...body.matchAll(/^\s+([a-z-]+):/gm)].map((match) => match[1]));
+    const allowed = name === "trick-draw" ? ["stroke-dashoffset"] : ["transform", "opacity"];
+    assert.deepEqual([...moved].filter((property) => !allowed.includes(property)), [], `${name} may only move ${allowed.join(" and ")}.`);
+  }
+
+  const sources = (await readdir(path.resolve("src"), { recursive: true })).filter((file) => /\.tsx?$/.test(file));
+  for (const file of sources) {
+    if (path.basename(file) === "frames.ts") continue;
+    const source = await readFile(path.resolve("src", file), "utf8");
+    assert.doesNotMatch(source, /addEventListener\(\s*"scroll"/, `${file} must use the shared frame loop.`);
+  }
+
+  const phones = css.slice(css.indexOf("@media (max-width: 767px)"));
+  assert.match(phones, /\[data-navigation-shell\],[\s\S]*?backdrop-filter: none;/, "The fixed header must not blur the page on phones.");
+});
+
+test("main goes live only from a merged pull request, other branches always get a preview", async () => {
+  const { ignoreCommand } = JSON.parse(await readFile(path.resolve("vercel.json"), "utf8"));
+  assert.ok(ignoreCommand.length <= 256, "Vercel accepts at most 256 characters.");
+
+  // Vercel: exit code 1 builds, exit code 0 skips.
+  const BUILD = 1;
+  const SKIP = 0;
+  const folder = await mkdtemp(path.join(tmpdir(), "deploy-rule-"));
+  const git = (...args) => execFileSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args], { cwd: folder, stdio: "pipe" });
+  try {
+    git("init", "--quiet");
+    for (const [message, onMain] of [
+      ["Merge pull request #4 from someone/feat/moving-project-gallery\n\nfeat: a title", BUILD],
+      ["feat: a squashed change (#12)", BUILD],
+      ["feat: a squashed change (#12)\n\n* first\n* second", BUILD],
+      ["feat: a change pushed straight to main", SKIP],
+      ["fix: mention (#12) in the middle of a title", SKIP],
+      ["fix: a plain push\n\nMerge pull request #4 from someone/feat", SKIP],
+      ["Merge branch 'main' into feat/something", SKIP],
+      ['Revert "feat: a squashed change (#12)"', SKIP],
+    ]) {
+      git("commit", "--quiet", "--allow-empty", "-m", message);
+      for (const [branch, expected] of [["main", onMain], ["feat/something", BUILD]]) {
+        // Through a git alias, because git brings its own shell on every system.
+        const run = spawnSync("git", ["-c", `alias.rule=!${ignoreCommand}`, "rule"], { cwd: folder, env: { ...process.env, VERCEL_GIT_COMMIT_REF: branch } });
+        assert.equal(run.status, expected, `"${message.split("\n")[0]}" on ${branch}`);
+      }
+    }
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});
+
+test("the contact section invites a reply in both languages", async () => {
+  const [html, translations] = await Promise.all([readHomepage(), readFile(path.resolve("src/data/translations.ts"), "utf8")]);
+  assert.match(html, /Tell me what your team is trying to solve, and I&#x27;ll reply with how I would build it\./);
+  assert.match(translations, /Ceritakan masalah yang ingin diselesaikan tim Anda, dan saya akan membalas dengan cara saya membangunnya\./);
 });
 
 test("stickers and pen marks answer the visitor instead of looping", async () => {
@@ -465,8 +602,8 @@ test("stickers and pen marks answer the visitor instead of looping", async () =>
   const loops = [...css.matchAll(/animation:\s*([a-z-]+)[^;]*\binfinite\b/g)].map((match) => match[1]);
   assert.deepEqual(
     [...new Set(loops)].sort(),
-    ["code-cursor-blink", "code-line-type"],
-    "Only the hero laptop's screen may loop.",
+    ["code-cursor-blink", "code-line-type", "portrait-orbit"],
+    "Only the hero laptop's screen and the light around the photo may loop.",
   );
 });
 

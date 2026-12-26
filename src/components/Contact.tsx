@@ -69,7 +69,10 @@ export default function Contact() {
                 <p className="mt-2 max-w-[58ch] text-[15px] leading-relaxed text-foreground-muted sm:text-base">
                   {copy.subtitle}
                 </p>
-                <div className="mt-3 flex flex-wrap items-center gap-3">
+                <p className="mt-4 max-w-[52ch] text-[15px] font-medium leading-relaxed text-foreground sm:text-base">
+                  {copy.invitation}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
                   <a
                     data-primary-contact
                     href={`mailto:${EMAIL}`}

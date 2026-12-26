@@ -74,8 +74,11 @@ export default function ProfilePortrait() {
         data-profile-portrait
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        className="group relative h-[144px] w-[144px] shrink-0 overflow-hidden rounded-full border-[3px] border-[var(--glass-border)] bg-white p-1 shadow-[0_22px_48px_-14px_rgba(88,101,242,0.48)] ring-2 ring-[var(--accent-soft)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[160px] sm:w-[160px]"
+        className="group relative h-[148px] w-[148px] shrink-0 rounded-full p-2 shadow-[0_22px_48px_-14px_rgba(88,101,242,0.48)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[164px] sm:w-[164px]"
       >
+        {/* The light circles the frame for as long as the photo is on screen. Only this disc turns. */}
+        <span data-portrait-light="" aria-hidden="true" className="absolute inset-0 rounded-full" />
+        <span aria-hidden="true" className="absolute inset-[5px] rounded-full bg-white" />
         <div className="relative h-full w-full overflow-hidden rounded-full">
           <Image
             data-hero-image
@@ -84,7 +87,7 @@ export default function ProfilePortrait() {
             fill
             priority
             fetchPriority="high"
-            sizes="(max-width: 639px) 144px, 160px"
+            sizes="(max-width: 639px) 132px, 148px"
             className="object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
           />
         </div>

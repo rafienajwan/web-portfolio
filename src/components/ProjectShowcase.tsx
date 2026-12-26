@@ -1,8 +1,8 @@
 "use client";
 
-import { memo, useCallback, useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import type { Project, ProjectId, ProjectMedia } from "@/data/projects";
 import { projectTranslations, uiCopy } from "@/data/translations";
 import { useLocale } from "@/lib/locale";
@@ -137,15 +137,7 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLOListElement>(null);
   const [front, setFront] = useState(0);
-  const goTo = useGallery({ track: trackRef, row: rowRef, onFront: setFront });
-
-  const step = useCallback(
-    (delta: number) => {
-      const next = front + delta;
-      if (next >= 0 && next < projects.length) goTo(next);
-    },
-    [front, goTo, projects.length],
-  );
+  const { paused, turn, goTo, togglePause } = useGallery({ track: trackRef, row: rowRef, onFront: setFront });
 
   return (
     <>
@@ -173,7 +165,7 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
         onKeyDown={(event) => {
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
           event.preventDefault();
-          step(event.key === "ArrowRight" ? 1 : -1);
+          turn(event.key === "ArrowRight" ? 1 : -1);
         }}
       >
         <div data-gallery-stage="">
@@ -183,6 +175,7 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
                 key={project.id}
                 data-gallery-item=""
                 data-front={index === front}
+                data-far={(index - front + projects.length) % projects.length === projects.length / 2 || undefined}
                 onClick={index === front ? undefined : () => goTo(index)}
                 onFocus={(event) => {
                   if (index !== front && event.target.matches(":focus-visible")) goTo(index);
@@ -197,10 +190,22 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
             <div className="relative flex items-center gap-2">
               <button
                 type="button"
+                data-gallery-pause=""
+                aria-label={paused ? copy.resume : copy.pause}
+                onClick={togglePause}
+                className="flex h-11 w-11 items-center justify-center rounded-full text-foreground-muted transition-colors duration-150 hover:text-foreground"
+              >
+                {paused ? (
+                  <Play className="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true" />
+                ) : (
+                  <Pause className="h-[18px] w-[18px]" fill="currentColor" strokeWidth={0.5} aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
                 aria-label={copy.previous}
-                aria-disabled={front === 0}
-                onClick={() => step(-1)}
-                className="liquid-glass-control flex h-11 w-11 items-center justify-center rounded-full text-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
+                onClick={() => turn(-1)}
+                className="liquid-glass-control flex h-11 w-11 items-center justify-center rounded-full text-foreground"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -212,12 +217,13 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
                     aria-label={copy.showProject(project.name)}
                     aria-current={index === front ? "true" : undefined}
                     onClick={() => goTo(index)}
-                    className="group/dot relative flex h-11 w-11 items-center justify-center"
+                    data-gallery-dot=""
+                    className="group/dot relative flex h-11 items-center justify-center"
                   >
                     <span className="h-2 w-2 rounded-full bg-foreground-muted/60 transition-colors duration-150 group-hover/dot:bg-foreground" />
                     <span
                       data-gallery-mark=""
-                      className="absolute left-1.5 top-[18px] h-2 w-8 rounded-full bg-accent"
+                      className="absolute left-1/2 top-[18px] -ml-4 h-2 w-8 rounded-full bg-accent"
                     />
                   </button>
                 ))}
@@ -225,9 +231,8 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
               <button
                 type="button"
                 aria-label={copy.next}
-                aria-disabled={front === projects.length - 1}
-                onClick={() => step(1)}
-                className="liquid-glass-control flex h-11 w-11 items-center justify-center rounded-full text-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
+                onClick={() => turn(1)}
+                className="liquid-glass-control flex h-11 w-11 items-center justify-center rounded-full text-foreground"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
