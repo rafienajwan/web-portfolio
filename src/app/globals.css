@@ -583,19 +583,19 @@ html[data-theme="dark"] .cta-sheen::before {
   }
 
   [data-hero-enter="1"] {
-    animation: hero-rise 520ms var(--ease-out-expo) both;
+    animation: hero-rise 520ms var(--ease-out-expo) backwards;
   }
 
   [data-hero-enter="2"] {
-    animation: hero-rise 560ms var(--ease-out-expo) 75ms both;
+    animation: hero-rise 560ms var(--ease-out-expo) 75ms backwards;
   }
 
   [data-hero-enter="3"] {
-    animation: hero-rise 600ms var(--ease-out-expo) 140ms both;
+    animation: hero-rise 600ms var(--ease-out-expo) 140ms backwards;
   }
 
   [data-hero-image] {
-    animation: portrait-settle 600ms var(--ease-out-expo) 140ms both;
+    animation: portrait-settle 600ms var(--ease-out-expo) 140ms backwards;
   }
 
   [data-milestone-ripple="active"] {
@@ -707,8 +707,7 @@ html[data-theme="dark"] .cta-sheen::before {
   }
 
   /* frames.ts marks what is out of sight. */
-  [data-off-screen] :is([data-code-cover], [data-code-cursor], [data-portrait-light]),
-  [data-closing] :is([data-code-cover], [data-code-cursor]) {
+  [data-off-screen] :is([data-code-cover], [data-code-cursor], [data-portrait-light]) {
     animation-play-state: paused;
   }
 
@@ -720,17 +719,18 @@ html[data-theme="dark"] .cta-sheen::before {
 
   [data-reveal][data-reveal-state="pending"] {
     opacity: 0.01;
-    transform: translate3d(0, 20px, 0);
+    transform: translateY(20px);
   }
 
   [data-reveal][data-reveal-dir="left"][data-reveal-state="pending"] {
     opacity: 0.01;
-    transform: translate3d(-16px, 0, 0);
+    transform: translateX(-16px);
   }
 
+  /* No transform once in place, so a whole section does not stay on a layer of its own. */
   [data-reveal][data-reveal-state="visible"] {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 

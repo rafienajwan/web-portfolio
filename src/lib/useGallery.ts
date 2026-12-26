@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { addPart } from "./frames";
+import { addPart, pageIsStill } from "./frames";
 import { cardFrame, clamp, glidePath, positionAt, spring, wrap } from "./ring";
 
 /* These match the layouts in globals.css ("Project gallery"). */
@@ -297,20 +297,27 @@ export function useGallery({ track, row, onFront }: GalleryOptions) {
       pause: (on) => hold("button", on),
     };
 
-    // Decode the pictures one by one, after the hero has made its entrance and before anyone scrolls here.
-    const warmUp = window.setTimeout(async () => {
-      for (const image of rowNode.querySelectorAll("img")) {
+    // Decode the pictures one by one, after the hero has made its entrance, and only while the page stands still.
+    const waiting = Array.from(rowNode.querySelectorAll("img"));
+    let gone = false;
+    let warming = 0;
+    const warmUp = async () => {
+      const image = pageIsStill() ? waiting.shift() : null;
+      if (image) {
         image.loading = "eager";
         await image.decode().catch(() => {});
       }
-    }, 1800);
+      if (waiting.length && !gone) warming = window.setTimeout(warmUp, image ? 40 : 300);
+    };
+    warming = window.setTimeout(warmUp, 1800);
 
     return () => {
       land();
       part.remove();
       inView.disconnect();
       window.clearTimeout(timer);
-      window.clearTimeout(warmUp);
+      gone = true;
+      window.clearTimeout(warming);
       stageNode.removeEventListener("pointerdown", onDown);
       stageNode.removeEventListener("pointermove", onHover);
       stageNode.removeEventListener("pointerleave", onLeave);

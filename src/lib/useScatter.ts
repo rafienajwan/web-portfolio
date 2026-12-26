@@ -36,7 +36,8 @@ export function useScatter(ref: RefObject<HTMLElement | null>) {
           doodle.top = box.top + box.height / 2 + scroll;
         });
       },
-      draw: ({ scroll, elapsed }) => {
+      draw: ({ scroll, elapsed, quiet }) => {
+        if (quiet) return false;
         let moving = false;
         doodles.forEach((doodle, index) => {
           let x = 0;

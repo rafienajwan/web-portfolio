@@ -15,8 +15,8 @@ export default function BackToTop() {
     if (!button) return;
     let shown = false;
     return addPart(button, {
-      draw: ({ scroll }) => {
-        if (shown !== scroll > 520) setVisible((shown = scroll > 520));
+      draw: ({ scroll, quiet }) => {
+        if (!quiet && shown !== scroll > 520) setVisible((shown = scroll > 520));
       },
     }).remove;
   }, []);

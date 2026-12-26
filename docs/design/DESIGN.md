@@ -37,17 +37,18 @@ The portfolio of Rafie Najwan Anjasmara (Anjas): **Light Mode default + Dark Mod
 
 ---
 
-## 2. Hero Centerpiece: 3D Luxury Laptop (Live Coding + Scroll-to-Close)
+## 2. Hero Centerpiece: 3D Luxury Laptop (Live Coding, Shuts as You Pass)
 
-- **Built with pure hardware-accelerated CSS 3D** (`perspective: 1400px`, `transform-style: preserve-3d`, zero Three.js bundle bloat).
-- **Theme-matched chassis:** Space Silver anodized aluminum in Light Mode; Midnight Obsidian aluminum in Dark Mode.
-- **Typing never repaints:** each line lies under a cover in the screen's own colour that slides away. The cover, the dimming of the screen and the turn are transforms and opacity on their own layers. Typing rests while the lid moves and stops when the laptop is out of sight.
-- **Live Coding Screen Animation:** Displays a real-time typing code editor (NestJS/Go/TypeScript snippets with syntax highlighting, blinking cursor, and live `"✓ 10,000+ tests passed"` terminal bar).
-- **Scroll-Linked Lid Closing:**
-  - `0% scroll`: Lid open at `108°`, screen glowing & typing code live.
-  - `0% -> 100% scroll`: Hinge smoothly rotates shut (`rotateX`) per scroll pixel; screen dims cleanly onto the keyboard deck.
-  - `100% scroll`: Sleek closed luxury laptop monolith with Blurple rim sheen.
-  - `prefers-reduced-motion: reduce`: Static open laptop with completed code snippet.
+- **CSS 3D from flat layers:** base, keyboard deck, the two sides of the lid, and a shade over the screen share one `perspective: 1350px`. Nothing is nested in 3D, so a phone has little to work out.
+- **Midnight Obsidian aluminum** in both themes.
+- **Live Coding Screen Animation:** Displays a real-time typing code editor (NestJS/TypeScript snippet with syntax highlighting, blinking cursor, and a terminal bar).
+- **Typing never repaints:** each line lies under a cover in the screen's own colour that slides away. While the laptop moves or is shut, the typing stands still and is painted into the lid. It goes on from the same place.
+- **It really shuts.** The laptop swings round while its lid folds down, and the view rises from just below the screen to above the lid. At the end the visitor looks down on a shut laptop: the cover on top, the edge of the base in front, no screen in sight.
+- **Shut and opened in view:**
+  - On phones and tablets each turn plays by itself, because there the page scrolls ahead of the scripts. Scrolling down shuts it low in the window, scrolling up opens it once all of it is below the header. The two points are separate, a trembling finger changes nothing, and Safari's toolbar does not move them. A fast scroll gets a quicker turn, 0.38 to 0.95 seconds.
+  - With a mouse or trackpad the turn follows the scroll. It is shut well before it reaches the header.
+  - At the top of the page it always stands open. After a fast flick past it, it is shut when the visitor comes back.
+- **`prefers-reduced-motion: reduce`:** Static open laptop with completed code snippet.
 
 ---
 
@@ -97,6 +98,8 @@ The four projects stand on one 3D ring: one card in front, a neighbour tilted an
 - **Only `transform` and `opacity` move.** Anything that loops or glides is handed to the browser whole, so it keeps running while the page is busy. This also holds for browsers without scroll-driven animations, such as Safari 18.
 - **One frame loop for the whole page** (`src/lib/frames.ts`). It reads the scroll position once per frame for every part. Sizes and places are measured when the page changes size, never while it scrolls.
 - **Out of sight means stopped.** Parts off screen are skipped and their loops are paused.
+- **One thing at a time.** While the laptop turns on a phone, pen marks and the progress line rest and then catch up. Project pictures are decoded only while the page stands still.
+- **No layer without need.** Sections and headings give theirs back once they have arrived, and the background keeps its size when Safari's toolbar slides away.
 - **Phones get lighter surfaces:** a solid header instead of blurred glass, and a still background on one layer.
 
 ---

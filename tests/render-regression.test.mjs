@@ -449,6 +449,87 @@ test("all four projects stay on the page, each with real captures or its system 
   assert.doesNotMatch(previewSrc, /whitespace-nowrap/, "Mobile preview labels must not overflow.");
 });
 
+/** Turns written into a transform: the whole laptop first, then the lid on its hinge. */
+const tilts = (transform) => [...transform.matchAll(/rotateX\((-?[\d.]+)deg\)/g)].map((match) => Number(match[1]));
+
+test("a shut laptop looks shut, and an open one looks as it always did", async () => {
+  const { laptopPose, lidAngle, shutSpan } = await import("../src/lib/laptopPose.ts");
+  for (const size of [{ lid: 210, base: 16, drop: 10 }, { lid: 338, base: 22, drop: 80 }]) {
+    const open = laptopPose(0, size);
+    assert.match(open.base, /^translate3d\(0px, -?0\.0px, 0px\) scale\(1\.0000\) rotateX\(8\.00deg\) rotateY\(-14\.00deg\) rotateZ\(-?0\.00deg\)/);
+    assert.equal(tilts(open.screen)[1] + 0, 0, "The lid stands upright.");
+    assert.equal(open.shade, 0, "The screen is bright.");
+    assert.ok(!open.above && !open.away, "Neither keyboard nor cover shows.");
+
+    const shut = laptopPose(1, size);
+    const [view, lid] = tilts(shut.screen);
+    assert.ok(lidAngle(1) > 89, "The lid lies on the base.");
+    assert.ok(view + lid < -110, "The screen faces away from the visitor, who sees the cover of the lid.");
+    assert.ok(view < -25, "The visitor looks down on the shut laptop.");
+    assert.ok(shut.above && shut.away, "The cover shows, the screen does not.");
+    for (let step = 0; step <= 40; step++) {
+      const pose = laptopPose(step / 40, size);
+      const [tilt, fold] = tilts(pose.screen);
+      if (Math.abs(tilt + fold + 90) > 0.1) assert.equal(pose.away, tilt + fold < -90, "Each side of the lid shows only when it faces the visitor.");
+    }
+    const { top, bottom } = shutSpan(size);
+    assert.ok(top > 0 && bottom < size.lid + size.base + size.drop + 20, "It lies about where the open one stood.");
+  }
+  let last = -1;
+  for (let step = 0; step <= 50; step++) {
+    assert.ok(lidAngle(step / 50) >= last, "The lid only ever closes on the way.");
+    last = lidAngle(step / 50);
+  }
+});
+
+test("the laptop shuts and opens in view, at two separate points", async () => {
+  const { tiedRange, turnPoints, turnTime, watchTurn } = await import("../src/lib/laptopTurn.ts");
+  const HEADER = 72;
+  /** Share of something `height` tall at `top` on the page that is in the window. */
+  const seen = (top, height, scroll, window) =>
+    Math.max(0, Math.min(top + height, scroll + window) - Math.max(top, scroll + HEADER)) / height;
+
+  for (const [name, place, shutHeight] of [
+    ["phone", { top: 690, height: 226, shutTop: 60, window: 719 }, 125],
+    ["small phone", { top: 720, height: 212, shutTop: 56, window: 560 }, 118],
+    ["tall tablet, laptop in view from the start", { top: 640, height: 360, shutTop: 95, window: 1024 }, 200],
+  ]) {
+    const points = turnPoints(place);
+    assert.ok(points.open - points.shut >= 60, `${name}: closing and opening need two separate points.`);
+    assert.ok(points.shut >= 60, `${name}: it must stand open at the top of the page.`);
+    assert.ok(seen(place.top, place.height, points.open, place.window) > 0.95, `${name}: it opens only once it is in view.`);
+
+    // Down at a slow and at a normal speed, in px per ms.
+    for (const speed of [0.25, 0.7]) {
+      const shutAt = points.shut + turnTime(true, points, speed) * speed;
+      assert.ok(seen(place.top + place.shutTop, shutHeight, shutAt, place.window) > 0.95, `${name} at ${speed}: shut in full view.`);
+      const leaves = place.top + place.shutTop - HEADER;
+      assert.ok((leaves - shutAt) / speed > 250, `${name} at ${speed}: a moment to see it shut.`);
+    }
+
+    const follow = (path) => {
+      const isShut = watchTurn(points, path[0]);
+      return path.map((scroll) => isShut(scroll));
+    };
+    const { shut, open } = points;
+    assert.deepEqual(follow([0, shut - 5, shut + 5, open + 200]), [false, false, true, true], `${name}: down`);
+    assert.deepEqual(follow([0, open + 900, open + 60, open - 5, 0]), [false, true, true, false, false], `${name}: a flick past it, then back`);
+    assert.deepEqual(follow([0, shut + 45, 0]), [false, true, false], `${name}: always open at the top`);
+    for (const point of [shut, open]) {
+      const start = point === shut ? [0] : [0, open + 300];
+      const tremble = Array.from({ length: 20 }, (_, step) => point + (step % 2 ? 12 : -12));
+      const states = follow([...start, ...tremble]).slice(start.length + 1);
+      assert.equal(new Set(states).size, 1, `${name}: a trembling finger must not make it flap at ${point}.`);
+    }
+  }
+
+  assert.equal(turnTime(true, { shut: 0, open: 500, shutBy: 400 }, 9), 380, "Never faster than the eye can follow.");
+  // Tied to the scroll, it is shut long before it reaches the header.
+  for (const place of [{ top: 200, shutTop: 170 }, { top: 330, shutTop: 170 }]) {
+    assert.ok(tiedRange(place) <= (place.top + place.shutTop - HEADER) * 0.75);
+  }
+});
+
 /** Reads the numbers back from a card's style: sideways place in percent of a card, and opacity. */
 function standing(frame) {
   const shifts = [...frame.transform.matchAll(/translate3d\((-?[\d.]+)%/g)].map((match) => Number(match[1]));

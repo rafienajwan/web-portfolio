@@ -37,7 +37,8 @@ export default function PetalArcBackdrop() {
       ref={rootRef}
       data-petal-backdrop
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      // As high as the window with Safari's toolbar hidden, so the sliding toolbar never resizes and repaints it.
+      className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh overflow-hidden"
     >
       {/* Pure wide radial gradients without heavy CSS filter: blur() for lightweight 60fps painting */}
       <div ref={layerARef} className="absolute inset-0">

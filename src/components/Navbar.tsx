@@ -112,8 +112,8 @@ export default function Navbar() {
     let atTop: boolean | null = null;
 
     const part = addPart(header, {
-      draw: ({ scroll, end }) => {
-        if (progressBarRef.current) {
+      draw: ({ scroll, end, quiet }) => {
+        if (progressBarRef.current && !quiet) {
           const ratio = Math.min(1, Math.max(0, scroll / end));
           progressBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
         }

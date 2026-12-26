@@ -9,6 +9,8 @@ export interface View {
   height: number;
   /** The furthest the page can scroll. */
   end: number;
+  /** Something large is moving. Decoration that follows the scroll rests until it is done. */
+  quiet: boolean;
 }
 
 interface Part {
@@ -20,7 +22,7 @@ interface Part {
   draw: (view: View) => boolean | void;
 }
 
-const view: View = { now: 0, elapsed: 0, scroll: 0, scrolledAt: 0, height: 1, end: 1 };
+const view: View = { now: 0, elapsed: 0, scroll: 0, scrolledAt: 0, height: 1, end: 1, quiet: false };
 const parts = new Set<{ part: Part; seen: boolean; arriving: boolean; awake: boolean }>();
 let width = 0;
 let frame = 0;
@@ -127,6 +129,13 @@ export function addPart(node: Element, part: Part, near = "0px") {
     previous = 0;
   };
   return { wake, remove };
+}
+
+/** Asks the decoration to rest, and wakes it again to catch up. */
+export function hush(on: boolean) {
+  if (view.quiet === on) return;
+  view.quiet = on;
+  if (!on) wakeAll();
 }
 
 /** True once the page has not scrolled for a moment. */
