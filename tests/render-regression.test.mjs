@@ -13,7 +13,8 @@ const heroSource = path.resolve("src/components/Hero.tsx");
 const profilePortraitSource = path.resolve("src/components/ProfilePortrait.tsx");
 const navbarSource = path.resolve("src/components/Navbar.tsx");
 const aboutSource = path.resolve("src/components/About.tsx");
-const experienceSectionSource = path.resolve("src/components/ExperienceAndAchievements.tsx");
+const experienceSectionSource = path.resolve("src/components/WorkExperience.tsx");
+const badgesSource = path.resolve("src/components/Badges.tsx");
 const contactSource = path.resolve("src/components/Contact.tsx");
 const projectCardSource = path.resolve("src/components/ProjectShowcase.tsx");
 const projectPreviewSource = path.resolve("src/components/ProjectPreview.tsx");
@@ -212,7 +213,8 @@ test("the page follows the modern Petal Arc + Liquid Glass composition order", a
     "<Navbar",
     "<Hero",
     "<FeaturedProjects",
-    "<ExperienceAndAchievements",
+    "<WorkExperience",
+    "<Badges",
     "<About",
     "<Contact",
   ];
@@ -220,7 +222,7 @@ test("the page follows the modern Petal Arc + Liquid Glass composition order", a
 
   assert.ok(
     positions.every((position) => position >= 0),
-    "Expected PetalArcBackdrop, Navbar, Hero, Projects, Experience, About, and Contact.",
+    "Expected PetalArcBackdrop, Navbar, Hero, Projects, Experience, Badges, About, and Contact.",
   );
   assert.deepEqual(
     positions,
@@ -399,8 +401,8 @@ test("work experience lists all 5 roles in reverse chronological order with upda
   }
 });
 
-test("work experience never speaks in the first person", async () => {
-  const { experiences } = await import("../src/data/experience.ts");
+test("work experience and badges never speak in the first person", async () => {
+  const [{ experiences }, { achievements }] = await Promise.all([import("../src/data/experience.ts"), import("../src/data/achievements.ts")]);
   const firstPerson = /(?<![\p{L}\p{N}])(?:I|my|we|our|us|saya|kami|kita)(?![\p{L}\p{N}])/iu;
   assert.ok(firstPerson.test("What we built") && !firstPerson.test("Built for users"), "The check itself must work.");
 
@@ -411,16 +413,55 @@ test("work experience never speaks in the first person", async () => {
       }
     }
   }
+  for (const { id, i18n } of achievements) {
+    for (const text of Object.values(i18n).flatMap(Object.values)) assert.doesNotMatch(text, firstPerson, `${id}: "${text}"`);
+  }
 });
 
-test("credentials follow the CV cleanly", async () => {
-  const html = await readHomepage();
-  const credentials = getMarkedElements(html, "li", "data-credential");
-
+test("badges and certifications have a section of their own, right after work experience", async () => {
+  const [html, translations, { achievements }] = await Promise.all([
+    readHomepage(),
+    readFile(path.resolve("src/data/translations.ts"), "utf8"),
+    import("../src/data/achievements.ts"),
+  ]);
+  const ids = ["google-cloud-badges", "bangkit-cloud", "idcamp-backend", "idcamp-data"];
+  const sections = getMarkedElements(html, "section", "aria-labelledby");
+  const section = (id) => sections.find(({ openingTag }) => getAttribute(openingTag, "id") === id).content;
   assert.deepEqual(
-    credentials.map((entry) => getAttribute(entry.openingTag, "data-credential")),
-    ["google-cloud-badges", "idcamp-backend", "idcamp-data"],
+    sections.map(({ openingTag }) => getAttribute(openingTag, "id")),
+    ["hero", "projects", "experience", "badges", "about"],
   );
+
+  const badges = section("badges");
+  assert.match(badges, />Badges and certifications<\/h2>/);
+  assert.match(translations, /heading: "Badge dan sertifikasi"/);
+  const entries = getMarkedElements(badges, "li", "data-credential");
+  assert.deepEqual(entries.map(({ openingTag }) => getAttribute(openingTag, "data-credential")), ids);
+  assert.deepEqual(achievements.map(({ id }) => id), ids);
+  achievements.forEach(({ i18n }, index) => {
+    for (const text of Object.values(i18n.en)) assert.ok(entries[index].content.includes(text), `The page must show: ${text}`);
+  });
+  assert.deepEqual(
+    achievements.map(({ i18n }) => [i18n.id.title, i18n.id.period, i18n.id.description]),
+    [
+      ["Google Cloud Skills Boost Badges", "September 2024 - Februari 2025", "Menyelesaikan jalur pembelajaran praktik dan skill badge Google Cloud."],
+      ["Bangkit Academy 2024, Cloud Computing", "September 2024 - Januari 2025", "Lulus dari jalur Cloud Computing, termasuk proyek akhir tim."],
+      ["Penerima Beasiswa IDCamp Back-End Developer Menengah & Mahir", "Januari 2025 - Juni 2025", "Terpilih mengikuti kelas beasiswa Back-End Developer tingkat Menengah dan Mahir."],
+      ["Penerima Beasiswa IDCamp Data Scientist Menengah & Mahir", "Januari 2026 - Juni 2026", "Terpilih mengikuti kelas beasiswa Data Scientist tingkat Menengah dan Mahir."],
+    ],
+  );
+  for (const { id, i18n } of achievements.filter(({ id }) => id.startsWith("idcamp"))) {
+    assert.doesNotMatch(JSON.stringify(i18n), /certif|sertif/i, `${id} was a scholarship class, not a certification.`);
+  }
+
+  // One way out: the public profile. The Bangkit certificate is not linked.
+  const links = [...badges.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map((match) => match[1]);
+  assert.deepEqual(links, ["https://www.cloudskillsboost.google/public_profiles/2686f6bd-874d-4263-8664-e3ef03729b83"]);
+
+  // Work experience keeps the Bangkit role and nothing of this list, and does not end with a stray line.
+  const work = section("experience");
+  assert.doesNotMatch(work, /data-credential|IDCamp|Skills Boost/);
+  assert.match(work, /data-experience-entry="bangkit" class="[^"]*\blast:border-b-0\b/);
 });
 
 test("all four projects stay on the page, each with real captures or its system outline", async () => {
@@ -921,7 +962,7 @@ test("Instagram stands with the email address, with its name for screen readers"
 test("stickers and pen marks answer the visitor instead of looping", async () => {
   const [html, css] = await Promise.all([readHomepage(), readFile(globalsCssSource, "utf8")]);
 
-  for (const sticker of ["laptop", "parcel", "container", "bowl", "sprout", "booking", "letter"]) {
+  for (const sticker of ["laptop", "parcel", "container", "bowl", "sprout", "booking", "letter", "medal"]) {
     assert.match(html, new RegExp(`data-section-mascot="${sticker}"`), `Expected the ${sticker} sticker.`);
   }
   const loops = [...css.matchAll(/animation:\s*([a-z-]+)[^;]*\binfinite\b/g)].map((match) => match[1]);
@@ -946,7 +987,7 @@ test("footer landmark sits outside main and Reveal avoids near-fold flashes", as
 });
 
 test("containers retain horizontal side gutters below max-w-[1180px]", async () => {
-  for (const file of [heroSource, navbarSource, aboutSource, experienceSectionSource, contactSource]) {
+  for (const file of [heroSource, navbarSource, aboutSource, experienceSectionSource, badgesSource, contactSource]) {
     const source = await readFile(file, "utf8");
     assert.doesNotMatch(
       source,

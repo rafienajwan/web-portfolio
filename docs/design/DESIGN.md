@@ -71,6 +71,7 @@ One small family of die-cut laptop stickers and a handful of hand-drawn pen mark
   5. **Work experience:** a calendar chat bubble with ticks, for the WhatsApp booking flow.
   6. **Core focus:** a small laptop, a relative of the hero laptop.
   7. **Contact:** a letter in its envelope.
+  8. **Badges and certifications:** a medal on its ribbon. This one stands on the line above the entries.
 - **Pen marks** (leaf, plus, pulse, tick, cursor, star) sit beside the Projects heading, around the portrait and between the names in the tool row.
 - **Motion answers the visitor, then settles:** stickers climb up when scrolled into view, watch the pointer, and do one short trick on hover, tap or focus. A trick waits until the page and the cards stand still. Pen marks beside the heading and the portrait sway with the scroll and step away from the pointer. None of these loop.
 - **`prefers-reduced-motion: reduce`:** every sticker stands still in its finished pose.
@@ -110,14 +111,25 @@ Under the four stack lists every tool glides by in one row, with a pen mark betw
 
 ---
 
-## 7. Contact Card
+## 7. Badges and Certifications
+
+A section of its own between Work experience and Core focus.
+
+- **An open strip, not a third panel.** The heading and the entries stand on the page background between two thin lines. It gives the eye a rest between the two white panels.
+- **Three columns of their own width** from 1024px: the Google Cloud badges with four names from the public profile, Bangkit Academy, and the two IDCamp classes one above the other. Two columns from 640px, one below that. There are no icons and no copies of anyone's badge pictures.
+- **Said as it is:** the IDCamp entries are scholarship classes and are not called certifications. Bangkit also stays in Work experience, because it was a role in a team.
+- **Not in the menu.** The section follows Work experience directly, and a fifth entry would crowd the header at 768px.
+
+---
+
+## 8. Contact Card
 
 - **Ways to reach Anjas stand together:** the email address with its copy button, then Instagram. On a phone Instagram has its own line under the email. LinkedIn, GitHub and the CV stay in the bottom line.
 - **The Instagram icon** is a small inline drawing in the text colour, because the icon set has no brand marks.
 
 ---
 
-## 8. Keeping Motion Smooth on Phones
+## 9. Keeping Motion Smooth on Phones
 
 - **Only `transform` and `opacity` move.** Anything that loops or glides is handed to the browser whole, so it keeps running while the page is busy. This also holds for browsers without scroll-driven animations, such as Safari 18.
 - **One frame loop for the whole page** (`src/lib/frames.ts`). It reads the scroll position once per frame for every part. Sizes and places are measured when the page changes size, never while it scrolls.
@@ -129,6 +141,6 @@ Under the four stack lists every tool glides by in one row, with a pen mark betw
 
 ---
 
-## 9. Going Live
+## 10. Going Live
 
 `vercel.json` lets `main` go live only when its newest commit is a merged pull request: `Merge pull request #N ...`, or a squash title that ends in `(#N)`. Any other commit on `main` is skipped. Every other branch gets a preview.

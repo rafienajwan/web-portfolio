@@ -1,11 +1,15 @@
 import type { Locale } from "@/lib/locale";
 
+export type AchievementId = "google-cloud-badges" | "bangkit-cloud" | "idcamp-backend" | "idcamp-data";
+
 export interface Achievement {
-  id: string;
+  id: AchievementId;
   title: string;
   period: string;
   description: string;
   href?: string;
+  /** Names of a few badges, exactly as the public profile writes them. */
+  badges?: string[];
   i18n: Record<
     Locale,
     {
@@ -23,6 +27,12 @@ export const achievements: Achievement[] = [
     period: "September 2024 - February 2025",
     description: "Completed hands-on Google Cloud learning paths and skill badges.",
     href: "https://www.cloudskillsboost.google/public_profiles/2686f6bd-874d-4263-8664-e3ef03729b83",
+    badges: [
+      "Implement DevOps Workflows in Google Cloud",
+      "Build Infrastructure with Terraform on Google Cloud",
+      "Application Development with Cloud Run",
+      "Develop Your Google Cloud Network",
+    ],
     i18n: {
       en: {
         title: "Google Cloud Skills Boost Badges",
@@ -33,6 +43,24 @@ export const achievements: Achievement[] = [
         title: "Google Cloud Skills Boost Badges",
         period: "September 2024 - Februari 2025",
         description: "Menyelesaikan jalur pembelajaran praktik dan skill badge Google Cloud.",
+      },
+    },
+  },
+  {
+    id: "bangkit-cloud",
+    title: "Bangkit Academy 2024, Cloud Computing",
+    period: "September 2024 - January 2025",
+    description: "Graduated from the Cloud Computing path, including the final team project.",
+    i18n: {
+      en: {
+        title: "Bangkit Academy 2024, Cloud Computing",
+        period: "September 2024 - January 2025",
+        description: "Graduated from the Cloud Computing path, including the final team project.",
+      },
+      id: {
+        title: "Bangkit Academy 2024, Cloud Computing",
+        period: "September 2024 - Januari 2025",
+        description: "Lulus dari jalur Cloud Computing, termasuk proyek akhir tim.",
       },
     },
   },

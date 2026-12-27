@@ -29,7 +29,7 @@ export default function ExperienceCard({
   return (
     <li
       data-experience-entry={exp.id}
-      className="group relative border-b border-line py-6 first:border-t"
+      className="group relative border-b border-line py-6 first:border-t last:border-b-0 last:pb-0"
     >
       {/* Scroll-illuminated milestone dot dead-centered on rail (x = 6px) with single-shot ripple */}
       <span
