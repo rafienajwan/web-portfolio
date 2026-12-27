@@ -9,7 +9,7 @@ const MOST_PIXELS = 4_500_000;
 /** The laptop has landed when the hero has come up this far. */
 export const LANDS_AT = 0.9;
 /** By this share of the landing the others have been thrown out of the window. */
-const GONE_AT = 0.62;
+export const GONE_AT = 0.62;
 
 type Turn = [number, number, number];
 
@@ -26,6 +26,8 @@ interface Moment {
   rise: number;
   /** The laptop's way into the hero, a little ahead of it. */
   landing: number;
+  /** The same way for the others, more softly: they are thrown and do not stick to the scroll. From 0 to 1, out of sight at 1. */
+  thrown: number;
   /** How far the lid should be shut, from 0 to 1. */
   shut: number;
   /** A clock in milliseconds, and how strongly the objects drift up and down by it, from 0 to 1. */
@@ -40,10 +42,13 @@ const quaternion = (turn: Turn) => new THREE.Quaternion().setFromEuler(new THREE
 /** How the laptop stands in the hero, and how much further it leans to show its lid when it is shut. */
 const IN_HERO: Turn = [0.2, -0.17, 0];
 const LEAN = 0.32;
+/** From this share of the landing on the page's own code fades in on the screen. */
+export const SCREEN_FROM = 0.84;
 /** In front of the page, so that its lid does not reach into it. */
 const HERO_Z = 1.3;
 /** Its lid follows the scroll slowly, so it closes calmly however fast the page moves. */
 const LID_MS = 260;
+const LID_OPENS_MS = 130;
 
 export async function createOpening(canvas: HTMLCanvasElement, touch: boolean) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
@@ -106,19 +111,20 @@ export async function createOpening(canvas: HTMLCanvasElement, touch: boolean) {
   let slow = 0;
   let lidAt = -1;
   /** Returns true while the lid is still on its way. */
-  const draw = ({ rise, landing, shut, time, drift, look }: Moment, slot: Slot, elapsed: number) => {
+  const draw = ({ rise, landing, thrown, shut, time, drift, look }: Moment, slot: Slot, elapsed: number) => {
     const unit = VIEW_HEIGHT / height;
     const tall = width / height < 0.8;
     const small = tall ? 1 : Math.min(1, halfWidth / 8);
     const fly = smoothstep(landing, 0, 1);
     page.position.z = lerp(-1.9, -0.35, fly);
-    // In the hero it falls on words too, so it is fainter.
-    page.material.opacity = shadow * lerp(1, 0.6, fly);
+    // Shadows fade while things fly, or they would arrive before the things do. In the hero they fall on words too, so
+    // they stay fainter there.
+    page.material.opacity = shadow * Math.max(1 - 0.85 * smoothstep(thrown, 0, 0.3), 0.6 * smoothstep(landing, GONE_AT, 1));
 
     names.forEach((name, order) => {
       const model = models[name];
       const { at, size } = DESK[name][tall ? "tall" : "wide"];
-      model.visible = name === "laptop" || landing < GONE_AT;
+      model.visible = name === "laptop" || thrown < 1;
       if (!model.visible) return;
 
       // Near things move more with the pointer than far ones.
@@ -133,19 +139,20 @@ export async function createOpening(canvas: HTMLCanvasElement, touch: boolean) {
       model.scale.setScalar(size * small);
 
       if (name !== "laptop") {
-        // Thrown out to its side, turning over, and gone before the words appear.
-        const out = (landing / GONE_AT) ** 1.5;
-        const side = at[0] < 0 ? -1 : 1;
-        model.position.x += side * out * (halfWidth + 4);
-        model.position.y += out * ((order % 3) - 1) * 1.4;
-        model.rotateZ(-side * out * 1.5);
+        // Thrown out to its side, turning a little, and gone before the words appear. Those in the middle leave to the
+        // left, because the laptop is on the right.
+        const out = thrown ** 1.5;
+        const side = at[0] < 0.2 ? -1 : 1;
+        model.position.x += side * out * (halfWidth * (1 - side * at[0]) + 4);
+        model.position.y += out * ((order % 3) - 1) * 0.6;
+        model.rotateZ(-side * out * 0.6);
         return;
       }
       const close = 1 - HERO_Z / DISTANCE;
       // The hero begins one window down and has come up by `rise`.
       const [slotX, slotY] = [(slot.x - width / 2) * unit, VIEW_HEIGHT * (rise - 0.5) - slot.y * unit];
       if (lidAt < 0) lidAt = shut;
-      lidAt = Math.abs(lidAt - shut) < 0.002 ? shut : follow(lidAt, shut, elapsed, LID_MS);
+      lidAt = Math.abs(lidAt - shut) < 0.002 ? shut : follow(lidAt, shut, elapsed, shut < lidAt ? LID_OPENS_MS : LID_MS);
       lid.rotation.x = (lidAt * Math.PI) / 2;
       lid.position.y = 0.03 * lidAt - DESK.laptop.middle[1];
       model.position.x = lerp(model.position.x, slotX * close, fly);
@@ -153,8 +160,8 @@ export async function createOpening(canvas: HTMLCanvasElement, touch: boolean) {
       model.position.z = lerp(model.position.z, HERO_Z, fly) + 0.8 * Math.sin(Math.PI * fly);
       model.scale.setScalar(lerp(model.scale.x, ((slot.width * unit) / LAPTOP.width) * 0.86 * close, fly));
       model.quaternion.slerp(faceCamera(slotX, slotY, quaternion([IN_HERO[0] + LEAN * lidAt, IN_HERO[1], IN_HERO[2]])), fly);
-      // The picture on the screen goes out just before the landing. Then the page's own code types on it.
-      (materials.screen as THREE.MeshStandardMaterial).emissiveIntensity = 1 - smoothstep(fly, 0.7, 0.98);
+      // The picture on the screen gives way to the page's own code, which Opening.tsx fades in by the same measure.
+      (materials.screen as THREE.MeshStandardMaterial).emissiveIntensity = 1 - smoothstep(landing, SCREEN_FROM, 1);
     });
     renderer.render(scene, camera);
 

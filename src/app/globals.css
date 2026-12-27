@@ -407,34 +407,31 @@ html[data-theme="dark"] [data-desk-object] [data-desk-picture] {
   }
 }
 
-/* The photo waits its turn: the hero keeps its place free. A trace of opacity makes the browser
-   paint it ahead of time. With 0 it would wait for the landing and drop frames right there. */
+/* The hero comes out of the haze as the laptop lands, and fades back into it on the way up (--haze, Opening.tsx). Its desk
+   objects fade with it, or they would be seen twice while the same ones fly in the opening. */
+html:is([data-intro="shut"], [data-intro="rising"], [data-intro="leaving"]) #hero :is([data-hero-words], [data-desk-object]) {
+  opacity: var(--haze, 0.01);
+  will-change: opacity;
+}
+
+/* On the way in the photo waits its turn. A trace of opacity makes the browser paint it ahead of time. With 0 it would
+   wait for the landing and drop frames right there. */
 html:is([data-intro="shut"], [data-intro="rising"]) #hero [data-portrait-field] {
   opacity: 0.01;
 }
 
-html:is([data-intro="rising"], [data-intro="landed"], [data-intro="past"]) [data-opening-words] {
+html:is([data-intro="rising"], [data-intro="landed"], [data-intro="past"], [data-intro="leaving"]) [data-opening-words] {
   visibility: hidden;
 }
 
-/* A layer of their own, so fading them in repaints nothing. */
-html[data-intro="rising"] [data-hero-words] {
-  will-change: opacity;
-}
-
 /* The hero's flat laptop only keeps the place: the real one stands there (openingScene.ts). */
-html:is([data-intro="shut"], [data-intro="rising"], [data-intro="landed"], [data-intro="past"]) #hero [data-luxury-laptop-3d] {
+html[data-intro]:not([data-intro="loading"]) #hero [data-luxury-laptop-3d] {
   opacity: 0;
 }
 
 [data-live-screen] {
   border-radius: 0.6cqw;
   opacity: 0;
-}
-
-[data-live-screen][data-on] {
-  opacity: 1;
-  transition: opacity 320ms ease-out;
 }
 
 /* Then the photo pops out, with its frame and the pen marks around it. */

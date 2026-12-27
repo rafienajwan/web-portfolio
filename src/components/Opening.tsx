@@ -9,6 +9,7 @@ import { useLocale } from "@/lib/locale";
 
 /** The objects follow the scroll this softly, so one notch of a wheel is a glide and not a jump. */
 const LAG_MS = 110;
+const THROW_MS = 150;
 /** How softly the objects follow the pointer. */
 const LOOK_MS = 160;
 /** Without a scroll or a move of the pointer for this long, everything comes to rest. */
@@ -73,8 +74,8 @@ export default function Opening() {
     const [root, stage, length] = [document.documentElement, stageRef.current, lengthRef.current];
     const [holdAt, holder, screen] = [holdRef.current, canvasRef.current, screenRef.current];
     const laptop = document.querySelector<HTMLElement>("#hero [data-luxury-laptop-3d]");
-    const words = document.querySelector<HTMLElement>("#hero [data-hero-words]");
-    if (!root.dataset.intro || !stage || !length || !holdAt || !holder || !screen || !laptop || !words) return;
+    const section = document.getElementById("hero");
+    if (!root.dataset.intro || !stage || !length || !holdAt || !holder || !screen || !laptop || !section) return;
 
     // A canvas of its own for every run: a graphics context that was given back cannot be used again.
     const canvas = document.createElement("canvas");
@@ -88,13 +89,13 @@ export default function Opening() {
       if (stopped) return;
       const top = Math.max(0, window.scrollY - length.offsetHeight);
       delete root.dataset.intro;
-      words.style.opacity = "";
+      section.style.removeProperty("--haze");
       window.scrollTo({ top, behavior: "instant" });
     };
     canvas.addEventListener("webglcontextlost", giveUp);
 
     const begin = async () => {
-      const { createOpening, LANDS_AT } = await import("@/lib/openingScene");
+      const { createOpening, GONE_AT, LANDS_AT, SCREEN_FROM } = await import("@/lib/openingScene");
       if (stopped) return;
       const scene = await createOpening(canvas, window.matchMedia("(pointer: coarse)").matches);
       if (stopped) return scene.dispose();
@@ -110,6 +111,7 @@ export default function Opening() {
       let height = 1;
       let hero = 1;
       let landing = 0;
+      let thrown = 0;
       let drift = 0;
       let drawnAt = 0;
       let drawnScroll = -1;
@@ -119,8 +121,6 @@ export default function Opening() {
       let stale = true;
       let closing = false;
       let parked = false;
-      /** Whether the visitor has seen the opening. Someone who starts further down gets the hero as it is. */
-      let seen = false;
 
       /**
        * In front of the page the stage stays in the window. Once the laptop has landed the stage lies on the page around it,
@@ -151,24 +151,31 @@ export default function Opening() {
           // After a reload further down the laptop already stands in the hero.
           arrive: ({ scroll }) => {
             landing = Math.min(1, scroll / hero / LANDS_AT);
+            thrown = Math.min(1, landing / GONE_AT);
           },
           draw: ({ scroll, elapsed, now, scrolledAt }) => {
             const toLanding = Math.min(1, scroll / hero / LANDS_AT);
             landing = follow(landing, toLanding, elapsed, LAG_MS / 2);
-            const settled = Math.abs(landing - toLanding) < 0.0004;
-            if (settled) landing = toLanding;
+            const toThrown = Math.min(1, toLanding / GONE_AT);
+            thrown = follow(thrown, toThrown, elapsed, THROW_MS);
+            if (Math.abs(thrown - toThrown) < 0.0004) thrown = toThrown;
+            if (Math.abs(landing - toLanding) < 0.0004) landing = toLanding;
+            const settled = landing === toLanding && thrown === toThrown;
             const down = landed(landing);
-            seen ||= !down;
             if (down !== parked) {
               park(down);
               parked = down;
               stale = true;
             }
 
-            const state = down ? (seen ? "landed" : "past") : scroll / hero > 0.04 ? "rising" : "shut";
-            if (root.dataset.intro !== state) root.dataset.intro = state;
-            // The words come out of the haze once the laptop has passed them. Never quite 0, so they are drawn beforehand.
-            words.style.opacity = down ? "" : Math.max(0.01, Math.min(1, (landing - 0.55) / 0.4)).toFixed(3);
+            // On the way back up the hero fades as a whole, photo included, and the photo pops out again only for someone who
+            // has been all the way at the top.
+            const was = root.dataset.intro;
+            const wasDown = was === "landed" || was === "past" || was === "leaving";
+            const state = down ? (was === "rising" || was === "landed" ? "landed" : "past") : scroll / hero <= 0.04 ? "shut" : wasDown ? "leaving" : "rising";
+            if (was !== state) root.dataset.intro = state;
+            // The hero comes out of the haze once the laptop has passed it. Never quite 0, so it is drawn beforehand.
+            section.style.setProperty("--haze", Math.max(0.01, Math.min(1, (landing - GONE_AT) / 0.32)).toFixed(3));
 
             // It shuts on its way out of the window at the top.
             const middle = (hero + slot.y - scroll) / height;
@@ -187,12 +194,14 @@ export default function Opening() {
             // Drifting alone needs no more than about forty pictures a second.
             if (!down && !stale && !moves && now - drawnAt < 22) return true;
             const rise = down ? 0.5 + slot.y / height : scroll / hero;
-            closing = scene.draw({ rise, landing: down ? 1 : landing, shut, time: now, drift, look }, slot, moves ? elapsed : 0);
+            closing = scene.draw({ rise, landing: down ? 1 : landing, thrown, shut, time: now, drift, look }, slot, moves ? elapsed : 0);
             [drawnAt, drawnScroll, lidAt, stale] = [now, scroll, shut, false];
 
             // The code on the laptop is a part of the page: sharp, in the visitor's language, and cheap to type.
-            const place = down ? scene.onScreen(screenWidth) : null;
-            screen.toggleAttribute("data-on", place !== null);
+            const share = Math.max(0, (landing - SCREEN_FROM) / (1 - SCREEN_FROM));
+            const place = share > 0 ? scene.onScreen(screenWidth) : null;
+            screen.toggleAttribute("data-on", place !== null && down);
+            screen.style.opacity = place === null ? "0" : (share * share * (3 - 2 * share)).toFixed(3);
             if (place) screen.style.transform = place;
             return closing || !settled || looking || (!down && drift > 0.01);
           },
