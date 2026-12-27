@@ -204,22 +204,84 @@ export const MODELS = {
     };
   },
   decoy: () => {
-    const head = round((y) => Math.sqrt(Math.max(0, 19.6 ** 2 - (y - 31) ** 2)), 36.4);
+    /** A ball pulled into another shape. `shape` moves each point of the ball of radius 1. */
+    const formed = (shape, material) => {
+      const geometry = new THREE.SphereGeometry(1, 96, 64);
+      const point = geometry.attributes.position;
+      const place = new THREE.Vector3();
+      for (let k = 0; k < point.count; k += 1) {
+        shape(place.fromBufferAttribute(point, k));
+        point.setXYZ(k, place.x, place.y, place.z);
+      }
+      geometry.computeVertexNormals();
+      return new THREE.Mesh(geometry, material);
+    };
+    const rise = (from, to, value) => THREE.MathUtils.smoothstep(value, from, to);
+    // The breast is full on the left, the back runs out into a tail that points up on the right.
+    const body = formed((v) => {
+      const back = rise(-0.1, 1, v.x);
+      const slim = 1 - 0.62 * back ** 1.6;
+      v.set(v.x * 33 + 2 * back, v.y * 17.5 * slim + 15 * back ** 2.4, v.z * 18 * slim);
+    }, vinyl(PALE));
+    const feather = (wide, high, color, lift) =>
+      formed((v) => {
+        const back = rise(-0.4, 1, v.x);
+        v.set(v.x * wide, v.y * high * (1 - 0.7 * back ** 2) + 5.5 * back ** 2, v.z * lift);
+      }, vinyl(color));
+    /** Head, bill and eyes look to the left, the way the duck swims. */
+    const looking = (...parts) => {
+      const head = new THREE.Group().add(...parts);
+      return at(head, 36, 32.6, 4, [0.05, -0.34, 0]);
+    };
+    const onHead = (side, up, out = 18) => [Math.sin(side) * Math.cos(up) * out, Math.sin(up) * out, Math.cos(side) * Math.cos(up) * out];
+    const spot = (mesh, [x, y, z], size = [1, 1, 1]) => {
+      mesh.position.set(x, y, z);
+      mesh.scale.set(...size);
+      return mesh;
+    };
+    const dot = (radius, material) => new THREE.Mesh(new THREE.SphereGeometry(radius, 40, 28), material);
+    const orange = () => vinyl(0xff9a2e);
+    const feet = [
+      [45, -1, 4],
+      [60, 1, 0],
+    ].flatMap(([x, side, z]) => [
+      cord([[x, 74, z], [x + side * 0.2, 83, z + 0.4], [x + side * 0.4, 88.4, z + 0.6]], 1.9, orange()),
+      ...[-0.55, 0, 0.55].map((turn) => ball(x + side * 0.4 + Math.sin(turn - 0.35) * 4.4, 90.2, z + 2.6 + Math.cos(turn - 0.35) * 3.2, 2.2, orange(), [0.92, 0.62, 2], [0, turn - 0.35, 0])),
+      ball(x + side * 0.4 - 1.2, 90.4, z + 4, 4, orange(), [1.05, 0.42, 1.05]),
+    ]);
     return {
-      legs: legs(43, 60, 78),
+      legs: feet,
       body: [
-        ball(50, 62, 0, 20, vinyl(PALE), [1.62, 0.94, 1]),
-        ball(76, 50.5, 0, 9.4, vinyl(PALE), [1.2, 0.86, 0.8], [0, 0, 0.8]),
-        ball(60, 61.5, 15.4, 12.6, vinyl(INDIGO), [1.2, 0.68, 0.45], [0, 0.2, 0.18]),
+        at(body, 54, 65.4, 0),
+        at(feather(16, 9.4, INDIGO, 4.6), 62.6, 64.4, 15, [0, 0.16, 0.06]),
+        at(feather(11.5, 6, 0x8f9afc, 3.4), 60.6, 62.2, 18.2, [0, 0.16, 0.06]),
       ],
       head: [
-        ball(36.6, 51, 0, 14.4, vinyl(GREEN), [1, 0.62, 1]),
-        ball(36.4, 31, 0, 19.6, vinyl(GREEN)),
-        turned([[13.8, -2.6], [16.4, -4], [16.8, -6.4], [14.6, -8], [12.4, -7]], vinyl(0xffffff), 36.8),
-        ball(36.4, 39.4, 18.6, 8.8, vinyl(ORANGE), [1.12, 0.42, 0.95]),
-        cord([[28.6, 39.9, 22.6], [32, 40.6, 25.6], [36.4, 40.9, 26.8], [40.8, 40.6, 25.6], [44.2, 39.9, 22.6]], 0.42, vinyl(0xc06a14)),
+        // The neck grows out of the breast, with the white ring of a drake around it.
+        at(new THREE.Mesh(new THREE.CylinderGeometry(12.4, 13.2, 11, 64), vinyl(GREEN)), 37.4, 47.6, 3, [0, 0, 0.12]),
+        at(new THREE.Mesh(new THREE.TorusGeometry(12.9, 2, 20, 90), vinyl(0xffffff)), 38, 53, 3, [Math.PI / 2, 0.12, 0]),
+        looking(
+          spot(dot(18, vinyl(GREEN)), [0, 0, 0], [1, 0.97, 1]),
+          formed((v) => {
+            const tip = rise(-0.2, 1, v.z);
+            v.set(v.x * (6.6 + 1.7 * tip), v.y * (4.4 - 2.3 * tip) - 3.6 + 1.5 * tip ** 2, 18.8 + v.z * 8.8);
+          }, orange()),
+          formed((v) => {
+            const tip = rise(-0.2, 1, v.z);
+            v.set(v.x * (5.4 + 1.2 * tip), v.y * 1.7 - 6.7 + 0.6 * tip, 17 + v.z * 7);
+          }, vinyl(0xe87d14)),
+          ...[-1.7, 1.7].map((x) => spot(dot(0.55, ink()), [x, 0.05, 21])),
+          ...[-1, 1].map((side) => spot(dot(2.4, new THREE.MeshPhysicalMaterial({ color: 0xff9ecb, roughness: 0.6 })), onHead(side * 0.84, -0.2, 17.6), [1, 0.7, 0.5])),
+        ),
       ],
-      eyes: eyes(36.4, 28.6, head),
+      eyes: [
+        looking(
+          ...[-1, 1].flatMap((side) => {
+            const [x, y, z] = onHead(side * 0.47, 0.2, 17.4);
+            return [spot(dot(3, ink()), [x, y, z], [0.95, 1.14, 0.75]), spot(dot(0.75, new THREE.MeshBasicMaterial({ color: 0xffffff })), [x * 1.09 - 0.7, y * 1.09 + 1.1, z * 1.09 + 0.7])];
+          }),
+        ),
+      ],
     };
   },
 };

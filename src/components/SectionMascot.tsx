@@ -129,9 +129,9 @@ const art: Record<FigureName, React.ReactNode> = {
     <>
       <Layer of="decoy" name="legs" />
       <Layer of="decoy" name="body" />
-      <g data-trick="nod" style={{ transformOrigin: "37px 52px" }}>
+      <g data-trick="nod" style={{ transformOrigin: "38px 52px" }}>
         <Layer of="decoy" name="head" />
-        <Eyes of="decoy" y={28.6} />
+        <Eyes of="decoy" y={29} />
       </g>
     </>
   ),
