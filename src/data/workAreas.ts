@@ -38,7 +38,7 @@ export const workAreas: WorkArea[] = [
       "Supabase",
       "Redis",
       "Drizzle ORM",
-      "Firebase",
+      "Firestore",
       "JWT",
       "Sanctum",
     ],

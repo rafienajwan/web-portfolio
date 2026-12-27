@@ -118,7 +118,7 @@ export const experiences: Experience[] = [
         description:
           "Pengembangan backend untuk layanan perencanaan acara kelompok.",
         bullets: [
-          "Membangun layanan acara yang dibutuhkan grup untuk merencanakan kegiatan, sehingga penyelenggara bisa membuat, melihat, mengubah, dan menghapus acara beserta jadwal berulangnya.",
+          "Membangun layanan acara yang dibutuhkan grup untuk merencanakan kegiatan, sehingga penyelenggara bisa membuat, melihat, mengubah, dan menghapus acara beserta tanggal dan jadwal berulangnya.",
           "Merancang penyimpanan acara dan sesinya, lengkap dengan waktu dan batas peserta, sehingga tim punya dasar bersama dan data contoh untuk melanjutkan pekerjaan.",
         ],
       },

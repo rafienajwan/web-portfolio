@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import type { Project, ProjectId, ProjectMedia } from "@/data/projects";
 import { projectTranslations, uiCopy } from "@/data/translations";
+import { placeOf } from "@/lib/deck";
 import { useLocale } from "@/lib/locale";
 import { useGallery } from "@/lib/useGallery";
 import ProjectOrnaments from "./ProjectOrnaments";
@@ -38,7 +39,7 @@ function ProjectCaptures({ media, credit }: { media: ProjectMedia[]; credit?: st
               alt={item.alt[locale]}
               width={item.width}
               height={item.height}
-              sizes="(max-width: 639px) 87vw, (max-width: 1023px) 560px, 650px"
+              sizes="(max-width: 639px) 90vw, 560px"
               decoding="sync"
               data-capture=""
               aria-hidden={index !== shown}
@@ -107,7 +108,7 @@ const ProjectCard = memo(function ProjectCard({ project }: { project: Project })
       </div>
 
       <div data-card-text="">
-        <h3 className="font-display text-[24px] font-bold leading-[1.05] tracking-[-0.025em] text-foreground sm:text-[30px]">
+        <h3 className="font-display text-[24px] font-bold leading-[1.05] tracking-[-0.025em] text-foreground sm:text-[30px] lg:text-[27px] xl:text-[30px]">
           {project.name}
         </h3>
         <p className="mt-0.5 text-[15px] font-semibold text-foreground-secondary lg:mt-1.5">{text.kind}</p>
@@ -134,10 +135,10 @@ const ProjectCard = memo(function ProjectCard({ project }: { project: Project })
 export default function ProjectShowcase({ projects }: { projects: Project[] }) {
   const locale = useLocale();
   const copy = uiCopy[locale].projects;
-  const trackRef = useRef<HTMLDivElement>(null);
+  const galleryRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLOListElement>(null);
   const [front, setFront] = useState(0);
-  const { paused, turn, goTo, togglePause } = useGallery({ track: trackRef, row: rowRef, onFront: setFront });
+  const { paused, turn, goTo, togglePause } = useGallery({ gallery: galleryRef, row: rowRef, onFront: setFront });
 
   return (
     <>
@@ -158,8 +159,9 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
       </div>
 
       <div
-        ref={trackRef}
+        ref={galleryRef}
         data-gallery=""
+        className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0"
         role="group"
         aria-label={copy.galleryLabel}
         onKeyDown={(event) => {
@@ -174,8 +176,8 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
               <li
                 key={project.id}
                 data-gallery-item=""
-                data-front={index === front}
-                data-far={(index - front + projects.length) % projects.length === projects.length / 2 || undefined}
+                // Where it lies before scripts start. From then on useGallery.ts writes this.
+                data-place={placeOf(index, 0, projects.length)}
                 onClick={index === front ? undefined : () => goTo(index)}
                 onFocus={(event) => {
                   if (index !== front && event.target.matches(":focus-visible")) goTo(index);
@@ -223,8 +225,10 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
                     <span className="h-2 w-2 rounded-full bg-foreground-muted/60 transition-colors duration-150 group-hover/dot:bg-foreground" />
                     <span
                       data-gallery-mark=""
-                      className="absolute left-1/2 top-[18px] -ml-4 h-2 w-8 rounded-full bg-accent"
-                    />
+                      className="absolute left-1/2 top-[18px] -ml-4.5 h-2 w-9 overflow-hidden rounded-full bg-[var(--gallery-wait)]"
+                    >
+                      <span data-gallery-fill="" className="block h-full w-full origin-left bg-accent" />
+                    </span>
                   </button>
                 ))}
               </div>

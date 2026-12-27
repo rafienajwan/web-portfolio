@@ -1,6 +1,6 @@
 # Web Portfolio: Dual Theme, 3D Live-Coding Laptop and Project Stickers
 
-The portfolio of Rafie Najwan Anjasmara (Anjas): **Light Mode default + Dark Mode toggle**, a **CSS 3D Luxury Laptop** with a **live coding animation** that closes its lid as you scroll down, a photo with a **light that circles its frame**, a **ring of projects that turns by itself**, and **hand-drawn project stickers and pen marks** standing on each section's edge.
+The portfolio of Rafie Najwan Anjasmara (Anjas): **Light Mode default + Dark Mode toggle**, a **CSS 3D Luxury Laptop** with a **live coding animation** that closes its lid as you scroll down, a photo with a **light that circles its frame**, a **deck of project cards that moves by itself**, and **hand-drawn project stickers and pen marks** standing on each section's edge.
 
 **Default Theme:** Light (`#F5F6FC` bright airy canvas) + Full Cosmic Dark Mode (`#0E0F2D`)  
 **Liveliness Dial:** `ENERGY 3 / RHYTHM 3 / MOTION 3`
@@ -41,14 +41,16 @@ The portfolio of Rafie Najwan Anjasmara (Anjas): **Light Mode default + Dark Mod
 
 - **CSS 3D from flat layers:** base, keyboard deck, the two sides of the lid, and a shade over the screen share one `perspective: 1350px`. Nothing is nested in 3D, so a phone has little to work out.
 - **Midnight Obsidian aluminum** in both themes.
-- **Live Coding Screen Animation:** Displays a real-time typing code editor (NestJS/TypeScript snippet with syntax highlighting, blinking cursor, and a terminal bar).
-- **Typing never repaints:** each line lies under a cover in the screen's own colour that slides away. While the laptop moves or is shut, the typing stands still and is painted into the lid. It goes on from the same place.
+- **One scene per project, looped:** Medini CRM, Kamar Pelajar (eventz), BiteWise, Medic E-Commerce, Floou API and Mini Orchestrator. A scene shows the project's name, a file name, up to seven lines of code in the language that project uses, and one plain line with the result. The code is written for the site and shows only what Anjas built. There are no counts or claims on the screen.
+- **How a scene runs:** the lines are typed one after the other, then the result appears, and after 7.8 seconds the next project follows. The end of a scene's own animation starts the next one, so a closed lid or a laptop out of sight simply stops the loop.
+- **Nothing jumps:** all scenes lie in the same place, and text sizes follow the width of the screen. 41 characters and 7 lines fit from a 360px phone up.
+- **Typing never repaints:** each line lies under a cover in the screen's own colour that slides away. While the laptop moves or is shut, the scene stands still and is painted into the lid. It goes on from the same place.
 - **It really shuts.** The laptop swings round while its lid folds down, and the view rises from just below the screen to above the lid. At the end the visitor looks down on a shut laptop: the cover on top, the edge of the base in front, no screen in sight.
 - **Shut and opened in view:**
   - On phones and tablets each turn plays by itself, because there the page scrolls ahead of the scripts. Scrolling down shuts it low in the window, scrolling up opens it once all of it is below the header. The two points are separate, a trembling finger changes nothing, and Safari's toolbar does not move them. A fast scroll gets a quicker turn, 0.38 to 0.95 seconds.
   - With a mouse or trackpad the turn follows the scroll. It is shut well before it reaches the header.
   - At the top of the page it always stands open. After a fast flick past it, it is shut when the visitor comes back.
-- **`prefers-reduced-motion: reduce`:** Static open laptop with completed code snippet.
+- **`prefers-reduced-motion: reduce`:** Static open laptop with one complete scene. Screen readers skip the screen.
 
 ---
 
@@ -79,17 +81,16 @@ A thin ring of light in the site's indigo, pink and teal turns slowly around the
 
 ## 5. Project Gallery
 
-The four projects stand on one 3D ring: one card in front, a neighbour tilted and peeking in on each side.
+The four projects lie in a deck in the middle of the page: one card in front, its two neighbours tucked close behind it.
 
-- **It turns by itself.** After 5 seconds without the visitor doing anything here, the next card glides in. After the last comes the first, in the same direction, so nothing rewinds.
-- **The visitor comes first.** It waits while a finger, a moving pointer or keyboard focus is on it, and for 5 quiet seconds after any scroll, swipe or click. It only runs while at least half of it is on screen and the tab is open. A pause button beside the arrows stops it for good.
-- **The page never scrolls by itself.** The ring's position is the sum of two things: whole cards from the timer, arrows, dots, keys and swipes, and what the page scroll adds. They only add up, so both work at the same time without a jump.
-- **On larger screens the page scroll turns the ring too.** From 1024px wide and 620px tall the section is held below the header for about two screens. Smaller windows are not held; there the ring turns with a sideways swipe, and the browser keeps up-and-down scrolling.
-- **Each project rests in the exact middle,** with the same sliver of a neighbour on each side. When the page scroll stops between two cards, the nearest one settles.
-- **One centre line.** This is the only section with a centred heading: heading, front card and dots share the middle. The pause button and the counter hang beside the arrows so they cannot push the dots off centre. On larger screens the card and its controls are centred together below the header.
-- **Air around the card.** About two thirds of the window on larger screens: 960px at 1440. On a 390x844 phone the card and its controls fit on one screen.
+- **Inside the column of the header.** Front card and neighbours together are exactly as wide as the header's content, 1180px at most. Nothing reaches the edges of the window.
+- **It never holds the page.** The gallery is as tall as its cards and scrolls by like any other part. It neither follows the page scroll nor moves it, and it takes neither the wheel nor the focus.
+- **It moves on by itself** after 5 seconds. The bar in the active dot fills up meanwhile. The bar is the timer, so it stands still whenever the timer does: while the visitor points at a card, touches it, has the keyboard focus in it, has stopped it with the pause button, or has another tab open. Then it goes on from the same place. After a move by hand and when the gallery comes back into view it starts from empty.
+- **The visitor can move it** with a sideways swipe, the arrows, the dots, the left and right keys, or a click on a neighbour. Up-and-down scrolling stays with the browser.
+- **Changing cards:** the next card comes forward while the front card fades out and slips behind the others. After the last card comes the first, in the same direction, so nothing rewinds.
+- **One centre line.** This is the only section with a centred heading: heading, front card and dots share the middle. The pause button and the counter hang beside the arrows so they cannot push the dots off centre.
 - **Pictures are large.** Several captures share one screen and switch with the thumbnails below it. Terminal captures are never shown narrower than 516px on desktop or 336px on a 390px phone.
-- **`prefers-reduced-motion: reduce` or no JavaScript:** a plain list of all four projects, in order, without a timer.
+- **`prefers-reduced-motion: reduce` or no JavaScript:** a plain list of all four projects, in order, without a timer or a countdown.
 
 ---
 
