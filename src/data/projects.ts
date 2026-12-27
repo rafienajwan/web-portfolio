@@ -52,7 +52,7 @@ export const projectOutlines: Record<ProjectId, ProjectOutline> = {
     nodes: [
       { role: "Client", tech: "Capstone app" },
       { role: "API", tech: "Node.js" },
-      { role: "Data", tech: "Firebase" },
+      { role: "Data", tech: "Firestore" },
     ],
     note: "Built for Google Cloud Platform",
   },
@@ -122,7 +122,7 @@ export const projects: Project[] = [
   {
     id: "bitewise",
     name: "BiteWise",
-    tech: ["Node.js", "JavaScript", "Firebase", "Google Cloud Platform"],
+    tech: ["Node.js", "JavaScript", "Firestore", "Google Cloud Platform"],
     repo: "https://github.com/rafienajwan/BiteWise-C242-PS475",
     media: [
       {

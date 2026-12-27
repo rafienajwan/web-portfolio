@@ -91,7 +91,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
     hero: {
       headline: "Software engineer building fullstack apps, APIs, and cloud systems.",
       intro:
-        "I'm Anjas. I recently built and launched Medini CRM, one system for appointments, clinical notes, billing, and inventory across clinic branches.",
+        "I'm Anjas. I build Medini CRM with a small team: appointments, patient records, and billing for a clinic with several branches.",
       cta: "See selected work",
       roleLine: "Software Engineer · Fullstack Developer · Surabaya, Indonesia",
       links: {
@@ -112,7 +112,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
         },
         {
           title: "Cloud and delivery",
-          body: "I package services with Docker and automate their releases. The BiteWise backend went live on Google Cloud Platform, and my thesis prototype schedules containers and restarts the ones that fail.",
+          body: "I package services with Docker and automate their releases. The BiteWise backend is built for Google Cloud Platform, and my thesis prototype schedules containers and restarts the ones that fail.",
         },
       ],
     },
@@ -170,7 +170,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
     hero: {
       headline: "Software engineer untuk aplikasi web, API, dan sistem cloud.",
       intro:
-        "Saya Anjas. Baru-baru ini saya membangun dan meluncurkan Medini CRM, satu sistem untuk janji temu, catatan klinis, tagihan, dan inventaris lintas cabang klinik.",
+        "Saya Anjas. Saya membangun Medini CRM bersama tim kecil: janji temu, data pasien, dan tagihan untuk klinik dengan beberapa cabang.",
       cta: "Lihat proyek pilihan",
       roleLine: "Software Engineer · Fullstack Developer · Surabaya, Indonesia",
       links: {
@@ -191,7 +191,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
         },
         {
           title: "Cloud & deployment",
-          body: "Saya mengemas layanan dengan Docker dan mengotomatiskan rilisnya. Backend BiteWise berjalan di Google Cloud Platform, dan prototipe skripsi saya menjadwalkan container serta menjalankan ulang yang gagal.",
+          body: "Saya mengemas layanan dengan Docker dan mengotomatiskan rilisnya. Backend BiteWise dibangun untuk Google Cloud Platform, dan prototipe skripsi saya menjadwalkan container serta menjalankan ulang yang gagal.",
         },
       ],
     },
@@ -246,7 +246,7 @@ export const projectTranslations: Record<Locale, Record<ProjectId, LocalizedProj
       kind: "Multi-vendor marketplace",
       scope:
         "A marketplace for medical equipment and healthcare products. Customers, vendors, and administrators each get their own workflow, from catalog, cart, and checkout to invoices and analytics.",
-      impact: "All three roles share one ordering and tracking flow.",
+      impact: "All three roles work on the same orders, from checkout to delivery.",
       modules: ["Customer", "Vendor", "Admin", "Checkout", "Invoices", "Analytics"],
     },
     orchestrator: {
@@ -278,7 +278,7 @@ export const projectTranslations: Record<Locale, Record<ProjectId, LocalizedProj
       kind: "Marketplace multi-vendor",
       scope:
         "Marketplace untuk alat dan produk kesehatan. Pembeli, vendor, dan admin punya alur kerja masing-masing, dari katalog, keranjang, dan checkout sampai invoice dan analitik.",
-      impact: "Ketiga peran memakai satu alur pemesanan dan pelacakan yang sama.",
+      impact: "Ketiga peran mengerjakan pesanan yang sama, dari checkout sampai diterima.",
       modules: ["Pembeli", "Vendor", "Admin", "Checkout", "Invoice", "Analitik"],
     },
     orchestrator: {

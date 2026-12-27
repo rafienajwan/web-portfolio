@@ -699,6 +699,32 @@ test("the hero laptop goes through one scene per project, then starts again", as
   assert.ok(css.indexOf("animation: scene-life") > css.indexOf("@media (prefers-reduced-motion: no-preference)") && moving.includes("animation: scene-life"));
 });
 
+test("the built site only says what is true of the projects, in both languages", async () => {
+  // The page arrives in English. Indonesian, and all text shown later, is in the scripts.
+  const scripts = (await readdir(".next/static", { recursive: true })).filter((file) => file.endsWith(".js"));
+  assert.ok(scripts.length > 0, "Wording regression: expected the scripts of a fresh build.");
+  const texts = await Promise.all(scripts.map((file) => readFile(path.join(".next/static", file), "utf8")));
+  const site = [await readHomepage(), ...texts].join("\n");
+
+  for (const claim of ["10,000", "10.000", "Firebase", "redis.acquire", "medini-booking", "went live", "launched Medini"]) {
+    assert.ok(!site.includes(claim), `Wording regression: "${claim}" is back on the site.`);
+  }
+  for (const sentence of [
+    "I build Medini CRM with a small team: appointments, patient records, and billing for a clinic with several branches.",
+    "Saya membangun Medini CRM bersama tim kecil: janji temu, data pasien, dan tagihan untuk klinik dengan beberapa cabang.",
+    "The BiteWise backend is built for Google Cloud Platform",
+    "Backend BiteWise dibangun untuk Google Cloud Platform",
+    "All three roles work on the same orders, from checkout to delivery.",
+    "Ketiga peran mengerjakan pesanan yang sama, dari checkout sampai diterima.",
+    "September 2024 - February 2025",
+    "September 2024 - Februari 2025",
+    "beserta tanggal dan jadwal berulangnya",
+    "Firestore",
+  ]) {
+    assert.ok(site.includes(sentence), `Wording regression: "${sentence}" is missing.`);
+  }
+});
+
 test("a light circles the photo frame while the photo stands still", async () => {
   const [html, css] = await Promise.all([readHomepage(), readFile(globalsCssSource, "utf8")]);
   const [portrait] = getMarkedElements(html, "figure", "data-profile-portrait");

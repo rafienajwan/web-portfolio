@@ -20,18 +20,18 @@ export const achievements: Achievement[] = [
   {
     id: "google-cloud-badges",
     title: "Google Cloud Skills Boost Badges",
-    period: "September 2024 - March 2025",
+    period: "September 2024 - February 2025",
     description: "Completed hands-on Google Cloud learning paths and skill badges.",
     href: "https://www.cloudskillsboost.google/public_profiles/2686f6bd-874d-4263-8664-e3ef03729b83",
     i18n: {
       en: {
         title: "Google Cloud Skills Boost Badges",
-        period: "September 2024 - March 2025",
+        period: "September 2024 - February 2025",
         description: "Completed hands-on Google Cloud learning paths and skill badges.",
       },
       id: {
         title: "Google Cloud Skills Boost Badges",
-        period: "September 2024 - Maret 2025",
+        period: "September 2024 - Februari 2025",
         description: "Menyelesaikan jalur pembelajaran praktik dan skill badge Google Cloud.",
       },
     },
