@@ -782,7 +782,7 @@ html[data-theme="dark"] .cta-sheen::before {
 }
 
 /*
- * Stickers and pen marks. Nothing here loops: every movement answers the visitor
+ * Characters and pen marks. Nothing here loops: every movement answers the visitor
  * (scroll, pointer, tap or focus) and then settles.
  */
 [data-section-mascot] {
@@ -795,39 +795,14 @@ html[data-theme="dark"] .cta-sheen::before {
   transform-origin: 50% 100%;
 }
 
-[data-sticker-edge] * {
-  fill: #fff !important;
-  stroke: #fff !important;
-}
-
-[data-sticker-edge] path,
-[data-sticker-edge] circle {
-  stroke-width: 11 !important;
-}
-
 [data-gaze] {
   transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px));
 }
 
+/* Every layer turns around a point of the drawing field, which SectionMascot.tsx sets. */
 [data-eyes],
 [data-trick] {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-}
-
-[data-trick="nod"],
-[data-trick="grow"],
-[data-trick="hop"],
-[data-trick="hop-late"] {
-  transform-origin: 50% 100%;
-}
-
-[data-trick="flap-left"] {
-  transform-origin: 100% 100%;
-}
-
-[data-trick="flap-right"] {
-  transform-origin: 0% 100%;
+  transform-box: view-box;
 }
 
 @keyframes sticker-hop {

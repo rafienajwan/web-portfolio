@@ -1128,6 +1128,15 @@ test("stickers and pen marks answer the visitor instead of looping", async () =>
   for (const sticker of ["laptop", "parcel", "container", "bowl", "sprout", "booking", "letter", "medal", "decoy"]) {
     assert.match(html, new RegExp(`data-section-mascot="${sticker}"`), `Expected the ${sticker} sticker.`);
   }
+  const { FIGURES } = await import("../src/data/figures.ts");
+  const mascots = await readFile(path.resolve("src/components/SectionMascot.tsx"), "utf8");
+  for (const [name, layers] of Object.entries(FIGURES)) {
+    await access(path.resolve(`public/assets/figures/${name}.webp`));
+    for (const layer of layers) {
+      const used = layer === "eyes" ? `<Eyes of="${name}"` : `of="${name}" name="${layer}"`;
+      assert.ok(mascots.includes(used), `The ${layer} of the ${name} is rendered but never shown.`);
+    }
+  }
   const loops = [...css.matchAll(/animation:\s*([a-z-]+)[^;]*\binfinite\b/g)].map((match) => match[1]);
   assert.deepEqual(
     [...new Set(loops)].sort(),

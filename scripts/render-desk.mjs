@@ -1,6 +1,7 @@
 /**
- * Takes the pictures of the opening's objects, one for each theme, with the very models and light that the site uses:
- * `npm run render` after a change to src/data/desk.ts, src/lib/shapes.ts or src/lib/materials.ts.
+ * Takes the pictures of the opening's objects, one for each theme, with the very models and light that the site uses, and
+ * those of the characters (figures.mjs), layer by layer in the same light. `npm run render` after a change to
+ * src/data/desk.ts, src/data/figures.ts, src/lib/shapes.ts, src/lib/materials.ts or figures.mjs.
  * It needs Chrome or Edge. Set CHROME to its path if it is not found.
  */
 import { spawn } from "node:child_process";
@@ -12,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const OUT = path.join(ROOT, "public/assets/desk");
+const OUT = path.join(ROOT, "public/assets");
 const PIXELS = 640;
 
 const browser = [
@@ -55,8 +56,62 @@ async function takePictures(pixels) {
         edge = Math.min(edge, x, y, pixels - 1 - x, pixels - 1 - y);
       }
       const picture = await small.convertToBlob({ type: "image/webp", quality: 0.84 });
-      await fetch(`/save?name=${name}-${theme}&free=${edge}`, { method: "POST", body: picture });
+      await fetch(`/save?name=desk/${name}-${theme}&free=${edge}`, { method: "POST", body: picture });
     }
+  }
+
+  // The characters. Each layer is taken alone, but the others still throw their shadows on it.
+  const { MODELS } = await import("/scripts/figures.mjs");
+  const { FIGURES, FIGURE_EDGE } = await import("@/data/figures");
+  const { makeStudio } = await import("@/lib/materials");
+  const TILE = 288;
+  renderer.setSize(TILE * 3, TILE * 3, false);
+  const stage = new THREE.Scene();
+  stage.environment = new THREE.PMREMGenerator(renderer).fromScene(makeStudio(false), 0.015).texture;
+  const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+  sun.position.set(-50, 110, 110);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.radius = 6;
+  sun.shadow.normalBias = 0.35;
+  sun.shadow.bias = -0.0008;
+  Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 400 });
+  stage.add(sun);
+  const eye = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan((48 + FIGURE_EDGE) / 400)), 1, 10, 900);
+  eye.position.z = 400;
+  for (const [name, layers] of Object.entries(FIGURES)) {
+    const parts = MODELS[name]();
+    if (Object.keys(parts).sort().join() !== [...layers].sort().join()) throw new Error(`${name}: the layers of figures.mjs and figures.ts differ.`);
+    const figure = new THREE.Group();
+    figure.rotation.set(0.22, -0.24, 0);
+    const groups = layers.map((layer) => {
+      const group = new THREE.Group().add(...parts[layer]);
+      group.traverse((node) => {
+        if (!node.isMesh) return;
+        node.material = node.material.clone();
+        node.castShadow = node.receiveShadow = true;
+      });
+      figure.add(group);
+      return group;
+    });
+    stage.add(figure);
+    const strip = new OffscreenCanvas(TILE * layers.length, TILE);
+    const pen = strip.getContext("2d");
+    pen.imageSmoothingQuality = "high";
+    let edge = TILE;
+    groups.forEach((shown, tile) => {
+      groups.forEach((group) => group.traverse((node) => node.isMesh && Object.assign(node.material, { colorWrite: group === shown, depthWrite: group === shown })));
+      renderer.render(stage, eye);
+      pen.drawImage(canvas, tile * TILE, 0, TILE, TILE);
+      const { data } = pen.getImageData(tile * TILE, 0, TILE, TILE);
+      for (let at = 3; at < data.length; at += 4) {
+        if (data[at] < 40) continue;
+        const [x, y] = [((at - 3) / 4) % TILE, Math.floor((at - 3) / 4 / TILE)];
+        edge = Math.min(edge, x, y, TILE - 1 - x, TILE - 1 - y);
+      }
+    });
+    stage.remove(figure);
+    await fetch(`/save?name=figures/${name}&free=${edge}`, { method: "POST", body: await strip.convertToBlob({ type: "image/webp", quality: 0.9 }) });
   }
   await fetch("/done", { method: "POST" });
 }
@@ -66,7 +121,7 @@ const page = `<!doctype html><link rel="stylesheet" href="https://fonts.googleap
 <script type="module">(${takePictures})(${PIXELS}).catch((error) => fetch("/done", { method: "POST", body: String(error.stack) }));</script>`;
 
 const profile = mkdtempSync(path.join(tmpdir(), "render-desk-"));
-mkdirSync(OUT, { recursive: true });
+for (const folder of ["desk", "figures"]) mkdirSync(path.join(OUT, folder), { recursive: true });
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
   if (request.method === "POST") {
@@ -80,8 +135,9 @@ const server = createServer(async (request, response) => {
       return;
     }
     const [name, free] = [url.searchParams.get("name"), Number(url.searchParams.get("free"))];
-    writeFileSync(path.join(OUT, `${path.basename(name)}.webp`), body);
-    console.log(`${name.padEnd(18)} ${(body.length / 1024).toFixed(0)} KB, ${free} px free${free < 3 ? "  TOO TIGHT, raise its frame" : ""}`);
+    if (!/^(desk|figures)\/[a-z-]+$/.test(name)) return;
+    writeFileSync(path.join(OUT, `${name}.webp`), body);
+    console.log(`${name.padEnd(24)} ${(body.length / 1024).toFixed(0)} KB, ${free} px free${free < 3 ? "  TOO TIGHT, raise its frame" : ""}`);
     return;
   }
   if (url.pathname === "/") return response.setHeader("content-type", "text/html").end(page);

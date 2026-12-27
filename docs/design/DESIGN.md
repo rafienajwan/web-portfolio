@@ -1,6 +1,6 @@
 # Web Portfolio: Dual Theme, 3D Live-Coding Laptop and Project Stickers
 
-The portfolio of Rafie Najwan Anjasmara (Anjas): **Light Mode default + Dark Mode toggle**, a **CSS 3D Luxury Laptop** with a **live coding animation** that closes its lid as you scroll down, a photo with a **light that circles its frame**, a **deck of project cards that moves by itself**, and **hand-drawn project stickers and pen marks** standing on each section's edge.
+The portfolio of Rafie Najwan Anjasmara (Anjas): **Light Mode default + Dark Mode toggle**, a **CSS 3D Luxury Laptop** with a **live coding animation** that closes its lid as you scroll down, a photo with a **light that circles its frame**, a **deck of project cards that moves by itself**, and **project characters as small vinyl toys and hand-drawn pen marks** standing on each section's edge.
 
 **Default Theme:** Light (`#F5F6FC` bright airy canvas) + Full Cosmic Dark Mode (`#0E0F2D`)  
 **Liveliness Dial:** `ENERGY 3 / RHYTHM 3 / MOTION 3`
@@ -176,6 +176,8 @@ The home page opens with the things on a developer's desk, floating in front of 
 - **The photo waits** until the visitor is on the page. Then it pops out together with its frame and pen marks.
 - **Smooth before sharp.** A device that cannot keep up gets fewer pixels. After the landing nothing is drawn but the lid.
 - **No opening** with `prefers-reduced-motion: reduce`, without JavaScript, or without WebGL: the page starts with the hero.
+
+- **The characters are vinyl toys** in the same light, on the edges where the drawn stickers stood. `scripts/figures.mjs` models them and `npm run render` takes their pictures, layer by layer, so eyes, leaves, flaps and pens still move on their own (`SectionMascot.tsx`).
 
 ---
 
