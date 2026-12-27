@@ -6,11 +6,30 @@ import GlassSpotlight from "./GlassSpotlight";
 import Magnetic from "./Magnetic";
 import Reveal from "./Reveal";
 import SectionMascot from "./SectionMascot";
-import { CV_URL, GITHUB_URL, LINKEDIN_URL } from "@/data/links";
+import { CV_URL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL } from "@/data/links";
 import { uiCopy } from "@/data/translations";
 import { useLocale } from "@/lib/locale";
 
 const EMAIL = "rafie.anjasmara@gmail.com";
+
+/** The icon set of the site has no brand marks, so this one is drawn here. */
+function InstagramIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+      className="h-[18px] w-[18px] shrink-0"
+    >
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M17 7h.01" />
+    </svg>
+  );
+}
 
 export default function Contact() {
   const locale = useLocale();
@@ -72,7 +91,7 @@ export default function Contact() {
                 <p className="mt-4 max-w-[52ch] text-[15px] font-medium leading-relaxed text-foreground sm:text-base">
                   {copy.invitation}
                 </p>
-                <div className="mt-2 flex flex-wrap items-center gap-3">
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-4">
                   <a
                     data-primary-contact
                     href={`mailto:${EMAIL}`}
@@ -99,6 +118,18 @@ export default function Contact() {
                       </>
                     )}
                   </button>
+                  <div className="w-full sm:w-auto">
+                    <a
+                      data-instagram=""
+                      href={INSTAGRAM_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-accent underline decoration-line-strong underline-offset-4 transition-opacity duration-150 hover:opacity-80 sm:text-base"
+                    >
+                      <InstagramIcon />
+                      <span className="sr-only">Instagram</span> @rafienajwan
+                    </a>
+                  </div>
                 </div>
               </div>
 

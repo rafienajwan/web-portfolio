@@ -2,7 +2,8 @@ import PetalArcBackdrop from "@/components/PetalArcBackdrop";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
-import ExperienceAndAchievements from "@/components/ExperienceAndAchievements";
+import WorkExperience from "@/components/WorkExperience";
+import Badges from "@/components/Badges";
 import FeaturedProjects from "@/components/FeaturedProjects";
 import Contact from "@/components/Contact";
 import BackToTop from "@/components/BackToTop";
@@ -15,7 +16,8 @@ export default function Home() {
       <main data-i18n-stage="" className="relative z-10">
         <Hero />
         <FeaturedProjects />
-        <ExperienceAndAchievements />
+        <WorkExperience />
+        <Badges />
         <About />
       </main>
       <Contact />

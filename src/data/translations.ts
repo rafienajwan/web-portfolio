@@ -41,9 +41,13 @@ export interface UiCopy {
   experience: {
     heading: string;
     subtitle: string;
-    publicProfile: string;
     showMore: (count: number) => string;
     showLess: string;
+  };
+  badges: {
+    heading: string;
+    subtitle: string;
+    publicProfile: string;
   };
   projects: {
     heading: string;
@@ -119,9 +123,13 @@ export const uiCopy: Record<Locale, UiCopy> = {
     experience: {
       heading: "Work experience",
       subtitle: "Roles and training since 2024, newest first.",
-      publicProfile: "Public profile",
       showMore: (count) => `Show ${count} more`,
       showLess: "Show less",
+    },
+    badges: {
+      heading: "Badges and certifications",
+      subtitle: "Cloud training, and scholarship classes in back-end and data science.",
+      publicProfile: "Public profile",
     },
     projects: {
       heading: "Selected projects",
@@ -198,9 +206,13 @@ export const uiCopy: Record<Locale, UiCopy> = {
     experience: {
       heading: "Pengalaman kerja",
       subtitle: "Peran dan pelatihan sejak 2024, dari yang terbaru.",
-      publicProfile: "Lihat profil publik",
       showMore: (count) => `Tampilkan ${count} lagi`,
       showLess: "Tampilkan lebih sedikit",
+    },
+    badges: {
+      heading: "Badge dan sertifikasi",
+      subtitle: "Pelatihan cloud, serta kelas beasiswa back-end dan data science.",
+      publicProfile: "Lihat profil publik",
     },
     projects: {
       heading: "Proyek pilihan",

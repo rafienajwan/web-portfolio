@@ -1,49 +1,43 @@
-/* When the laptop shuts and opens. Only arithmetic: LuxuryLaptop3D.tsx does the moving. All in px of page scroll. */
+/* When the laptop shuts and opens, and how fast. Only arithmetic: LuxuryLaptop3D.tsx does the moving. */
+
+/** The numbers to change if the laptop feels too quick, or starts too early or too late. */
+export const LAPTOP_TURN = {
+  /** From the first movement to fully shut, in ms. `quick` is for a visitor who is scrolling past. */
+  shutMs: { calm: 1800, quick: 1200 },
+  openMs: { calm: 1200, quick: 800 },
+  /** It starts to shut this many px of scroll before the shut laptop would reach the header. Fewer px start it later. */
+  shutBeforeHeader: 360,
+  /** But never before the page has scrolled this far, so it stands open for a while at the top. */
+  shutAfter: 120,
+};
 
 /** Height of the fixed header, which hides the laptop as it leaves. */
 const HEADER = 72;
-/** This much of the open laptop is in view when it starts to shut. */
-const SEEN_TO_SHUT = 0.45;
-/** Never sooner than this: the laptop stands open at the top, and by then the speed of the scroll is known. */
-const FIRST = 64;
 /** A finger that trembles does not count as a change of direction. */
 const TREMBLE = 40;
-/** From shut to reaching the header: this many px of scroll in which the visitor sees it shut. */
-const HOLD = 210;
 
-const SLOWEST_MS = 950;
-const FASTEST_MS = 380;
-
-interface Place {
-  /** Top of the open laptop on the page, and its height. */
-  top: number;
-  height: number;
-  /** How far below that the shut laptop begins. */
-  shutTop: number;
-  /** Height of the window with Safari's toolbar shown. */
-  window: number;
-}
-
+/** All in px of page scroll. */
 export interface TurnPoints {
-  /** On the way down the laptop starts to shut here, low in the window. */
+  /** On the way down the laptop starts to shut here. */
   shut: number;
   /** On the way up it starts to open here, once all of it is below the header. */
   open: number;
-  /** Down here it should be shut: a little later it reaches the header. */
-  shutBy: number;
+  /** Down here the shut laptop reaches the header. */
+  leaves: number;
 }
 
-export function turnPoints({ top, height, shutTop, window }: Place): TurnPoints {
-  const shut = Math.max(FIRST, top + height * SEEN_TO_SHUT - window);
-  const open = Math.max(shut + 60, top - HEADER);
-  return { shut, open, shutBy: Math.max(shut + 60, top + shutTop - HEADER - HOLD) };
+/** `top` is where the open laptop begins on the page, and `shutTop` how far below that the shut one does. */
+export function turnPoints({ top, shutTop }: { top: number; shutTop: number }): TurnPoints {
+  const leaves = top + shutTop - HEADER;
+  const shut = Math.max(LAPTOP_TURN.shutAfter, leaves - LAPTOP_TURN.shutBeforeHeader);
+  return { shut, open: Math.max(shut + TREMBLE, top - HEADER), leaves };
 }
 
 /**
  * Follows the page scroll and answers whether the laptop should be shut.
  * Down shuts it and up opens it, each at its own point, so it never flips back and forth at one of them.
  */
-export function watchTurn({ shut, open }: TurnPoints, scroll: number, isShut = scroll >= shut) {
+export function watchTurn({ shut, open }: Pick<TurnPoints, "shut" | "open">, scroll: number, isShut = scroll >= shut) {
   let down = true;
   let turned = scroll;
 
@@ -61,11 +55,9 @@ export function watchTurn({ shut, open }: TurnPoints, scroll: number, isShut = s
   };
 }
 
-/** A visitor who scrolls fast sees a quick turn, so that it still ends in view. `speed` in px per ms. */
-export function turnTime(toShut: boolean, { shut, open, shutBy }: TurnPoints, speed: number) {
-  const way = toShut ? shutBy - shut : open - shut;
-  return Math.min(SLOWEST_MS, Math.max(FASTEST_MS, speed > 0 ? way / speed : SLOWEST_MS));
+/** As calm as the visitor's own pace allows, so that the turn still ends in view. `speed` in px per ms. */
+export function turnTime(toShut: boolean, { shut, open, leaves }: TurnPoints, speed: number) {
+  const { calm, quick } = toShut ? LAPTOP_TURN.shutMs : LAPTOP_TURN.openMs;
+  const way = toShut ? leaves - shut : open;
+  return Math.min(calm, Math.max(quick, speed > 0 ? way / speed : calm));
 }
-
-/** With a mouse or trackpad the turn stays tied to the scroll. It ends well before the shut laptop leaves. */
-export const tiedRange = ({ top, shutTop }: Pick<Place, "top" | "shutTop">) => Math.max(160, (top + shutTop - HEADER) * 0.64);

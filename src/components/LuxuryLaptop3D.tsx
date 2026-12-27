@@ -2,17 +2,19 @@
 
 import { useEffect, useRef, type Ref } from "react";
 import LaptopScenes from "./LaptopScenes";
-import { addPart, follow, hush } from "@/lib/frames";
-import { laptopPose, shutSpan, type LaptopPose, type LaptopSize } from "@/lib/laptopPose";
-import { tiedRange, turnPoints, turnTime, watchTurn, type TurnPoints } from "@/lib/laptopTurn";
+import { addPart, hush } from "@/lib/frames";
+import { dropTo, laptopPose, shutSpan, type LaptopPose, type LaptopSize } from "@/lib/laptopPose";
+import { turnPoints, turnTime, watchTurn, type TurnPoints } from "@/lib/laptopTurn";
 
 /** Phones and tablets, whatever their size. Everything else has a mouse or trackpad. */
 const TOUCH = "(hover: none) and (pointer: coarse)";
 
-/** How far, in milliseconds, the tied turn trails the scroll position. */
-const TRAIL_MS = 70;
 /** Points along a turn that are handed to the browser. */
-const SAMPLES = 32;
+const SAMPLES = 48;
+/** The shut laptop comes to lie this far above the end of its section. */
+const FLOOR = 24;
+/** The scroll speed is taken over this long, so one notch of a wheel does not count as a rush. */
+const PACE_MS = 300;
 
 const REST = "rotateX(8deg) rotateY(-14deg)";
 const REST_STILL = "rotateX(8deg) rotateY(-12deg)";
@@ -129,12 +131,11 @@ type Look = Record<string, string>;
  * A laptop that shuts as the visitor scrolls past and opens again on the way back.
  *
  * It is built from flat layers that share one perspective: base, deck, the two sides of the lid, and the shade.
- * On phones and tablets each turn is handed to the browser as finished animations and plays by itself, because
- * there the page scrolls ahead of the scripts. With a mouse or trackpad the turn follows the scroll.
+ * The scroll only says when to turn. The turn itself is handed to the browser as finished animations and plays at its
+ * own pace, which laptopTurn.ts sets. While it shuts it sinks to the end of its section, so it stays in view longer.
  */
 export default function LuxuryLaptop3D() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const windowRef = useRef<HTMLSpanElement>(null);
   const deckRef = useRef<HTMLDivElement>(null);
   const baseRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
@@ -145,12 +146,11 @@ export default function LuxuryLaptop3D() {
 
   useEffect(() => {
     const root = rootRef.current;
-    const windowMark = windowRef.current;
     const [deck, base, screen, cover] = [deckRef, baseRef, screenRef, coverRef].map((ref) => ref.current);
     const lidPart = lidPartRef.current;
     const basePart = basePartRef.current;
     const shade = shadeRef.current;
-    if (!root || !windowMark || !deck || !base || !screen || !cover || !lidPart || !basePart || !shade) return;
+    if (!root || !deck || !base || !screen || !cover || !lidPart || !basePart || !shade) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       base.style.transform = REST_STILL;
@@ -167,15 +167,16 @@ export default function LuxuryLaptop3D() {
       { node: shade, look: (pose) => ({ opacity: pose.shade.toFixed(3) }) },
     ];
     const touch = window.matchMedia(TOUCH).matches;
+    const section = root.closest("section") ?? root;
     const size: LaptopSize = { lid: 1, base: 1, drop: 0 };
-    let top = 0;
+    let points: TurnPoints | null = null;
 
     const measure = (scroll: number) => {
+      const { top } = root.getBoundingClientRect();
       size.lid = lidPart.offsetHeight;
       size.base = basePart.offsetHeight;
-      // Beside the text there is room below the laptop. Lying lower, it stays in view longer.
-      size.drop = touch ? 10 : size.lid * 0.24;
-      top = root.getBoundingClientRect().top + scroll;
+      size.drop = dropTo(section.getBoundingClientRect().bottom - top - FLOOR, size);
+      return turnPoints({ top: top + scroll, shutTop: shutSpan(size).top });
     };
     const stand = (p: number) => {
       const pose = laptopPose(p, size);
@@ -190,118 +191,76 @@ export default function LuxuryLaptop3D() {
       thaw = open ? null : freezeScene(root);
     };
 
-    const tied = () => {
-      let range = 1;
-      let shown = Number.NaN;
-      const part = addPart(root, {
-        measure: ({ scroll }) => {
-          measure(scroll);
-          range = tiedRange({ top, shutTop: shutSpan(size).top });
-          shown = Number.NaN;
-        },
-        // Back in view it already stands as the scroll says, instead of catching up in front of the visitor.
-        arrive: () => {
-          shown = Number.NaN;
-        },
-        draw: ({ scroll, elapsed }) => {
-          const target = Math.min(1, Math.max(0, scroll / range));
-          const next = Math.abs(shown - target) > 0.0005 ? follow(shown, target, elapsed, TRAIL_MS) : target;
-          if (next !== shown) {
-            shown = next;
-            setOpen(shown < 0.02);
-            stand(shown);
-          }
-          return shown !== target;
-        },
-      });
-      return part.remove;
+    let wantsShut: ((scroll: number) => boolean) | null = null;
+    let isShut = false;
+    let trail: { scroll: number; now: number }[] = [];
+    let run: { from: number; to: number; soft: boolean; parts: Animation[] } | null = null;
+
+    /** Out of rest the poses start softly by themselves. Halfway, the way back gathers speed first. */
+    const along = (from: number, to: number, soft: boolean, t: number) => from + (to - from) * (soft ? t * t * (2 - t) : t);
+    const standing = () =>
+      run ? along(run.from, run.to, run.soft, run.parts[0].effect?.getComputedTiming().progress ?? 1) : Number(isShut);
+    const pace = () => {
+      const [first, last] = [trail[0], trail[trail.length - 1]];
+      return Math.abs(last.scroll - first.scroll) / Math.max(100, last.now - first.now);
     };
 
-    const byItself = () => {
-      let points: TurnPoints | null = null;
-      let wantsShut: ((scroll: number) => boolean) | null = null;
-      let isShut = false;
-      let last = { scroll: 0, now: 0 };
-      let speed = 0;
-      let run: { from: number; to: number; soft: boolean; parts: Animation[] } | null = null;
+    const turnTo = (shut: boolean, at: TurnPoints) => {
+      const from = standing();
+      const to = Number(shut);
+      const soft = run !== null;
+      isShut = shut;
+      run?.parts.forEach((part) => part.cancel());
+      setOpen(false);
+      if (touch) hush(true);
 
-      /** Out of rest the poses start softly by themselves. Halfway, the way back gathers speed first. */
-      const along = (from: number, to: number, soft: boolean, t: number) => from + (to - from) * (soft ? t * t * (2 - t) : t);
-      const standing = () =>
-        run ? along(run.from, run.to, run.soft, run.parts[0].effect?.getComputedTiming().progress ?? 1) : Number(isShut);
-
-      const turnTo = (shut: boolean) => {
-        const from = standing();
-        const to = Number(shut);
-        const soft = run !== null;
-        isShut = shut;
-        run?.parts.forEach((part) => part.cancel());
-        setOpen(false);
-        hush(true);
-
-        const poses = Array.from({ length: SAMPLES + 1 }, (_, step) => laptopPose(along(from, to, soft, step / SAMPLES), size));
-        const full = turnTime(shut, points!, speed);
-        const duration = Math.max(full * Math.abs(to - from), Math.min(full, 360));
-        const parts = layers.map(({ node, look }) => {
-          Object.assign(node.style, look(poses[SAMPLES]));
-          return node.animate(poses.map(look), { duration });
-        });
-        parts[0].onfinish = () => {
-          run = null;
-          hush(false);
-          if (!shut) setOpen(true);
-        };
-        run = { from, to, soft, parts };
-      };
-      /** After a reload further down, or on the way back from far below, it simply stands as it should. */
-      const standAs = (shut: boolean) => {
-        isShut = shut;
-        setOpen(!shut);
-        stand(Number(shut));
-      };
-
-      const part = addPart(
-        root,
-        {
-          measure: ({ scroll }) => {
-            measure(scroll);
-            // The window is measured with Safari's toolbar shown, so the points stay put when it slides away.
-            const next = turnPoints({
-              top,
-              height: size.lid + size.base,
-              shutTop: shutSpan(size).top,
-              window: windowMark.offsetHeight,
-            });
-            const moved = !points || Math.abs(next.shut - points.shut) + Math.abs(next.open - points.open) > 1;
-            if (moved) wantsShut = watchTurn(next, scroll, points ? isShut : undefined);
-            points = next;
-            if (!run && wantsShut) standAs(wantsShut(scroll));
-          },
-          arrive: ({ scroll }) => {
-            if (!run && wantsShut) standAs(wantsShut(scroll));
-          },
-          draw: ({ scroll, now }) => {
-            if (now - last.now > 30) {
-              speed = now - last.now < 400 ? Math.abs(scroll - last.scroll) / (now - last.now) : 0;
-              last = { scroll, now };
-            }
-            const shut = wantsShut?.(scroll) ?? isShut;
-            if (shut !== isShut) turnTo(shut);
-          },
-        },
-        "100% 0px",
-      );
-      return () => {
-        part.remove();
-        run?.parts.forEach((animation) => animation.cancel());
+      const poses = Array.from({ length: SAMPLES + 1 }, (_, step) => laptopPose(along(from, to, soft, step / SAMPLES), size));
+      const full = turnTime(shut, at, pace());
+      const duration = Math.max(full * Math.abs(to - from), full * 0.4);
+      const parts = layers.map(({ node, look }) => {
+        Object.assign(node.style, look(poses[SAMPLES]));
+        return node.animate(poses.map(look), { duration });
+      });
+      parts[0].onfinish = () => {
+        run = null;
         hush(false);
+        if (!shut) setOpen(true);
       };
+      run = { from, to, soft, parts };
+    };
+    /** After a reload further down, or on the way back from far below, it simply stands as it should. */
+    const standAs = (shut: boolean) => {
+      isShut = shut;
+      setOpen(!shut);
+      stand(Number(shut));
     };
 
     [deck, cover].forEach((node) => (node.style.visibility = "visible"));
-    const stop = touch ? byItself() : tied();
+    const part = addPart(
+      root,
+      {
+        measure: ({ scroll }) => {
+          const next = measure(scroll);
+          const moved = !points || Math.abs(next.shut - points.shut) + Math.abs(next.open - points.open) > 1;
+          if (moved) wantsShut = watchTurn(next, scroll, points ? isShut : undefined);
+          points = next;
+          if (!run && wantsShut) standAs(wantsShut(scroll));
+        },
+        arrive: ({ scroll }) => {
+          if (!run && wantsShut) standAs(wantsShut(scroll));
+        },
+        draw: ({ scroll, now }) => {
+          trail = [...trail.filter((step) => now - step.now < PACE_MS), { scroll, now }];
+          const shut = wantsShut?.(scroll) ?? isShut;
+          if (points && shut !== isShut) turnTo(shut, points);
+        },
+      },
+      "100% 0px",
+    );
     return () => {
-      stop();
+      part.remove();
+      run?.parts.forEach((animation) => animation.cancel());
+      hush(false);
       setOpen(true);
     };
   }, []);
@@ -316,7 +275,6 @@ export default function LuxuryLaptop3D() {
       aria-hidden="true"
       className="pointer-events-none relative mx-auto w-full max-w-[740px] select-none"
     >
-      <span ref={windowRef} className="invisible absolute left-0 top-0 h-svh w-px" />
       <div className="grid w-full" style={{ perspective: "1350px" }}>
         <div ref={deckRef} className={`${layer} ${belowLid} invisible`}>
           <LaptopDeck />
