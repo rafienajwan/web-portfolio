@@ -110,7 +110,14 @@ Under the four stack lists every tool glides by in one row, with a pen mark betw
 
 ---
 
-## 7. Keeping Motion Smooth on Phones
+## 7. Contact Card
+
+- **Ways to reach Anjas stand together:** the email address with its copy button, then Instagram. On a phone Instagram has its own line under the email. LinkedIn, GitHub and the CV stay in the bottom line.
+- **The Instagram icon** is a small inline drawing in the text colour, because the icon set has no brand marks.
+
+---
+
+## 8. Keeping Motion Smooth on Phones
 
 - **Only `transform` and `opacity` move.** Anything that loops or glides is handed to the browser whole, so it keeps running while the page is busy. This also holds for browsers without scroll-driven animations, such as Safari 18.
 - **One frame loop for the whole page** (`src/lib/frames.ts`). It reads the scroll position once per frame for every part. Sizes and places are measured when the page changes size, never while it scrolls.
@@ -122,6 +129,6 @@ Under the four stack lists every tool glides by in one row, with a pen mark betw
 
 ---
 
-## 8. Going Live
+## 9. Going Live
 
 `vercel.json` lets `main` go live only when its newest commit is a merged pull request: `Merge pull request #N ...`, or a squash title that ends in `(#N)`. Any other commit on `main` is skipped. Every other branch gets a preview.

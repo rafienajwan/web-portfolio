@@ -902,6 +902,22 @@ test("the contact section invites a reply in both languages", async () => {
   assert.match(translations, /Ceritakan masalah yang ingin diselesaikan tim Anda, dan saya akan membalas dengan cara saya membangunnya\./);
 });
 
+test("Instagram stands with the email address, with its name for screen readers", async () => {
+  const [html, source] = await Promise.all([readHomepage(), readFile(contactSource, "utf8")]);
+  const links = getMarkedElements(html, "a", "data-instagram");
+  assert.equal(links.length, 1);
+  const [{ openingTag, content }] = links;
+  assert.equal(getAttribute(openingTag, "href"), "https://www.instagram.com/rafienajwan/");
+  assert.equal(getAttribute(openingTag, "target"), "_blank");
+  assert.equal(getAttribute(openingTag, "rel"), "noopener noreferrer");
+  assert.match(getAttribute(openingTag, "class"), /\bmin-h-11\b/, "The tap area is at least 44px high.");
+  assert.match(content, /^<svg[^>]*stroke="currentColor"[^>]*aria-hidden="true"/, "The icon is drawn in the text colour.");
+  assert.equal(content.replace(/<svg[\s\S]*<\/svg>/, "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(), "Instagram @rafienajwan");
+
+  const [email, instagram, divider] = ["data-primary-contact", "data-instagram", "border-t border-line"].map((part) => source.indexOf(part));
+  assert.ok(email < instagram && instagram < divider, "It belongs with the ways to reach Anjas, not with the profile links below.");
+});
+
 test("stickers and pen marks answer the visitor instead of looping", async () => {
   const [html, css] = await Promise.all([readHomepage(), readFile(globalsCssSource, "utf8")]);
 

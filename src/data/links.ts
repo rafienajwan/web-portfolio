@@ -4,3 +4,4 @@ export const CV_URL =
 
 export const GITHUB_URL = "https://github.com/rafienajwan";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/rafieanjasmara/";
+export const INSTAGRAM_URL = "https://www.instagram.com/rafienajwan/";
