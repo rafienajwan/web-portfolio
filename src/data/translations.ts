@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/locale";
-import type { ProjectId } from "./projects";
+import type { GalleryId } from "./projects";
 
 export interface UiCopy {
   nav: {
@@ -9,6 +9,7 @@ export interface UiCopy {
     contact: string;
     openCv: string;
     backToTop: string;
+    toHome: string;
     openMenu: string;
     closeMenu: string;
     themeLabel: string;
@@ -60,7 +61,12 @@ export interface UiCopy {
     showProject: (name: string) => string;
     showCapture: (position: number, total: number) => string;
     repoLink: string;
-    architectureLabel: string;
+    viewAll: string;
+  };
+  allProjects: {
+    heading: string;
+    subtitle: string;
+    back: string;
   };
   contact: {
     heading: string;
@@ -84,6 +90,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       contact: "Contact",
       openCv: "Open CV",
       backToTop: "Anjas - back to top",
+      toHome: "Anjas - home page",
       openMenu: "Open navigation menu",
       closeMenu: "Close navigation menu",
       themeLabel: "Color theme",
@@ -134,7 +141,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
     projects: {
       heading: "Selected projects",
       subtitle:
-        "A medical marketplace, a container orchestrator, a nutrition app backend, and a plant shop API. Each one links to its code.",
+        "A medical marketplace, a container orchestrator, a nutrition app backend, a plant shop API, and an API security gateway. Each one links to its code.",
       galleryLabel: "Project gallery",
       previous: "Previous project",
       next: "Next project",
@@ -143,7 +150,12 @@ export const uiCopy: Record<Locale, UiCopy> = {
       showProject: (name) => `Show ${name}`,
       showCapture: (position, total) => `Show picture ${position} of ${total}`,
       repoLink: "View code on GitHub",
-      architectureLabel: "System flow",
+      viewAll: "View all projects",
+    },
+    allProjects: {
+      heading: "All projects",
+      subtitle: "Backend and fullstack work, with the code for each project on GitHub.",
+      back: "Back to the home page",
     },
     contact: {
       heading: "Need a software engineer?",
@@ -167,6 +179,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       contact: "Kontak",
       openCv: "Lihat CV",
       backToTop: "Anjas - kembali ke atas",
+      toHome: "Anjas - beranda",
       openMenu: "Buka menu navigasi",
       closeMenu: "Tutup menu navigasi",
       themeLabel: "Tema warna",
@@ -217,7 +230,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
     projects: {
       heading: "Proyek pilihan",
       subtitle:
-        "Marketplace alat kesehatan, orkestrator container, backend aplikasi nutrisi, dan API toko tanaman. Semuanya menyertakan tautan ke kodenya.",
+        "Marketplace alat kesehatan, orkestrator container, backend aplikasi nutrisi, API toko tanaman, dan gateway keamanan API. Semuanya menyertakan tautan ke kodenya.",
       galleryLabel: "Galeri proyek",
       previous: "Proyek sebelumnya",
       next: "Proyek berikutnya",
@@ -226,7 +239,12 @@ export const uiCopy: Record<Locale, UiCopy> = {
       showProject: (name) => `Tampilkan ${name}`,
       showCapture: (position, total) => `Tampilkan gambar ${position} dari ${total}`,
       repoLink: "Lihat kode di GitHub",
-      architectureLabel: "Alur sistem",
+      viewAll: "Lihat semua proyek",
+    },
+    allProjects: {
+      heading: "Semua proyek",
+      subtitle: "Proyek backend dan fullstack, dengan kode masing-masing di GitHub.",
+      back: "Kembali ke beranda",
     },
     contact: {
       heading: "Butuh software engineer?",
@@ -244,45 +262,44 @@ export const uiCopy: Record<Locale, UiCopy> = {
   },
 };
 
-export interface LocalizedProjectText {
+/** What the card on the home page says. The projects page has its own texts in projects.ts. */
+export interface ProjectCardText {
   kind: string;
   scope: string;
   impact: string;
-  modules: string[];
-  note?: string;
 }
 
-export const projectTranslations: Record<Locale, Record<ProjectId, LocalizedProjectText>> = {
+export const projectTranslations: Record<Locale, Record<GalleryId, ProjectCardText>> = {
   en: {
     medic: {
       kind: "Multi-vendor marketplace",
       scope:
         "A marketplace for medical equipment and healthcare products. Customers, vendors, and administrators each get their own workflow, from catalog, cart, and checkout to invoices and analytics.",
       impact: "All three roles work on the same orders, from checkout to delivery.",
-      modules: ["Customer", "Vendor", "Admin", "Checkout", "Invoices", "Analytics"],
     },
     orchestrator: {
       kind: "Thesis prototype",
       scope:
         "Full orchestration suites are a lot to operate for a small team running real-time services. I built a lightweight controller and workers that schedule containers and watch their heartbeats.",
       impact: "Services that fail are restarted or rescheduled automatically, without running full Kubernetes.",
-      modules: ["Scheduling", "Heartbeats", "Deploy", "Restart", "Reschedule"],
-      note: "Also uses Redis, Nginx, and Docker Compose",
     },
     bitewise: {
       kind: "Bangkit capstone",
       scope:
         "A team project: an app for logging meals and following nutrition targets. I worked on the backend API and cloud setup for user profiles, daily nutrient tracking, and goal estimates.",
       impact: "The backend was built for Google Cloud.",
-      modules: ["User data", "Daily nutrient tracking", "Goal estimates"],
-      note: "Built for Google Cloud Platform",
     },
     floou: {
       kind: "Laravel REST API",
       scope:
         "The backend for an online plant store: authentication, products, orders, reviews, notifications, admin tools, and image handling.",
       impact: "Customer and admin flows use the same API.",
-      modules: ["Auth", "Products", "Orders", "Reviews", "Notifications", "Admin", "Images"],
+    },
+    mirage: {
+      kind: "API security prototype",
+      scope:
+        "A gateway that scores incoming API requests and sends suspicious ones to a decoy, with a live security dashboard.",
+      impact: "Built the whole gateway and most of the dashboard, with one teammate.",
     },
   },
   id: {
@@ -291,30 +308,30 @@ export const projectTranslations: Record<Locale, Record<ProjectId, LocalizedProj
       scope:
         "Marketplace untuk alat dan produk kesehatan. Pembeli, vendor, dan admin punya alur kerja masing-masing, dari katalog, keranjang, dan checkout sampai invoice dan analitik.",
       impact: "Ketiga peran mengerjakan pesanan yang sama, dari checkout sampai diterima.",
-      modules: ["Pembeli", "Vendor", "Admin", "Checkout", "Invoice", "Analitik"],
     },
     orchestrator: {
       kind: "Prototipe skripsi",
       scope:
         "Orkestrator penuh terlalu berat dikelola tim kecil yang menjalankan layanan real-time. Saya membangun controller dan worker ringan yang menjadwalkan container dan memantau heartbeat-nya.",
       impact: "Layanan yang gagal otomatis di-restart atau dijadwalkan ulang, tanpa Kubernetes penuh.",
-      modules: ["Penjadwalan", "Heartbeat", "Deploy", "Restart", "Reschedule"],
-      note: "Juga memakai Redis, Nginx, dan Docker Compose",
     },
     bitewise: {
       kind: "Capstone Bangkit",
       scope:
         "Proyek tim: aplikasi untuk mencatat makanan dan mengikuti target nutrisi. Saya mengerjakan API backend dan infrastruktur cloud untuk profil pengguna, pelacakan nutrisi harian, dan estimasi target.",
       impact: "Backend-nya dibangun untuk Google Cloud.",
-      modules: ["Data pengguna", "Pelacakan nutrisi harian", "Estimasi target"],
-      note: "Dibangun untuk Google Cloud Platform",
     },
     floou: {
       kind: "REST API Laravel",
       scope:
         "Backend untuk toko tanaman daring: autentikasi, produk, pesanan, ulasan, notifikasi, alat admin, dan pengelolaan gambar.",
       impact: "Alur pelanggan dan admin memakai API yang sama.",
-      modules: ["Autentikasi", "Produk", "Pesanan", "Ulasan", "Notifikasi", "Admin", "Gambar"],
+    },
+    mirage: {
+      kind: "Prototipe keamanan API",
+      scope:
+        "Gateway yang menilai permintaan API dan mengalihkan yang mencurigakan ke sistem umpan, dengan dashboard keamanan langsung.",
+      impact: "Membangun seluruh gateway dan sebagian besar dashboard, bersama satu rekan.",
     },
   },
 };

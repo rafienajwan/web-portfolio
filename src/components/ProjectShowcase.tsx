@@ -1,26 +1,19 @@
 "use client";
 
-import { memo, useRef, useState } from "react";
+import { memo, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import type { Project, ProjectId, ProjectMedia } from "@/data/projects";
+import Link from "next/link";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import type { GalleryProject, ProjectMedia } from "@/data/projects";
 import { projectTranslations, uiCopy } from "@/data/translations";
 import { placeOf } from "@/lib/deck";
 import { useLocale } from "@/lib/locale";
 import { useGallery } from "@/lib/useGallery";
 import ProjectOrnaments from "./ProjectOrnaments";
-import ProjectPreview from "./ProjectPreview";
-import SectionMascot, { type MascotVariant } from "./SectionMascot";
-
-const mascots: Record<ProjectId, MascotVariant> = {
-  medic: "parcel",
-  orchestrator: "container",
-  bitewise: "bowl",
-  floou: "sprout",
-};
+import SectionMascot from "./SectionMascot";
 
 /** Real captures in the same dark metal as the hero laptop. Several captures share one large screen. */
-function ProjectCaptures({ media, credit }: { media: ProjectMedia[]; credit?: string }) {
+function ProjectCaptures({ media, caption }: { media: ProjectMedia[]; caption?: string }) {
   const locale = useLocale();
   const copy = uiCopy[locale].projects;
   const [shown, setShown] = useState(0);
@@ -78,8 +71,8 @@ function ProjectCaptures({ media, credit }: { media: ProjectMedia[]; credit?: st
               />
             </button>
           ))}
-        {credit && (
-          <p className="max-w-[13rem] pl-1 text-[13px] leading-snug text-foreground-muted">{credit}</p>
+        {caption && (
+          <p className="max-w-[13rem] pl-1 text-[13px] leading-snug text-foreground-muted lg:max-w-[9rem]">{caption}</p>
         )}
       </div>
     </div>
@@ -87,7 +80,7 @@ function ProjectCaptures({ media, credit }: { media: ProjectMedia[]; credit?: st
 }
 
 /** Memoised: moving the gallery must never re-render a card. */
-const ProjectCard = memo(function ProjectCard({ project }: { project: Project }) {
+const ProjectCard = memo(function ProjectCard({ project }: { project: GalleryProject }) {
   const locale = useLocale();
   const copy = uiCopy[locale].projects;
   const text = projectTranslations[locale][project.id];
@@ -100,11 +93,7 @@ const ProjectCard = memo(function ProjectCard({ project }: { project: Project })
       className="relative rounded-[26px] border border-line bg-[var(--gallery-surface)] shadow-[var(--shadow-glass)]"
     >
       <div data-card-media="">
-        {project.media?.length ? (
-          <ProjectCaptures media={project.media} credit={project.mediaCredit?.[locale]} />
-        ) : (
-          <ProjectPreview projectId={project.id} />
-        )}
+        <ProjectCaptures media={project.media} caption={project.caption?.[locale]} />
       </div>
 
       <div data-card-text="">
@@ -114,7 +103,7 @@ const ProjectCard = memo(function ProjectCard({ project }: { project: Project })
         <p className="mt-0.5 text-[15px] font-semibold text-foreground-secondary lg:mt-1.5">{text.kind}</p>
         <p className="mt-2 text-foreground-secondary lg:mt-3">{text.scope}</p>
         <p className="mt-2 font-semibold text-foreground lg:mt-3">{text.impact}</p>
-        <p className="mt-2 text-[13px] leading-[1.42] text-foreground-muted lg:mt-3 lg:leading-normal">{project.tech.join(", ")}</p>
+        <p className="mt-2 text-[13px] leading-[1.42] text-foreground-muted lg:mt-3 lg:leading-normal">{(project.cardTech ?? project.tech).join(", ")}</p>
         <a
           href={project.repo}
           target="_blank"
@@ -127,12 +116,12 @@ const ProjectCard = memo(function ProjectCard({ project }: { project: Project })
         </a>
       </div>
 
-      <SectionMascot variant={mascots[project.id]} stand="floor" />
+      {project.sticker && <SectionMascot variant={project.sticker} stand="floor" />}
     </article>
   );
 });
 
-export default function ProjectShowcase({ projects }: { projects: Project[] }) {
+export default function ProjectShowcase({ projects }: { projects: GalleryProject[] }) {
   const locale = useLocale();
   const copy = uiCopy[locale].projects;
   const galleryRef = useRef<HTMLDivElement>(null);
@@ -211,7 +200,7 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
-              <div data-gallery-dots="" className="flex items-center">
+              <div data-gallery-dots="" className="flex items-center" style={{ "--dots": projects.length } as CSSProperties}>
                 {projects.map((project, index) => (
                   <button
                     key={project.id}
@@ -246,6 +235,20 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="mt-6 flex justify-center px-5">
+        <Link
+          href="/projects"
+          data-view-all=""
+          className="cta-sheen group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cta px-7 text-[15px] font-semibold text-cta-ink shadow-[0_14px_30px_-12px_rgba(88,101,242,0.55)] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[var(--cta-solid-hover)] active:translate-y-0 sm:text-base"
+        >
+          {copy.viewAll}
+          <ArrowRight
+            className="h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </Link>
       </div>
     </>
   );

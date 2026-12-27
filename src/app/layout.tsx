@@ -66,6 +66,7 @@ export default function RootLayout({
       lang="en"
       data-theme="light"
       data-locale="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`scroll-smooth ${plusJakarta.variable} ${bricolage.variable}`}
     >

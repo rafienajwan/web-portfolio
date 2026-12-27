@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { CV_URL } from "@/data/links";
 import { uiCopy } from "@/data/translations";
@@ -56,7 +57,8 @@ function getFocusableElements(container: HTMLElement) {
   );
 }
 
-export default function Navbar() {
+/** On any other page than the home page, the entries lead back to its sections. The contact section is on every page. */
+export default function Navbar({ onHome = true }: { onHome?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
@@ -69,11 +71,12 @@ export default function Navbar() {
     getServerThemeSnapshot,
   );
 
+  const homePage = onHome ? "" : "/";
   const navLinks = [
-    { href: "#projects", label: copy.projects },
-    { href: "#experience", label: copy.experience },
-    { href: "#about", label: copy.focus },
-    { href: "#contact", label: copy.contact },
+    { section: "#projects", href: `${homePage}#projects`, label: copy.projects },
+    { section: "#experience", href: `${homePage}#experience`, label: copy.experience },
+    { section: "#about", href: `${homePage}#about`, label: copy.focus },
+    { section: "#contact", href: "#contact", label: copy.contact },
   ];
 
   const headerRef = useRef<HTMLElement>(null);
@@ -121,7 +124,8 @@ export default function Navbar() {
         if (raised !== scroll > 24) setScrolled((raised = scroll > 24));
         if (atTop !== scroll < 140) {
           atTop = scroll < 140;
-          if (atTop) setActiveSection("");
+          // On the home page the top belongs to no entry.
+          if (atTop && onHome) setActiveSection("");
         }
       },
     });
@@ -137,33 +141,28 @@ export default function Navbar() {
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
 
-    let observer: IntersectionObserver | null = null;
-    if (observed.length > 0) {
-      observer = new IntersectionObserver(
-        (entries) => {
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-          if (visible[0]?.target.id) {
-            setActiveSection(`#${visible[0].target.id}`);
-          }
-        },
-        {
-          rootMargin: "-24% 0px -54% 0px",
-          threshold: [0, 0.25, 0.5],
-        },
-      );
-      for (const el of observed) {
-        observer.observe(el);
-      }
-    }
+    // The furthest section in the reading band is the current one. A long section never leaves the band while a
+    // short one below it comes and goes, so it is not enough to hear about sections that arrive.
+    const inBand = new Set<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) inBand.add(target);
+          else inBand.delete(target);
+        }
+        const current = observed.findLast((section) => inBand.has(section));
+        if (current) setActiveSection(`#${current.id}`);
+      },
+      { rootMargin: "-24% 0px -54% 0px" },
+    );
+    observed.forEach((section) => observer.observe(section));
 
     return () => {
       part.remove();
-      observer?.disconnect();
+      observer.disconnect();
       window.removeEventListener("resize", handleResize);
     };
-  }, []);
+  }, [onHome]);
 
   const closeMobileMenu = (focusTarget: "trigger" | "logo" | "none" = "trigger") => {
     returnFocusRef.current =
@@ -261,21 +260,21 @@ export default function Navbar() {
           className="mx-auto flex h-18 w-full max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-8 xl:px-0"
           aria-label="Main navigation"
         >
-          <a
+          <Link
             ref={logoRef}
-            href="#hero"
+            href={onHome ? "#hero" : "/"}
             className="inline-flex min-h-11 items-center font-display text-xl font-bold tracking-[-0.02em] text-foreground transition-colors duration-150 hover:text-accent"
-            aria-label={copy.backToTop}
+            aria-label={onHome ? copy.backToTop : copy.toHome}
           >
             Anjas
-          </a>
+          </Link>
 
           <div className="hidden items-center gap-6 md:flex">
             <div data-i18n-stage="" className="flex items-center gap-6">
               {navLinks.map((link) => {
-                const isCurrent = activeSection === link.href;
+                const isCurrent = activeSection === link.section;
                 return (
-                  <a
+                  <Link
                     key={link.href}
                     href={link.href}
                     aria-current={isCurrent ? "location" : undefined}
@@ -292,7 +291,7 @@ export default function Navbar() {
                         isCurrent ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
                       }`}
                     />
-                  </a>
+                  </Link>
                 );
               })}
             </div>
@@ -443,9 +442,9 @@ export default function Navbar() {
 
             <nav className="flex-1 space-y-1 px-4 py-5" aria-label="Mobile navigation">
               {navLinks.map((link) => {
-                const isCurrent = activeSection === link.href;
+                const isCurrent = activeSection === link.section;
                 return (
-                  <a
+                  <Link
                     key={link.href}
                     href={link.href}
                     aria-current={isCurrent ? "location" : undefined}
@@ -457,7 +456,7 @@ export default function Navbar() {
                     }`}
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 );
               })}
               <a

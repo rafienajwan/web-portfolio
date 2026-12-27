@@ -36,11 +36,6 @@
   --arc-pink: rgba(235, 69, 158, 0.15);
   --arc-teal: rgba(47, 216, 208, 0.2);
 
-  --proj-medic-tint: rgba(109, 40, 217, 0.1);
-  --proj-orchestrator-tint: rgba(14, 165, 233, 0.11);
-  --proj-bitewise-tint: rgba(16, 185, 129, 0.11);
-  --proj-floou-tint: rgba(236, 72, 153, 0.1);
-
   --shadow-glass: 0 18px 42px -26px rgba(14, 16, 24, 0.18);
   --shadow-stack: 0 24px 56px -26px rgba(14, 16, 24, 0.22);
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
@@ -78,11 +73,6 @@ html[data-theme="dark"] {
   --arc-violet: rgba(88, 101, 242, 0.38);
   --arc-pink: rgba(235, 69, 158, 0.24);
   --arc-teal: rgba(47, 216, 208, 0.22);
-
-  --proj-medic-tint: rgba(139, 92, 246, 0.17);
-  --proj-orchestrator-tint: rgba(56, 189, 248, 0.15);
-  --proj-bitewise-tint: rgba(52, 211, 153, 0.15);
-  --proj-floou-tint: rgba(244, 114, 182, 0.15);
 
   --shadow-glass: 0 22px 50px -28px rgba(0, 0, 0, 0.72);
   --shadow-stack: 0 30px 64px -26px rgba(0, 0, 0, 0.84);
@@ -962,7 +952,7 @@ html[data-theme="dark"] [data-gallery] {
 
 /* 44px each, less on narrow phones: the pause button needs its place beside the arrows. */
 [data-gallery-dot] {
-  width: clamp(24px, calc((100vw - 226px) / 4), 44px);
+  width: clamp(24px, calc((100vw - 226px) / var(--dots)), 44px);
 }
 
 /* In one column the captures form the top of the card, so they stay as wide as the screen allows. */
@@ -1186,6 +1176,107 @@ html:not([data-js]) [data-capture-thumb] {
 [data-gallery-dot][aria-current="true"] > [data-gallery-mark] {
   opacity: 1;
   transform: scaleX(1);
+}
+
+/*
+ * Projects page. The first project leads, the others stand in pairs of a larger and a smaller one (AllProjects.tsx).
+ * A pair shares its two rows: the pictures end and the names begin on one line, however large the pictures are.
+ */
+[data-project-entries] {
+  display: grid;
+  gap: 0.875rem 1.5rem;
+}
+
+[data-project-entry] {
+  display: grid;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+/* Leaves room for the sticker on the frame. */
+[data-project-entry] > [data-reveal] {
+  margin-top: 5rem;
+}
+
+[data-entry-caption] {
+  margin-top: 0.5rem;
+}
+
+[data-entry-caption]:empty {
+  display: none;
+}
+
+[data-entry-text] h2 {
+  font-size: 1.625rem;
+}
+
+[data-size="lead"] h2 {
+  font-size: 2.125rem;
+}
+
+@media (min-width: 640px) {
+  [data-project-entries] {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  [data-project-entry] {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+
+  [data-project-entry] > [data-reveal] {
+    align-self: end;
+  }
+
+  /* An empty caption keeps its line, so both pictures of a pair still end together. */
+  [data-entry-caption]:empty {
+    display: block;
+    height: 1.25rem;
+  }
+
+  [data-size="lead"] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-project-entries] {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+
+  [data-size="large"] {
+    grid-column: span 7;
+  }
+
+  [data-size="small"] {
+    grid-column: span 5;
+  }
+
+  [data-size="lead"] {
+    grid-row: auto;
+    grid-template-columns: subgrid;
+    grid-template-rows: none;
+    align-items: center;
+  }
+
+  [data-size="lead"] > [data-reveal] {
+    grid-column: span 8;
+    margin-top: 2.5rem;
+  }
+
+  [data-size="lead"] > [data-entry-text] {
+    grid-column: span 4;
+    margin-top: 2.5rem;
+  }
+
+  [data-size="large"] h2 {
+    font-size: 2rem;
+  }
+
+  [data-size="lead"] h2 {
+    font-size: 3rem;
+  }
 }
 
 /* These move on every scroll frame. On their own layers they are shifted, not repainted. */

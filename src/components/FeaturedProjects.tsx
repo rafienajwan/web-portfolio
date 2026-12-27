@@ -1,5 +1,5 @@
 import ProjectShowcase from "./ProjectShowcase";
-import { projects } from "@/data/projects";
+import { galleryProjects } from "@/data/projects";
 
 export default function FeaturedProjects() {
   return (
@@ -8,7 +8,7 @@ export default function FeaturedProjects() {
       aria-labelledby="projects-heading"
       className="relative w-full py-10 sm:py-14"
     >
-      <ProjectShowcase projects={projects} />
+      <ProjectShowcase projects={galleryProjects} />
     </section>
   );
 }

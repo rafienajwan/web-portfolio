@@ -41,7 +41,7 @@ The portfolio of Rafie Najwan Anjasmara (Anjas): **Light Mode default + Dark Mod
 
 - **CSS 3D from flat layers:** base, keyboard deck, the two sides of the lid, and a shade over the screen share one `perspective: 1350px`. Nothing is nested in 3D, so a phone has little to work out.
 - **Midnight Obsidian aluminum** in both themes.
-- **One scene per project, looped:** Medini CRM, Kamar Pelajar (eventz), BiteWise, Medic E-Commerce, Floou API and Mini Orchestrator. A scene shows the project's name, a file name, up to seven lines of code in the language that project uses, and one plain line with the result. The code is written for the site and shows only what Anjas built. There are no counts or claims on the screen.
+- **One scene per project, looped:** Medini CRM, Kamar Pelajar (eventz), BiteWise, Medic E-Commerce, Floou API, Mini Orchestrator and MIRAGE. A scene shows the project's name, a file name, up to seven lines of code in the language that project uses, and one plain line with the result. The code is written for the site and shows only what Anjas built. There are no counts or claims on the screen.
 - **How a scene runs:** the lines are typed one after the other, then the result appears, and after 7.8 seconds the next project follows. The end of a scene's own animation starts the next one, so a closed lid or a laptop out of sight simply stops the loop.
 - **Nothing jumps:** all scenes lie in the same place, and text sizes follow the width of the screen. 41 characters and 7 lines fit from a 360px phone up.
 - **Typing never repaints:** each line lies under a cover in the screen's own colour that slides away. While the laptop moves or is shut, the scene stands still and is painted into the lid. It goes on from the same place.
@@ -63,7 +63,7 @@ The portfolio of Rafie Najwan Anjasmara (Anjas): **Light Mode default + Dark Mod
 One small family of die-cut laptop stickers and a handful of hand-drawn pen marks.
 
 - **Same hand throughout:** 3px ink outline (`#1C2032`), white die-cut edge, flat palette colour printed slightly off the line, the same two-dot face and the same two feet. No gradients, gloss or glow. One drawing serves both themes.
-- **Every sticker is an object from real work**, standing on an edge of what it belongs to and never over text. Project stickers stand on the floor of their gallery card, the others on top of their section card:
+- **Every sticker is an object from real work**, standing on an edge of what it belongs to and never over text. Project stickers stand on the floor of their gallery card, and on top of their picture on the projects page. The others stand on top of their section card:
   1. **Medic E-Commerce:** a parcel with a medical plus.
   2. **Mini Orchestrator:** a shipping container with a heartbeat.
   3. **BiteWise:** a food bowl.
@@ -72,6 +72,7 @@ One small family of die-cut laptop stickers and a handful of hand-drawn pen mark
   6. **Core focus:** a small laptop, a relative of the hero laptop.
   7. **Contact:** a letter in its envelope.
   8. **Badges and certifications:** a medal on its ribbon. This one stands on the line above the entries.
+  9. **MIRAGE:** a decoy duck, for the decoy that suspicious requests are sent to.
 - **Pen marks** (leaf, plus, pulse, tick, cursor, star) sit beside the Projects heading, around the portrait and between the names in the tool row.
 - **Motion answers the visitor, then settles:** stickers climb up when scrolled into view, watch the pointer, and do one short trick on hover, tap or focus. A trick waits until the page and the cards stand still. Pen marks beside the heading and the portrait sway with the scroll and step away from the pointer. None of these loop.
 - **`prefers-reduced-motion: reduce`:** every sticker stands still in its finished pose.
@@ -86,7 +87,7 @@ A thin ring of light in the site's indigo, pink and teal turns slowly around the
 
 ## 5. Project Gallery
 
-The four projects lie in a deck in the middle of the page: one card in front, its two neighbours tucked close behind it.
+The five projects lie in a deck in the middle of the page: one card in front, its two neighbours tucked close behind it.
 
 - **Inside the column of the header.** Front card and neighbours together are exactly as wide as the header's content, 1180px at most. Nothing reaches the edges of the window.
 - **It never holds the page.** The gallery is as tall as its cards and scrolls by like any other part. It neither follows the page scroll nor moves it, and it takes neither the wheel nor the focus.
@@ -95,11 +96,25 @@ The four projects lie in a deck in the middle of the page: one card in front, it
 - **Changing cards:** the next card comes forward while the front card fades out and slips behind the others. After the last card comes the first, in the same direction, so nothing rewinds.
 - **One centre line.** This is the only section with a centred heading: heading, front card and dots share the middle. The pause button and the counter hang beside the arrows so they cannot push the dots off centre.
 - **Pictures are large.** Several captures share one screen and switch with the thumbnails below it. Terminal captures are never shown narrower than 516px on desktop or 336px on a 390px phone.
-- **`prefers-reduced-motion: reduce` or no JavaScript:** a plain list of all four projects, in order, without a timer or a countdown.
+- **`prefers-reduced-motion: reduce` or no JavaScript:** a plain list of all five projects, in order, without a timer or a countdown.
+- **The way to all projects:** a filled button on the centre line below the controls.
 
 ---
 
-## 6. Tool Row
+## 6. Projects Page
+
+`/projects` shows every project at once, so a visitor can compare them without waiting or clicking. It shares the header, footer, background and both switches with the home page.
+
+- **Pictures carry it, in three sizes.** The first and strongest project leads, with a large picture beside its text. The others stand in pairs of a larger and a smaller picture, and the larger one changes sides from pair to pair. Pictures wear the same dark metal frame as in the gallery. There are no cards and no panels around them. A line under the picture says who made what it shows, or that its traffic is test traffic.
+- **Easy to compare.** Name, type, period, two sentences, technologies and the link come in the same order everywhere. In a pair the pictures end and the names begin on one line. On phones the projects follow each other in one column.
+- **Team work is said in the type line,** beside what kind of project it is.
+- **One list feeds it.** A new project is one more entry in `src/data/projects.ts`. The sizes follow from its place in the list, and a last one without a partner leads a row of its own. The home gallery picks its cards from the same list.
+- **Quiet.** Nothing on this page moves by itself.
+- **The way back** stands above the heading. The menu leads to the sections of the home page, and Contact to the card at the end of this page.
+
+---
+
+## 7. Tool Row
 
 Under the four stack lists every tool glides by in one row, with a pen mark between the names.
 
@@ -111,7 +126,7 @@ Under the four stack lists every tool glides by in one row, with a pen mark betw
 
 ---
 
-## 7. Badges and Certifications
+## 8. Badges and Certifications
 
 A section of its own between Work experience and Core focus.
 
@@ -122,14 +137,14 @@ A section of its own between Work experience and Core focus.
 
 ---
 
-## 8. Contact Card
+## 9. Contact Card
 
 - **Ways to reach Anjas stand together:** the email address with its copy button, then Instagram. On a phone Instagram has its own line under the email. LinkedIn, GitHub and the CV stay in the bottom line.
 - **The Instagram icon** is a small inline drawing in the text colour, because the icon set has no brand marks.
 
 ---
 
-## 9. Keeping Motion Smooth on Phones
+## 10. Keeping Motion Smooth on Phones
 
 - **Only `transform` and `opacity` move.** Anything that loops or glides is handed to the browser whole, so it keeps running while the page is busy. This also holds for browsers without scroll-driven animations, such as Safari 18.
 - **One frame loop for the whole page** (`src/lib/frames.ts`). It reads the scroll position once per frame for every part. Sizes and places are measured when the page changes size, never while it scrolls.
@@ -141,6 +156,6 @@ A section of its own between Work experience and Core focus.
 
 ---
 
-## 10. Going Live
+## 11. Going Live
 
 `vercel.json` lets `main` go live only when its newest commit is a merged pull request: `Merge pull request #N ...`, or a squash title that ends in `(#N)`. Any other commit on `main` is skipped. Every other branch gets a preview.
