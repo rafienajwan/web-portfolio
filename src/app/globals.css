@@ -36,6 +36,14 @@
   --arc-pink: rgba(235, 69, 158, 0.15);
   --arc-teal: rgba(47, 216, 208, 0.2);
 
+  --liquid-surface: rgba(246, 247, 255, 0.64);
+  --liquid-shine: rgba(255, 255, 255, 0.34);
+  --liquid-rim: rgba(255, 255, 255, 0.95);
+  --liquid-rim-low: rgba(255, 255, 255, 0.55);
+  --liquid-edge: rgba(14, 16, 24, 0.07);
+  --liquid-well: rgba(14, 16, 24, 0.07);
+  --liquid-drop: rgba(255, 255, 255, 0.82);
+
   --shadow-glass: 0 18px 42px -26px rgba(14, 16, 24, 0.18);
   --shadow-stack: 0 24px 56px -26px rgba(14, 16, 24, 0.22);
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
@@ -73,6 +81,14 @@ html[data-theme="dark"] {
   --arc-violet: rgba(88, 101, 242, 0.38);
   --arc-pink: rgba(235, 69, 158, 0.24);
   --arc-teal: rgba(47, 216, 208, 0.22);
+
+  --liquid-surface: rgba(20, 22, 54, 0.74);
+  --liquid-shine: rgba(255, 255, 255, 0.08);
+  --liquid-rim: rgba(255, 255, 255, 0.34);
+  --liquid-rim-low: rgba(255, 255, 255, 0.14);
+  --liquid-edge: rgba(255, 255, 255, 0.1);
+  --liquid-well: rgba(255, 255, 255, 0.08);
+  --liquid-drop: rgba(255, 255, 255, 0.17);
 
   --shadow-glass: 0 22px 50px -28px rgba(0, 0, 0, 0.72);
   --shadow-stack: 0 30px 64px -26px rgba(0, 0, 0, 0.84);
@@ -161,6 +177,48 @@ html[data-theme="dark"] {
     border-color 220ms var(--ease-out-expo);
 }
 
+/* The navigation: a bar of thick glass that floats above the page from the first moment on, so nothing about it has to
+   appear later. Light gathers along its rim, and in Chromium the rim bends what lies behind it (LiquidLens in Navbar.tsx). */
+.liquid-bar {
+  position: relative;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--liquid-shine), transparent 46%), var(--liquid-surface);
+  box-shadow:
+    inset 0 1px 1px var(--liquid-rim),
+    inset 0 -1px 1px var(--liquid-rim-low),
+    inset 0 -10px 18px -12px var(--liquid-rim),
+    0 0 0 1px var(--liquid-edge),
+    0 18px 40px -20px rgba(8, 10, 24, 0.38);
+  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+}
+
+.liquid-bar[data-lens] {
+  backdrop-filter: url(#liquid-lens) saturate(170%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .liquid-bar {
+    animation: liquid-arrive 800ms var(--ease-out-expo) backwards;
+  }
+}
+
+@keyframes liquid-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0) scale(0.94);
+  }
+}
+
+/* A drop of the same glass marks where the visitor is. */
+.liquid-drop {
+  border-radius: 999px;
+  background: var(--liquid-drop);
+  box-shadow:
+    inset 0 1px 1px var(--liquid-rim),
+    0 1px 5px -1px rgba(8, 10, 24, 0.22);
+}
+
 /* Lightweight frosted surface for content sections (zero heavy scroll blur cost) */
 .surface-panel {
   position: relative;
@@ -212,6 +270,98 @@ html[data-locale-transition="in"] [data-i18n-stage] {
   opacity: 0.25;
   transform: translate3d(0, -4px, 0);
   transition-duration: 0ms;
+}
+
+/* The opening: the things on a developer's desk, in front of the page (Opening.tsx). It is there only while <html> has data-intro. */
+html:not([data-intro]) :is([data-opening-stage], [data-opening-length]) {
+  display: none;
+}
+
+html {
+  --opening: 210lvh;
+}
+
+[data-opening-length] {
+  height: var(--opening);
+}
+
+
+/* The page itself begins at the hero, so a link to it leaves no strip of the opening above. */
+html[data-intro] #hero {
+  scroll-margin-top: calc(-1 * 5.5rem);
+}
+
+[data-opening-stage] {
+  transition: opacity 420ms var(--ease-out-expo);
+}
+
+html:is([data-intro="loading"], [data-intro="warming"]) [data-opening-stage] {
+  opacity: 0;
+}
+
+/* While the objects are being made the hero and the start of the projects stand in the window, too faint to see, and the header has its blur. The browser
+   prepares both now and not in the middle of the scroll. A transform moves nothing else on the page. */
+html[data-intro="warming"] :is(#hero, #projects) {
+  opacity: 0.01;
+  pointer-events: none;
+  transform: translate3d(0, calc(-1 * var(--opening)), 0);
+}
+
+/* The photo waits its turn: the hero keeps its place free. A trace of opacity makes the browser
+   paint it ahead of time. With 0 it would wait for the landing and drop frames right there. */
+html:is([data-intro="shut"], [data-intro="open"], [data-intro="rising"]) #hero [data-portrait-field] {
+  opacity: 0.01;
+}
+
+html:is([data-intro="rising"], [data-intro="landed"], [data-intro="past"]) [data-opening-words] {
+  visibility: hidden;
+}
+
+/* A layer of their own, so fading them in repaints nothing. */
+html:is([data-intro="open"], [data-intro="rising"]) [data-hero-words] {
+  will-change: opacity;
+}
+
+/* The hero's flat laptop only keeps the place: the real one stands there (openingScene.ts). */
+html:is([data-intro="shut"], [data-intro="open"], [data-intro="rising"], [data-intro="landed"], [data-intro="past"]) #hero [data-luxury-laptop-3d] {
+  opacity: 0;
+}
+
+[data-live-screen] {
+  border-radius: 0.6cqw;
+  opacity: 0;
+}
+
+[data-live-screen][data-on] {
+  opacity: 1;
+  transition: opacity 320ms ease-out;
+}
+
+/* Then the photo pops out, with its frame and the pen marks around it. */
+html[data-intro="landed"] #hero [data-portrait-field] {
+  animation: portrait-pop 720ms 120ms cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+}
+
+@keyframes portrait-pop {
+  0% {
+    opacity: 0.01;
+    transform: scale(0.2) rotate(-24deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.14) rotate(5deg);
+  }
+  72% {
+    transform: scale(0.96) rotate(-2deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Only the screen that can be seen types. */
+:is(html[data-intro] #hero, [data-live-screen]:not([data-on])) :is([data-laptop-scene], [data-code-cover], [data-code-cursor], [data-scene-status]) {
+  animation-play-state: paused !important;
 }
 
 /* Subtle pointer sheen on hero spotlight (desktop fine pointer only) */
@@ -892,8 +1042,8 @@ html[data-theme="dark"] .cta-sheen::before {
     background-color: var(--surface-panel);
   }
 
-  [data-navigation-shell][data-scrolled="true"] {
-    background-color: var(--glass-stack);
+  .liquid-bar {
+    --liquid-surface: var(--glass-stack);
   }
 
   [data-petal-arc] {

@@ -152,10 +152,32 @@ A section of its own between Work experience and Core focus.
 - **One thing at a time.** While the laptop turns on a phone, pen marks and the arrow back to the top rest and then catch up. Project pictures are decoded only while the page stands still.
 - **No layer wider than about 1000px.** Safari cuts wider ones into tiles that the page has to supply on the way. The tool row therefore moves as four groups per round.
 - **No layer without need.** Sections and headings give theirs back once they have arrived, and the background keeps its size when Safari's toolbar slides away.
-- **Phones get lighter surfaces:** a solid header instead of blurred glass, and a still background on one layer.
+- **Phones get lighter surfaces:** a nearly solid bar instead of blurred glass, and a still background on one layer.
 
 ---
 
 ## 11. Going Live
 
 `vercel.json` lets `main` go live only when its newest commit is a merged pull request: `Merge pull request #N ...`, or a squash title that ends in `(#N)`. Any other commit on `main` is skipped. Every other branch gets a preview.
+
+---
+
+## 12. The Opening and the Objects
+
+The home page opens with the things on a developer's desk, floating in front of it: laptop, backpack, headphones, keyboard, mouse, hub, drive and cable. Scrolling or "Enter the site" leads in. `src/components/Opening.tsx` runs it, `src/lib/openingScene.ts` moves it.
+
+- **Real 3D, built in code.** The shapes are in `src/lib/shapes.ts`, their surfaces and the studio light in `src/lib/materials.ts`. No model files and no downloaded pictures. The shade in the creases is baked into `public/assets/models/shade.bin`: run `npm run bake` after every change to a shape. A test fails when it was forgotten.
+- **Untidy, but in balance.** Every object has its own angle and size, but the left and the right half of the window weigh the same: backpack and laptop, the two heavy ones, stand on either side, and the small ones make up the difference. Weight is the area an object covers. Nothing is cut off. All places are in `PLACES`.
+- **The laptop stays.** It flies into the hero and is the hero's laptop from then on. It looks almost straight at the visitor, so the code can be read. That code is a part of the page, laid exactly on the 3D screen, so it stays sharp and follows the language. The lid shuts calmly as the visitor scrolls on. `LuxuryLaptop3D.tsx` (section 2) stands in for it when there is no opening.
+- **The rest is thrown out** to the left and the right on the way in, so that only the laptop stays in sight. On the page the objects **are simply there**, before the visitor is, and scroll along with it. They take turns at even distances: right, left, right, left. They lie behind the content and in its free places, in the margins on wide windows and in the gaps between sections on narrow ones, so they cover nothing and nothing hides them, the laptop included. The places are `beside` and `between` in `PLACES`.
+- **They drift** gently up and down, with about forty pictures a second. After 20 seconds without a scroll or a move of the pointer everything comes to rest.
+- **They belong to the page.** They throw soft shadows on it, and their light has its colours: teal from the left, violet and pink from the right. On the dark theme dark things are made of a lighter cloth and rubber and get brighter edges, so they never sink into it.
+- **The photo waits** until the visitor is on the page. Then it pops out together with its frame and pen marks.
+- **Smooth before sharp.** Everything is on the graphics card before the scene appears. A device that cannot keep up gets fewer pixels. Nothing is drawn while no object is in sight.
+- **No opening** with `prefers-reduced-motion: reduce`, without JavaScript, or without WebGL: the page starts with the hero.
+
+---
+
+## 13. Navigation
+
+A floating bar of liquid glass, 880px wide at most, that is there from the first moment. It never changes its looks while the page scrolls, so nothing about it has to appear. In Chromium its rim bends what passes behind it. A drop of the same glass marks the current section. On phones the bar is nearly solid and has no blur.

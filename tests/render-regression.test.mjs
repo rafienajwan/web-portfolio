@@ -241,6 +241,49 @@ test("the page follows the modern Petal Arc + Liquid Glass composition order", a
   );
 });
 
+test("the opening is only there for visitors who can watch it, and never holds the page back", async () => {
+  const [css, layout, intro, scene, html] = await Promise.all([
+    readFile(globalsCssSource, "utf8"),
+    readFile(layoutSource, "utf8"),
+    readFile(path.resolve("src/components/Opening.tsx"), "utf8"),
+    readFile(path.resolve("src/lib/openingScene.ts"), "utf8"),
+    readHomepage(),
+  ]);
+
+  assert.match(
+    css,
+    /html:not\(\[data-intro\]\) :is\(\[data-opening-stage\], \[data-opening-length\]\) \{\s*display: none;/,
+    "Without data-intro the page must start with the hero.",
+  );
+  assert.match(
+    layout,
+    /if\(!matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\)document\.documentElement\.dataset\.intro=/,
+    "Reduced-motion visitors must not get the opening.",
+  );
+  assert.doesNotMatch(html, /<html[^>]*data-intro/, "Without JavaScript there must be no opening.");
+  assert.match(html, /<a href="#hero"[^>]*>Enter the site<\/a>/, "Expected a way past the opening.");
+  assert.match(intro, /begin\(\)\.catch\(giveUp\)/, "Without WebGL the opening must take itself away.");
+
+  assert.doesNotMatch(intro, /import (?!type)[^;]*from "(?:three|@\/lib\/(?:openingScene|shapes|materials))/, "The 3D code must load after the page.");
+  const scripts = [...html.matchAll(/<script[^>]*src="\/_next\/([^"?]+)/g)].map(([, file]) => path.resolve(".next", file));
+  assert.ok(scripts.length > 0, "Expected scripts on the page.");
+  for (const script of scripts) {
+    assert.doesNotMatch(await readFile(script, "utf8"), /WebGLRenderer/, `${path.basename(script)} must not carry the 3D code.`);
+  }
+  for (const [, file] of scene.matchAll(/"(\/assets\/[^"]+)"/g)) await access(path.resolve(`public${file}`));
+});
+
+test("the shade of the 3D objects is baked for the shapes as they are now", () => {
+  execFileSync(process.execPath, ["scripts/bake-shade.mjs", "--check"], { stdio: "pipe" });
+});
+
+test("the navigation is a floating bar of glass that is there from the first moment", async () => {
+  const [css, navbar] = await Promise.all([readFile(globalsCssSource, "utf8"), readFile(navbarSource, "utf8")]);
+
+  assert.match(css, /\.liquid-bar \{[^}]*border-radius: 999px;[^}]*backdrop-filter: blur\(/, "Expected a rounded glass bar.");
+  assert.doesNotMatch(navbar, /setScrolled|data-scrolled/, "The bar must not change its looks while the page scrolls.");
+});
+
 test("typography stays disciplined with 2 role-differentiated fonts (Bricolage Grotesque + Plus Jakarta Sans) and no 3rd monospace font", async () => {
   const [layout, css] = await Promise.all([
     readFile(layoutSource, "utf8"),
@@ -368,7 +411,7 @@ test("navigation preserves theme & language switchers, backdrop z-order, drawer 
   assert.deepEqual(entries(await readHomepage()), ["#hero", "#projects", "#experience", "#about", "#contact"]);
   assert.deepEqual(
     entries(await readHomepage(projectsPageArtifact)),
-    ["/", "/#projects", "/#experience", "/#about", "#contact"],
+    ["/#hero", "/#projects", "/#experience", "/#about", "#contact"],
     "From any other page the entries lead to the sections of the home page.",
   );
   assert.match(source, /surface-panel fixed!/, "Drawer must stay fixed: .surface-panel sets position: relative.");
@@ -565,7 +608,7 @@ test("the projects page shows every project in both languages, with its code", a
   }
 
   const [back] = getMarkedElements(html, "a", "data-back-home");
-  assert.equal(getAttribute(back.openingTag, "href"), "/");
+  assert.equal(getAttribute(back.openingTag, "href"), "/#hero");
   assert.equal(textOf(back.content), "Back to the home page");
   for (const part of ["data-navigation-shell", "data-locale-switcher", "data-theme-switcher", 'id="contact"']) {
     assert.ok(html.includes(part), `The page needs the same frame as the home page: ${part}`);
@@ -738,8 +781,8 @@ test("the project deck stays inside the column of the header", async () => {
   const { placeOf, slipsBehind } = await import("../src/lib/deck.ts");
 
   // The same column, with the same gutters.
-  const column = "max-w-[1180px]";
-  assert.ok(navbar.includes(column));
+  // The bar of the header floats inside it.
+  assert.match(navbar, /max-w-\[880px\]/);
   assert.match(showcase, /data-gallery=""\s*className="mx-auto w-full max-w-\[1180px\] px-5 sm:px-8 xl:px-0"/, "The gallery needs the column of the header.");
 
   // Worked out for real widths: the front card and what peeks out beside it never leave the column.
@@ -867,17 +910,21 @@ test("the hero laptop goes through one scene per project, then starts again", as
       ["MIRAGE", "proxy.py"],
     ],
   );
-  const scenes = getMarkedElements(html, "div", "data-laptop-scene");
-  assert.deepEqual(scenes.map(({ openingTag }) => getAttribute(openingTag, "data-laptop-scene")), laptopScenes.map(({ id }) => id));
-  assert.deepEqual(scenes.map(({ openingTag }) => getAttribute(openingTag, "data-active")), ["true", "false", "false", "false", "false", "false", "false"]);
-  laptopScenes.forEach((scene, index) => {
-    const shown = textOf(scenes[index].content);
-    for (const part of [scene.project, scene.file, ...scene.code, scene.status.en]) {
-      assert.ok(shown.includes(part), `${scene.project} must show: ${part}`);
-    }
-    assert.ok(scene.code.length <= 7 && scene.code.every((line) => line.length <= 41), `${scene.project} must fit on the lid at 360px.`);
-    assert.ok(scene.status.id && scene.status.id !== scene.status.en, `${scene.project} needs its status in both languages.`);
-  });
+  // Twice: on the 3D laptop, and on the flat one that stands in for it without WebGL or with reduced motion.
+  const screens = getMarkedElements(html, "div", "data-scene-list").map(({ content }) => getMarkedElements(content, "div", "data-laptop-scene"));
+  assert.equal(screens.length, 2);
+  for (const scenes of screens) {
+    assert.deepEqual(scenes.map(({ openingTag }) => getAttribute(openingTag, "data-laptop-scene")), laptopScenes.map(({ id }) => id));
+    assert.deepEqual(scenes.map(({ openingTag }) => getAttribute(openingTag, "data-active")), ["true", "false", "false", "false", "false", "false", "false"]);
+    laptopScenes.forEach((scene, index) => {
+      const shown = textOf(scenes[index].content);
+      for (const part of [scene.project, scene.file, ...scene.code, scene.status.en]) {
+        assert.ok(shown.includes(part), `${scene.project} must show: ${part}`);
+      }
+      assert.ok(scene.code.length <= 7 && scene.code.every((line) => line.length <= 41), `${scene.project} must fit on the lid at 360px.`);
+      assert.ok(scene.status.id && scene.status.id !== scene.status.en, `${scene.project} needs its status in both languages.`);
+    });
+  }
 
   // The end of a scene starts the next one, and after the last comes the first.
   assert.match(source, /event\.animationName === "scene-life"\) setActive\(\(active \+ 1\) % laptopScenes\.length\)/);

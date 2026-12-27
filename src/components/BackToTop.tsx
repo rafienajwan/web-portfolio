@@ -15,15 +15,15 @@ export default function BackToTop() {
     if (!button) return;
     let shown = false;
     return addPart(button, {
-      draw: ({ scroll, quiet }) => {
-        if (!quiet && shown !== scroll > 520) setVisible((shown = scroll > 520));
+      draw: ({ scroll, start, quiet }) => {
+        if (!quiet && shown !== scroll > start + 520) setVisible((shown = scroll > start + 520));
       },
     }).remove;
   }, []);
 
   const handleClick = () => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+    window.scrollTo({ top: document.getElementById("hero")?.offsetTop ?? 0, behavior: prefersReduced ? "auto" : "smooth" });
   };
 
   const label = locale === "id" ? "Kembali ke atas" : "Back to top";

@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Raw bytes, one per point. Changing line ends in it would shift all of them.
+*.bin binary

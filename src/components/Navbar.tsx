@@ -57,10 +57,41 @@ function getFocusableElements(container: HTMLElement) {
   );
 }
 
+/**
+ * Bends what lies behind the edge of the bar, as thick glass does. Only Chromium can use an SVG filter there; every
+ * other browser shows the same bar without the bend. `target` gets the filter once its size is known.
+ */
+function LiquidLens({ target }: { target: React.RefObject<HTMLElement | null> }) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const bar = target.current;
+    if (!bar || !("chrome" in window) || window.matchMedia("(max-width: 767px)").matches) return;
+    const observer = new ResizeObserver(() => setSize({ width: bar.offsetWidth, height: bar.offsetHeight }));
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [target]);
+  const { width, height } = size;
+  useEffect(() => {
+    if (width) target.current?.setAttribute("data-lens", "");
+  }, [target, width]);
+  if (!width) return null;
+
+  // Red pushes sideways and green up and down. Half of each is no push at all, which is the middle of the glass.
+  const map = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><defs><linearGradient id="x"><stop offset="0" stop-color="#f00"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="y" x2="0" y2="1"><stop offset="0" stop-color="#0f0"/><stop offset="1" stop-color="#000"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="100%" height="100%" fill="url(#x)"/><rect width="100%" height="100%" fill="url(#y)" style="mix-blend-mode:screen"/><rect x="9" y="9" width="${width - 18}" height="${height - 18}" rx="${height / 2 - 9}" fill="#808000" filter="url(#b)"/></svg>`;
+  return (
+    <svg aria-hidden="true" className="absolute h-0 w-0">
+      <filter id="liquid-lens" x="0" y="0" width={width} height={height} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+        <feImage href={`data:image/svg+xml,${encodeURIComponent(map)}`} x="0" y="0" width={width} height={height} result="map" />
+        <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="soft" />
+        <feDisplacementMap in="soft" in2="map" scale="44" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+  );
+}
+
 /** On any other page than the home page, the entries lead back to its sections. The contact section is on every page. */
 export default function Navbar({ onHome = true }: { onHome?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
   const locale = useLocale();
   const copy = uiCopy[locale].nav;
@@ -80,6 +111,7 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
   ];
 
   const headerRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -111,19 +143,17 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
-    let raised: boolean | null = null;
     let atTop: boolean | null = null;
 
     const part = addPart(header, {
-      draw: ({ scroll, end }) => {
+      draw: ({ scroll, start, end }) => {
         if (progressBarRef.current) {
-          const ratio = Math.min(1, Math.max(0, scroll / end));
+          const ratio = Math.min(1, Math.max(0, (scroll - start) / (end - start)));
           progressBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
         }
         // React hears about a change, not about every frame.
-        if (raised !== scroll > 24) setScrolled((raised = scroll > 24));
-        if (atTop !== scroll < 140) {
-          atTop = scroll < 140;
+        if (atTop !== scroll < start + 140) {
+          atTop = scroll < start + 140;
           // On the home page the top belongs to no entry.
           if (atTop && onHome) setActiveSection("");
         }
@@ -248,29 +278,26 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
     <>
       <header
         ref={headerRef}
-        data-navigation-shell
-        data-scrolled={scrolled}
-        className={`fixed inset-x-0 top-0 z-30 transition-[background-color,border-color,backdrop-filter,box-shadow] duration-200 ease-out ${
-          scrolled
-            ? "border-b border-[var(--glass-border)] bg-[var(--glass-surface)] shadow-[0_8px_30px_-18px_rgba(14,16,24,0.22)] backdrop-blur-xl"
-            : "border-b border-transparent bg-transparent"
-        }`}
+        className="pointer-events-none fixed inset-x-0 top-3 z-30 flex justify-center px-4 sm:top-4 sm:px-6"
       >
+        <LiquidLens target={barRef} />
         <nav
-          className="mx-auto flex h-18 w-full max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-8 xl:px-0"
+          ref={barRef}
+          data-navigation-shell
+          className="liquid-bar pointer-events-auto flex h-14 w-full max-w-[880px] items-center justify-between gap-4 pl-6 pr-1.5 sm:h-15 sm:pl-7 sm:pr-2"
           aria-label="Main navigation"
         >
           <Link
             ref={logoRef}
-            href={onHome ? "#hero" : "/"}
+            href={`${homePage}#hero`}
             className="inline-flex min-h-11 items-center font-display text-xl font-bold tracking-[-0.02em] text-foreground transition-colors duration-150 hover:text-accent"
             aria-label={onHome ? copy.backToTop : copy.toHome}
           >
             Anjas
           </Link>
 
-          <div className="hidden items-center gap-6 md:flex">
-            <div data-i18n-stage="" className="flex items-center gap-6">
+          <div className="hidden items-center gap-2 md:flex lg:gap-6">
+            <div data-i18n-stage="" className="flex items-center">
               {navLinks.map((link) => {
                 const isCurrent = activeSection === link.section;
                 return (
@@ -278,19 +305,19 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
                     key={link.href}
                     href={link.href}
                     aria-current={isCurrent ? "location" : undefined}
-                    className={`relative inline-flex min-h-11 items-center text-sm font-medium transition-colors duration-150 ${
+                    className={`group relative inline-flex min-h-11 items-center px-3 text-sm transition-colors duration-200 lg:px-4 ${
                       isCurrent
-                        ? "text-foreground"
-                        : "text-foreground-secondary hover:text-accent"
+                        ? "font-semibold text-foreground"
+                        : "font-medium text-foreground-secondary hover:text-foreground"
                     }`}
                   >
-                    {link.label}
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-x-0 bottom-1.5 h-[2px] origin-left rounded-full bg-accent transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isCurrent ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                      className={`liquid-drop absolute inset-x-0 inset-y-1 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isCurrent ? "scale-100 opacity-100" : "scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-60"
                       }`}
                     />
+                    <span className="relative">{link.label}</span>
                   </Link>
                 );
               })}
@@ -302,11 +329,11 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
                 aria-label={copy.languageLabel}
                 data-locale-switcher
                 onKeyDown={handleLocaleKeyDown}
-                className="relative inline-grid grid-cols-2 items-center rounded-xl border border-line bg-[var(--glass-tint)] p-1"
+                className="relative inline-grid grid-cols-2 items-center rounded-full bg-[var(--liquid-well)] p-1"
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-lg border border-line bg-[var(--glass-elevated)] shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className="pointer-events-none absolute bottom-1 left-1 top-1 liquid-drop w-[calc(50%-4px)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{
                     transform:
                       locale === "id" ? "translate3d(100%, 0, 0)" : "translate3d(0, 0, 0)",
@@ -323,10 +350,10 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
                       aria-checked={active}
                       tabIndex={active ? 0 : -1}
                       onClick={() => setDocumentLocale(code)}
-                      className={`relative z-10 min-h-8 rounded-lg px-2.5 text-[13px] pointer-coarse:min-h-11 pointer-coarse:min-w-11 transition-colors duration-150 ${
+                      className={`relative z-10 min-h-9 rounded-full px-2.5 text-[13px] pointer-coarse:min-h-11 pointer-coarse:min-w-11 transition-colors duration-150 ${
                         active
                           ? "font-semibold text-foreground"
-                          : "font-medium text-foreground-muted hover:text-foreground"
+                          : "font-medium text-foreground-secondary hover:text-foreground"
                       }`}
                     >
                       {code === "en" ? "EN" : "ID"}
@@ -340,11 +367,11 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
                 aria-label={copy.themeLabel}
                 data-theme-switcher
                 onKeyDown={handleThemeKeyDown}
-                className="relative inline-grid grid-cols-2 items-center rounded-xl border border-line bg-[var(--glass-tint)] p-1"
+                className="relative inline-grid grid-cols-2 items-center rounded-full bg-[var(--liquid-well)] p-1"
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-lg border border-line bg-[var(--glass-elevated)] shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className="pointer-events-none absolute bottom-1 left-1 top-1 liquid-drop w-[calc(50%-4px)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{
                     transform:
                       activeTheme === "dark" ? "translate3d(100%, 0, 0)" : "translate3d(0, 0, 0)",
@@ -361,10 +388,10 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
                       aria-checked={active}
                       tabIndex={active ? 0 : -1}
                       onClick={() => setDocumentTheme(mode)}
-                      className={`relative z-10 min-h-8 rounded-lg px-3 text-sm pointer-coarse:min-h-11 transition-colors duration-150 ${
+                      className={`relative z-10 min-h-9 rounded-full px-3 text-sm pointer-coarse:min-h-11 transition-colors duration-150 ${
                         active
                           ? "font-semibold text-foreground"
-                          : "font-medium text-foreground-muted hover:text-foreground"
+                          : "font-medium text-foreground-secondary hover:text-foreground"
                       }`}
                     >
                       {mode === "light" ? copy.light : copy.dark}
@@ -378,7 +405,7 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
           <button
             ref={toggleRef}
             type="button"
-            className="liquid-glass-control flex h-11 w-11 items-center justify-center rounded-xl text-foreground md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--liquid-well)] text-foreground transition-transform duration-200 active:scale-95 md:hidden"
             onClick={toggleMobileMenu}
             aria-label={mobileOpen ? copy.closeMenu : copy.openMenu}
             aria-expanded={mobileOpen}
@@ -390,21 +417,15 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
               <Menu className="h-5 w-5" aria-hidden="true" />
             )}
           </button>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 bottom-0 h-[2px] overflow-hidden rounded-full">
+            <div
+              ref={progressBarRef}
+              data-scroll-progress
+              className="h-full w-full origin-left bg-accent/80"
+              style={{ transform: "scaleX(0)" }}
+            />
+          </div>
         </nav>
-
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden transition-opacity duration-200 ${
-            scrolled ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <div
-            ref={progressBarRef}
-            data-scroll-progress
-            className="h-full w-full origin-left bg-accent/80"
-            style={{ transform: "scaleX(0)" }}
-          />
-        </div>
       </header>
 
       {mobileOpen && (

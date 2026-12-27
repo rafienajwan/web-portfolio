@@ -25,7 +25,7 @@ export default function Hero() {
       className="relative flex w-full items-center pt-24 pb-16 sm:min-h-[700px] sm:pt-28 sm:pb-24"
     >
       <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[minmax(0,1fr)] px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center xl:px-0">
-        <div className="min-w-0 lg:pr-8">
+        <div data-hero-words="" className="min-w-0 lg:pr-8">
           <div className="flex items-center gap-3 sm:gap-4">
             <ProfilePortrait />
             <div data-hero-enter="1" className="min-w-0">

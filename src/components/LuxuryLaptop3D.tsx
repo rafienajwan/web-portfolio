@@ -25,7 +25,7 @@ function LaptopLid({ ref, shadeRef }: { ref: Ref<HTMLDivElement>; shadeRef: Ref<
     <div
       ref={ref}
       data-laptop-lid=""
-      className="relative mx-auto aspect-[16/10] w-[90%] origin-bottom rounded-t-[18px] rounded-b-[5px] border border-[#444A68] bg-gradient-to-br from-[#2F354F] via-[#1C2032] to-[#111422] p-[8px] shadow-[0_24px_56px_-24px_rgba(14,15,45,0.55),inset_0_1px_0_rgba(255,255,255,0.22)] sm:rounded-t-[24px] sm:p-[11px]"
+      className="relative mx-auto aspect-[16/10] w-[90%] origin-bottom rounded-t-[18px] rounded-b-[5px] border border-[#9A9CA3] bg-gradient-to-br from-[#1B1B1E] via-[#101012] to-[#0A0A0C] p-[8px] shadow-[0_24px_56px_-24px_rgba(14,15,45,0.55),inset_0_1px_0_rgba(255,255,255,0.22)] sm:rounded-t-[24px] sm:p-[11px]"
     >
       <div
         data-laptop-screen=""
@@ -50,21 +50,21 @@ function LaptopLid({ ref, shadeRef }: { ref: Ref<HTMLDivElement>; shadeRef: Ref<
       />
 
       {/* Outer lid top specular metallic rim */}
-      <div className="pointer-events-none absolute inset-x-8 -top-px h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#8891F2]/80 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-8 -top-px h-[2px] rounded-full bg-gradient-to-r from-transparent via-white/70 to-transparent" />
     </div>
   );
 }
 
-/** Front edge of the machined obsidian aluminum base. */
+/** Front edge of the grey aluminium base, the same metal as in the opening (materials.ts). */
 function LaptopBase({ ref }: { ref: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
       data-laptop-base=""
-      className="relative mx-auto h-[16px] w-full rounded-b-[14px] rounded-t-[3px] border-t border-[#4B5272] bg-gradient-to-b from-[#303650] via-[#1C2032] to-[#111421] shadow-[0_22px_36px_-14px_rgba(14,15,45,0.52)] sm:h-[22px]"
+      className="relative mx-auto h-[16px] w-full rounded-b-[14px] rounded-t-[3px] border-t border-[#C9CBD0] bg-gradient-to-b from-[#A6A8AF] via-[#85878E] to-[#5B5D63] shadow-[0_22px_36px_-14px_rgba(14,15,45,0.52)] sm:h-[22px]"
     >
-      <div className="mx-auto h-[5px] w-[72px] rounded-b-md bg-[#111421] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] sm:w-[96px]" />
-      <div className="pointer-events-none absolute inset-x-10 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#5865F2]/75 to-transparent" />
+      <div className="mx-auto h-[5px] w-[72px] rounded-b-md bg-[#5B5D63] shadow-[inset_0_1px_0_rgba(0,0,0,0.22)] sm:w-[96px]" />
+      <div className="pointer-events-none absolute inset-x-10 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/45 to-transparent" />
     </div>
   );
 }
@@ -72,15 +72,15 @@ function LaptopBase({ ref }: { ref: Ref<HTMLDivElement> }) {
 /** Top of the base: keyboard and trackpad. Out of sight until the view rises. Its upper edge is the one in front. */
 function LaptopDeck() {
   return (
-    <div className="flex aspect-[16/9] w-full flex-col-reverse items-center gap-[7%] rounded-b-[6px] rounded-t-[14px] border border-[#3A4060] bg-gradient-to-t from-[#262B40] to-[#1C2032] px-[8%] pb-[3%] pt-[3%] shadow-[0_0_44px_6px_rgba(14,15,45,0.32)]">
+    <div className="flex aspect-[16/9] w-full flex-col-reverse items-center gap-[7%] rounded-b-[6px] rounded-t-[14px] border border-[#8B8D94] bg-gradient-to-t from-[#9A9CA3] to-[#85878E] px-[8%] pb-[3%] pt-[3%] shadow-[0_0_44px_6px_rgba(14,15,45,0.32)]">
       <div
         className="w-full flex-1 rounded-[6px]"
         style={{
           background:
-            "repeating-linear-gradient(90deg, transparent 0 6.4%, #1c2032 6.4% 7.14%), repeating-linear-gradient(0deg, #0d1021 0 17%, #1c2032 17% 20%)",
+            "repeating-linear-gradient(90deg, transparent 0 6.4%, #0b0b0d 6.4% 7.14%), repeating-linear-gradient(0deg, #1c1d20 0 17%, #0b0b0d 17% 20%)",
         }}
       />
-      <div className="h-[26%] w-[34%] rounded-[6px] border border-[#3A4060] bg-[#22273B]" />
+      <div className="h-[26%] w-[34%] rounded-[6px] border border-[#7D7F86] bg-[#8F9198]" />
     </div>
   );
 }
@@ -90,7 +90,7 @@ function LaptopCover() {
   return (
     <div
       data-laptop-cover=""
-      className="mx-auto aspect-[16/10] w-[90%] rounded-b-[5px] rounded-t-[18px] border border-[#525A7E] bg-[linear-gradient(200deg,#4A5276_0%,#2F354F_34%,#1C2032_72%,#161A2A_100%)] sm:rounded-t-[24px]"
+      className="mx-auto aspect-[16/10] w-[90%] rounded-b-[5px] rounded-t-[18px] border border-[#C9CBD0] bg-[linear-gradient(200deg,#B7B9BF_0%,#989AA1_34%,#7F8188_72%,#6D6F75_100%)] sm:rounded-t-[24px]"
     />
   );
 }
@@ -152,7 +152,8 @@ export default function LuxuryLaptop3D() {
     const shade = shadeRef.current;
     if (!root || !deck || !base || !screen || !cover || !lidPart || !basePart || !shade) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // With the opening the real 3D laptop stands here, and this one only keeps its place.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.intro) {
       base.style.transform = REST_STILL;
       screen.style.transform = REST_STILL;
       return;

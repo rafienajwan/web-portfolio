@@ -86,7 +86,7 @@ export default function AllProjects() {
     <section id="projects" aria-labelledby="all-projects-heading" className="relative w-full pt-24 pb-10 sm:pt-28 sm:pb-14">
       <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
         <Link
-          href="/"
+          href="/#hero"
           data-back-home=""
           className="group inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-accent transition-opacity duration-150 hover:opacity-80"
         >
