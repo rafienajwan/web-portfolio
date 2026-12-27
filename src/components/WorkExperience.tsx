@@ -1,5 +1,6 @@
 "use client";
 
+import DeskObject from "./DeskObject";
 import ExperienceTimeline from "./ExperienceTimeline";
 import GlassSpotlight from "./GlassSpotlight";
 import Reveal from "./Reveal";
@@ -18,6 +19,9 @@ export default function WorkExperience() {
       aria-labelledby="experience-heading"
       className="relative w-full py-10 sm:py-14"
     >
+      <DeskObject name="hub" side="right" down={0.28} width={280} />
+      <DeskObject name="backpack" side="left" down={0.58} width={330} fit={1.45} />
+      <DeskObject name="keyboard" side="right" down={0.9} width={270} fit={1.6} tilt={-52} />
       <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
         <Reveal>
           <div data-mascot-host="" className="relative">

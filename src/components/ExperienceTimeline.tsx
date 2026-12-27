@@ -13,27 +13,23 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
   const listRef = useRef<HTMLOListElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
-  const cometRef = useRef<HTMLSpanElement>(null);
   const [reachedCount, setReachedCount] = useState(1);
 
   useEffect(() => {
     const listNode = listRef.current;
     const railNode = railRef.current;
     const fillNode = fillRef.current;
-    const cometNode = cometRef.current;
     if (!listNode || !fillNode || !railNode) return;
 
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mediaQuery.matches) {
       fillNode.style.transform = "scaleY(1)";
-      if (cometNode) cometNode.style.opacity = "0";
       return;
     }
 
     // Places on the page, so scrolling needs no layout reads.
     let top = 0;
     let height = 1;
-    let railHeight = 0;
     let entries: number[] = [];
 
     return addPart(listNode, {
@@ -41,7 +37,6 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
         const box = listNode.getBoundingClientRect();
         top = box.top + scroll;
         height = Math.max(1, box.height);
-        railHeight = railNode.offsetHeight;
         entries = Array.from(
           listNode.querySelectorAll("[data-experience-entry]"),
           (item) => item.getBoundingClientRect().top + scroll,
@@ -51,10 +46,6 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
         const trigger = scroll + windowHeight * 0.68;
         const ratio = Math.min(1, Math.max(0, (trigger - top) / height));
         fillNode.style.transform = `scaleY(${ratio.toFixed(4)})`;
-        if (cometNode) {
-          cometNode.style.transform = `translate3d(-50%, ${(ratio * railHeight).toFixed(1)}px, 0)`;
-          cometNode.style.opacity = ratio > 0.02 && ratio < 0.99 ? "1" : "0";
-        }
         setReachedCount(entries.filter((entry) => entry <= trigger).length);
       },
     }).remove;
@@ -62,7 +53,7 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
 
   return (
     <div className="relative mt-8 pl-6 sm:pl-8">
-      {/* Scroll-driven vertical timeline rail (center x = 6px) with traveling comet tip */}
+      {/* The rail (center x = 6px) fills with the scroll. Its light is at the top, with the latest role, and fades downwards. */}
       <div
         ref={railRef}
         aria-hidden="true"
@@ -71,13 +62,11 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
         <div
           ref={fillRef}
           data-timeline-progress
-          className="h-full w-full origin-top rounded-full bg-accent"
+          className="h-full w-full origin-top rounded-full bg-gradient-to-b from-accent via-accent/55 to-accent/15"
           style={{ transform: "scaleY(0)" }}
         />
         <span
-          ref={cometRef}
-          className="absolute left-1/2 top-0 h-2.5 w-2.5 -mt-1 rounded-full bg-accent shadow-[0_0_10px_2px_var(--accent-text)] transition-opacity duration-200"
-          style={{ transform: "translate3d(-50%, 0, 0)", opacity: 0.01 }}
+          className="absolute left-1/2 top-0 h-24 w-3 -translate-x-1/2 rounded-full bg-gradient-to-b from-accent/70 to-transparent blur-[5px]"
         />
       </div>
 

@@ -273,16 +273,12 @@ html[data-locale-transition="in"] [data-i18n-stage] {
 }
 
 /* The opening: the things on a developer's desk, in front of the page (Opening.tsx). It is there only while <html> has data-intro. */
-html:not([data-intro]) :is([data-opening-stage], [data-opening-length]) {
+html:not([data-intro]) :is([data-opening-stage], [data-opening-length], [data-desk-poster]) {
   display: none;
 }
 
-html {
-  --opening: 210lvh;
-}
-
 [data-opening-length] {
-  height: var(--opening);
+  height: 100lvh;
 }
 
 
@@ -295,21 +291,125 @@ html[data-intro] #hero {
   transition: opacity 420ms var(--ease-out-expo);
 }
 
-html:is([data-intro="loading"], [data-intro="warming"]) [data-opening-stage] {
+html[data-intro="loading"] [data-opening-stage] {
   opacity: 0;
 }
 
-/* While the objects are being made the hero and the start of the projects stand in the window, too faint to see, and the header has its blur. The browser
-   prepares both now and not in the middle of the scroll. A transform moves nothing else on the page. */
-html[data-intro="warming"] :is(#hero, #projects) {
-  opacity: 0.01;
+/* The pictures leave only when the 3D scene has faded in over them. */
+[data-desk-poster] {
+  transition: opacity 200ms linear 380ms;
+}
+
+html[data-intro]:not([data-intro="loading"]) [data-desk-poster] {
+  opacity: 0;
+}
+
+[data-desk-picture] {
+  aspect-ratio: 1;
+  background: var(--light) center / contain no-repeat;
+}
+
+html[data-theme="dark"] [data-desk-picture] {
+  background-image: var(--dark);
+}
+
+/* The same sums as in openingScene.ts: a tenth of the window's height, less on windows that are not wide enough. */
+[data-desk-poster] > [data-desk-picture] {
+  --unit: min(10lvh, 6.25vw);
+  position: absolute;
+  left: calc(50% + var(--wx));
+  top: calc(50% - var(--wy) * 10lvh);
+  width: calc(var(--ws) * var(--unit));
+  translate: -50% -50%;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  [data-desk-poster] > [data-desk-picture] {
+    --unit: 10lvh;
+    left: calc(50% + var(--tx));
+    top: calc(50% - var(--ty) * 10lvh);
+    width: calc(var(--ts) * var(--unit));
+  }
+}
+
+/* The objects along the page (DeskObject.tsx): in the margins beside the column, or in the gaps between sections. */
+[data-desk-object] {
+  --margin: calc((100% - 1180px) / 2);
+  position: absolute;
+  z-index: -1;
+  translate: -50% -50%;
   pointer-events: none;
-  transform: translate3d(0, calc(-1 * var(--opening)), 0);
+}
+
+[data-desk-object="gap"] {
+  left: var(--left);
+  width: var(--w);
+}
+
+/* From tablets on the laptop stands beside the hero's words. */
+@media (min-width: 641px) {
+  #hero [data-desk-object="gap"] {
+    display: none;
+  }
+}
+
+[data-desk-object="left"],
+[data-desk-object="right"] {
+  display: none;
+  width: min(var(--w), var(--margin) * var(--fit));
+}
+
+@media (min-width: 1340px) {
+  [data-desk-object="gap"] {
+    display: none;
+  }
+
+  [data-desk-object="left"] {
+    display: block;
+    left: calc(var(--margin) / 2);
+  }
+
+  [data-desk-object="right"] {
+    display: block;
+    left: calc(100% - var(--margin) / 2);
+  }
+}
+
+/* The shadow belongs to the still picture inside, so it is drawn once and never again while the object drifts. */
+[data-desk-object] [data-desk-picture] {
+  filter: drop-shadow(9px 20px 11px rgba(10, 12, 38, 0.2));
+}
+
+html[data-theme="dark"] [data-desk-object] [data-desk-picture] {
+  filter: drop-shadow(9px 20px 11px rgba(4, 5, 20, 0.55));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-desk-object] [data-desk-picture] {
+    animation: desk-drift 7s ease-in-out infinite alternate;
+  }
+
+  [data-desk-object="right"] [data-desk-picture] {
+    animation-delay: -3s;
+  }
+
+  [data-desk-object][data-off-screen] [data-desk-picture] {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes desk-drift {
+  from {
+    transform: translate3d(0, -5px, 0) rotate(-1.2deg);
+  }
+  to {
+    transform: translate3d(0, 5px, 0) rotate(1.2deg);
+  }
 }
 
 /* The photo waits its turn: the hero keeps its place free. A trace of opacity makes the browser
    paint it ahead of time. With 0 it would wait for the landing and drop frames right there. */
-html:is([data-intro="shut"], [data-intro="open"], [data-intro="rising"]) #hero [data-portrait-field] {
+html:is([data-intro="shut"], [data-intro="rising"]) #hero [data-portrait-field] {
   opacity: 0.01;
 }
 
@@ -318,12 +418,12 @@ html:is([data-intro="rising"], [data-intro="landed"], [data-intro="past"]) [data
 }
 
 /* A layer of their own, so fading them in repaints nothing. */
-html:is([data-intro="open"], [data-intro="rising"]) [data-hero-words] {
+html[data-intro="rising"] [data-hero-words] {
   will-change: opacity;
 }
 
 /* The hero's flat laptop only keeps the place: the real one stands there (openingScene.ts). */
-html:is([data-intro="shut"], [data-intro="open"], [data-intro="rising"], [data-intro="landed"], [data-intro="past"]) #hero [data-luxury-laptop-3d] {
+html:is([data-intro="shut"], [data-intro="rising"], [data-intro="landed"], [data-intro="past"]) #hero [data-luxury-laptop-3d] {
   opacity: 0;
 }
 
@@ -658,8 +758,19 @@ html[data-theme="dark"] .cta-sheen::before {
     will-change: transform;
   }
 
+  /* No mark at the end of the row. A tap on the row stops it, and with the keyboard the button comes into sight. */
   html[data-js] [data-ribbon-switch] {
     display: flex;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    background-color: var(--glass-stack);
+  }
+
+  html[data-js] [data-ribbon-switch]:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
   }
 
   html[data-js] [data-tool-ribbon]:is([data-waiting], [data-off-screen], [data-held], [data-stopped]) [data-ribbon-track] {

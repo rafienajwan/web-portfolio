@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "bake": "node scripts/bake-shade.mjs",
+    "render": "node scripts/render-desk.mjs",
     "test:render": "npm run build && node --test tests/render-regression.test.mjs"
   },
   "dependencies": {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { DeskPoster } from "@/components/DeskObject";
 import LaptopScenes from "@/components/LaptopScenes";
 import { uiCopy } from "@/data/translations";
 import { addPart, follow } from "@/lib/frames";
@@ -8,9 +9,7 @@ import { useLocale } from "@/lib/locale";
 
 /** The objects follow the scroll this softly, so one notch of a wheel is a glide and not a jump. */
 const LAG_MS = 110;
-const WARM_UP_MS = 350;
-/** How long the objects take to arrive, and how softly they follow the pointer. */
-const ENTER_MS = 1100;
+/** How softly the objects follow the pointer. */
 const LOOK_MS = 160;
 /** Without a scroll or a move of the pointer for this long, everything comes to rest. */
 const REST_AFTER_MS = 20000;
@@ -57,13 +56,14 @@ function placeOf(node: HTMLElement) {
 /**
  * The opening: everything on a developer's desk floats in front of the page. Scrolling or the button leads in. The laptop
  * takes its place in the hero, where the code types on its screen, and shuts as the visitor scrolls on. The rest is
- * thrown out to the sides and lies along the page.
+ * thrown out to the sides. Pictures of the same objects stand here until the 3D scene is ready.
  *
  * `data-intro` on <html> says how far it is. The script in layout.tsx sets it before the first paint, and without it
  * (no JavaScript, reduced motion, no WebGL) the page starts with the hero, which then shows LuxuryLaptop3D.tsx.
  */
 export default function Opening() {
   const copy = uiCopy[useLocale()].opening;
+  const holdRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const lengthRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -71,10 +71,10 @@ export default function Opening() {
 
   useEffect(() => {
     const [root, stage, length] = [document.documentElement, stageRef.current, lengthRef.current];
-    const [holder, screen] = [canvasRef.current, screenRef.current];
+    const [holdAt, holder, screen] = [holdRef.current, canvasRef.current, screenRef.current];
     const laptop = document.querySelector<HTMLElement>("#hero [data-luxury-laptop-3d]");
     const words = document.querySelector<HTMLElement>("#hero [data-hero-words]");
-    if (!root.dataset.intro || !stage || !length || !holder || !screen || !laptop || !words) return;
+    if (!root.dataset.intro || !stage || !length || !holdAt || !holder || !screen || !laptop || !words) return;
 
     // A canvas of its own for every run: a graphics context that was given back cannot be used again.
     const canvas = document.createElement("canvas");
@@ -100,107 +100,116 @@ export default function Opening() {
       if (stopped) return scene.dispose();
       stop = scene.dispose;
       scene.resize(stage.clientWidth, stage.clientHeight);
-      // The browser draws the hero once, unseen, so its first real appearance costs nothing (globals.css).
-      if (window.scrollY < stage.clientHeight && !window.location.hash) root.dataset.intro = "warming";
       await scene.prepare();
-      await new Promise((resolve) => setTimeout(resolve, WARM_UP_MS));
       if (stopped) return;
-      root.dataset.intro = "loading";
 
-      let slot = { x: 0, y: 0, width: 1 };
-      let entered = 0;
       const look = { x: 0, y: 0 };
       const pointer = { x: 0, y: 0 };
-      let height = 1;
-      let opening = 1;
-      let progress = 0;
-      let landing = 0;
+      let slot = { x: 0, y: 0, width: 1 };
       let screenWidth = 1;
+      let height = 1;
+      let hero = 1;
+      let landing = 0;
       let drift = 0;
-      let moving = false;
       let drawnAt = 0;
       let drawnScroll = -1;
+      let lidAt = -1;
       let pointedAt = performance.now();
+      /** Something changed that needs a new picture although nothing moves. */
+      let stale = true;
+      let closing = false;
+      let parked = false;
       /** Whether the visitor has seen the opening. Someone who starts further down gets the hero as it is. */
       let seen = false;
-      const targets = (scroll: number) => {
-        const rise = Math.max(0, (scroll - opening) / height);
-        return { rise, toProgress: Math.min(1, scroll / opening), toLanding: Math.min(1, rise / LANDS_AT) };
+
+      /**
+       * In front of the page the stage stays in the window. Once the laptop has landed the stage lies on the page around it,
+       * so the browser scrolls both as one and nothing trembles.
+       */
+      const park = (on: boolean) => {
+        holdAt.style.position = on ? "absolute" : "";
+        holdAt.style.top = on ? `${Math.round(hero + slot.y - height / 2)}px` : "";
       };
-      const part = addPart(stage, {
-        measure: () => {
-          height = stage.clientHeight;
-          opening = length.offsetHeight - height;
-          scene.resize(stage.clientWidth, height);
-          const { x, y } = placeOf(laptop);
-          slot = {
-            x: x + laptop.offsetWidth / 2,
-            y: y - length.offsetHeight + laptop.offsetHeight / 2,
-            width: laptop.offsetWidth,
-          };
-          // As large as it looks, so the letters stay sharp.
-          screenWidth = Math.round(laptop.offsetWidth * 0.77);
-          screen.style.width = `${screenWidth}px`;
-          screen.style.height = `${screenWidth / 1.6}px`;
-          scene.settleIn((id) => {
-            const section = document.getElementById(id);
-            return section ? { top: placeOf(section).y, height: section.offsetHeight } : { top: 0, height: 0 };
-          });
-        },
-        // After a reload further down everything already lies where it belongs.
-        arrive: ({ scroll }) => {
-          const { toProgress, toLanding } = targets(scroll);
-          [progress, landing] = [toProgress, toLanding];
-        },
-        draw: ({ scroll, elapsed, now, scrolledAt }) => {
-          const { rise, toProgress, toLanding } = targets(scroll);
-          progress = follow(progress, toProgress, elapsed, LAG_MS);
-          landing = follow(landing, toLanding, elapsed, LAG_MS / 2);
-          const settled = Math.abs(progress - toProgress) < 0.0004 && Math.abs(landing - toLanding) < 0.0004;
-          if (settled) [progress, landing] = [toProgress, toLanding];
-          entered = Math.min(1, entered + elapsed / ENTER_MS);
-          look.x = follow(look.x, pointer.x, elapsed, LOOK_MS);
-          look.y = follow(look.y, pointer.y, elapsed, LOOK_MS);
-          const looking = !landed(landing) && Math.abs(look.x - pointer.x) + Math.abs(look.y - pointer.y) > 0.002;
 
-          const down = landed(landing);
-          seen ||= !down;
-          // The objects drift as long as someone is here, and come to rest when nothing has happened for a while.
-          const awake = now - Math.max(scrolledAt, pointedAt) < REST_AFTER_MS;
-          drift = follow(drift, awake ? 1 : 0, elapsed, 900);
-          const still = settled && !moving && entered === 1 && !looking && scroll === drawnScroll;
-          // Drifting alone needs no more than about forty pictures a second.
-          if (still && now - drawnAt < 22) return true;
-          const { inView, moving: busy } = scene.draw(
-            { progress, rise, landing: down ? 1 : landing, scroll, entered, time: now, drift, look },
-            slot,
-            still ? 0 : elapsed,
-          );
-          moving = busy;
-          drawnAt = now;
-          drawnScroll = scroll;
-          // The code on the laptop is a part of the page: sharp, in the visitor's language, and cheap to type.
-          const place = down && rise < 2 ? scene.onScreen(screenWidth) : null;
-          screen.toggleAttribute("data-on", place !== null);
-          if (place) screen.style.transform = place;
+      const part = addPart(
+        stage,
+        {
+          measure: () => {
+            height = stage.clientHeight;
+            hero = length.offsetHeight;
+            scene.resize(stage.clientWidth, height);
+            const { x, y } = placeOf(laptop);
+            slot = { x: x + laptop.offsetWidth / 2, y: y - hero + laptop.offsetHeight / 2, width: laptop.offsetWidth };
+            // As large as it looks, so the letters stay sharp.
+            screenWidth = Math.round(laptop.offsetWidth * 0.77);
+            screen.style.width = `${screenWidth}px`;
+            screen.style.height = `${screenWidth / 1.6}px`;
+            // The hero may have moved, and the stage with it.
+            if (parked) park(true);
+            stale = true;
+          },
+          // After a reload further down the laptop already stands in the hero.
+          arrive: ({ scroll }) => {
+            landing = Math.min(1, scroll / hero / LANDS_AT);
+          },
+          draw: ({ scroll, elapsed, now, scrolledAt }) => {
+            const toLanding = Math.min(1, scroll / hero / LANDS_AT);
+            landing = follow(landing, toLanding, elapsed, LAG_MS / 2);
+            const settled = Math.abs(landing - toLanding) < 0.0004;
+            if (settled) landing = toLanding;
+            const down = landed(landing);
+            seen ||= !down;
+            if (down !== parked) {
+              park(down);
+              parked = down;
+              stale = true;
+            }
 
-          // The words come out of the haze once the laptop has passed them. Never quite 0, so they are drawn beforehand.
-          words.style.opacity = down ? "" : Math.max(0.01, Math.min(1, (landing - 0.55) / 0.4)).toFixed(3);
+            const state = down ? (seen ? "landed" : "past") : scroll / hero > 0.04 ? "rising" : "shut";
+            if (root.dataset.intro !== state) root.dataset.intro = state;
+            // The words come out of the haze once the laptop has passed them. Never quite 0, so they are drawn beforehand.
+            words.style.opacity = down ? "" : Math.max(0.01, Math.min(1, (landing - 0.55) / 0.4)).toFixed(3);
 
-          const state = down ? (seen ? "landed" : "past") : rise > 0.04 ? "rising" : progress > 0.03 ? "open" : "shut";
-          if (root.dataset.intro !== state) root.dataset.intro = state;
-          return !settled || moving || entered < 1 || looking || (inView && drift > 0.01);
+            // It shuts on its way out of the window at the top.
+            const middle = (hero + slot.y - scroll) / height;
+            const open = Math.min(1, Math.max(0, (middle - 0.02) / 0.32));
+            const shut = down ? 1 - open * open * (3 - 2 * open) : 0;
+
+            // The objects drift as long as someone is here, and come to rest when nothing has happened for a while.
+            const awake = now - Math.max(scrolledAt, pointedAt) < REST_AFTER_MS;
+            drift = follow(drift, awake ? 1 : 0, elapsed, 900);
+            look.x = follow(look.x, pointer.x, elapsed, LOOK_MS);
+            look.y = follow(look.y, pointer.y, elapsed, LOOK_MS);
+            const looking = !down && Math.abs(look.x - pointer.x) + Math.abs(look.y - pointer.y) > 0.002;
+
+            const moves = !settled || looking || closing || scroll !== drawnScroll;
+            if (down && !stale && !closing && shut === lidAt) return false;
+            // Drifting alone needs no more than about forty pictures a second.
+            if (!down && !stale && !moves && now - drawnAt < 22) return true;
+            const rise = down ? 0.5 + slot.y / height : scroll / hero;
+            closing = scene.draw({ rise, landing: down ? 1 : landing, shut, time: now, drift, look }, slot, moves ? elapsed : 0);
+            [drawnAt, drawnScroll, lidAt, stale] = [now, scroll, shut, false];
+
+            // The code on the laptop is a part of the page: sharp, in the visitor's language, and cheap to type.
+            const place = down ? scene.onScreen(screenWidth) : null;
+            screen.toggleAttribute("data-on", place !== null);
+            if (place) screen.style.transform = place;
+            return closing || !settled || looking || (!down && drift > 0.01);
+          },
         },
-      });
+        "100% 0px",
+      );
       const onPointer = (event: PointerEvent) => {
         pointedAt = performance.now();
+        if (landed(landing)) return;
         part.wake();
-        if (event.pointerType !== "mouse" || landed(landing)) return;
+        if (event.pointerType !== "mouse") return;
         pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
         pointer.y = 1 - (event.clientY / window.innerHeight) * 2;
       };
       const themes = new MutationObserver(() => {
         scene.light();
+        stale = true;
         part.wake();
       });
       themes.observe(root, { attributeFilter: ["data-theme"] });
@@ -209,6 +218,7 @@ export default function Opening() {
         themes.disconnect();
         window.removeEventListener("pointermove", onPointer);
         part.remove();
+        park(false);
         scene.dispose();
       };
     };
@@ -223,7 +233,8 @@ export default function Opening() {
 
   return (
     <>
-      <div className="pointer-events-none sticky top-0 -z-10 h-0">
+      <DeskPoster />
+      <div ref={holdRef} className="pointer-events-none sticky inset-x-0 top-0 -z-10 h-0">
         <div ref={stageRef} data-opening-stage="" aria-hidden="true" className="absolute inset-x-0 top-0 h-lvh overflow-hidden">
           <div ref={canvasRef} className="h-full w-full" />
           <div ref={screenRef} data-laptop-screen="" data-live-screen="" className="absolute left-0 top-0 origin-top-left overflow-hidden bg-[#0D1021]">

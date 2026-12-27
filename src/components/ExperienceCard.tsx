@@ -36,7 +36,9 @@ export default function ExperienceCard({
         aria-hidden="true"
         className={`absolute -left-6 top-[38px] h-3 w-3 rounded-full border-2 border-accent transition-[transform,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-125 sm:-left-8 ${
           reached
-            ? "scale-105 bg-accent shadow-[0_0_0_4px_var(--accent-soft)]"
+            ? index === 0
+              ? "scale-110 bg-accent shadow-[0_0_0_4px_var(--accent-soft),0_0_16px_4px_var(--accent-text)]"
+              : "scale-105 bg-accent shadow-[0_0_0_4px_var(--accent-soft)]"
             : "bg-[var(--bg-canvas)]"
         }`}
       >

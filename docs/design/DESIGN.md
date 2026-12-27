@@ -120,7 +120,7 @@ Under the four stack lists every tool glides by in one row, with a pen mark betw
 
 - **On its own, in one direction,** at a calm 36px or so a second, the same on every screen and in both languages. The page scroll does not move it.
 - **No seam.** Two equal lists move by the width of one, so the end looks exactly like the start. The row waits for the fonts before it sets off, so names never change width on the way.
-- **The visitor can stop it.** It rests while pointed at or held. A tap on the row, or the small pause mark at its end, stops and starts it. The mark is also there for the keyboard.
+- **The visitor can stop it.** It rests while pointed at or held. A tap on the row stops and starts it. There is no pause mark: the button for it only comes into sight with the keyboard.
 - **It rests out of sight,** and both ends fade out.
 - **`prefers-reduced-motion: reduce` or no JavaScript:** all names stand still, wrapped over a few lines, without copies.
 
@@ -166,14 +166,15 @@ A section of its own between Work experience and Core focus.
 
 The home page opens with the things on a developer's desk, floating in front of it: laptop, backpack, headphones, keyboard, mouse, hub, drive and cable. Scrolling or "Enter the site" leads in. `src/components/Opening.tsx` runs it, `src/lib/openingScene.ts` moves it.
 
-- **Real 3D, built in code.** The shapes are in `src/lib/shapes.ts`, their surfaces and the studio light in `src/lib/materials.ts`. No model files and no downloaded pictures. The shade in the creases is baked into `public/assets/models/shade.bin`: run `npm run bake` after every change to a shape. A test fails when it was forgotten.
-- **Untidy, but in balance.** Every object has its own angle and size, but the left and the right half of the window weigh the same: backpack and laptop, the two heavy ones, stand on either side, and the small ones make up the difference. Weight is the area an object covers. Nothing is cut off. All places are in `PLACES`.
-- **The laptop stays.** It flies into the hero and is the hero's laptop from then on. It looks almost straight at the visitor, so the code can be read. That code is a part of the page, laid exactly on the 3D screen, so it stays sharp and follows the language. The lid shuts calmly as the visitor scrolls on. `LuxuryLaptop3D.tsx` (section 2) stands in for it when there is no opening.
-- **The rest is thrown out** to the left and the right on the way in, so that only the laptop stays in sight. On the page the objects **are simply there**, before the visitor is, and scroll along with it. They take turns at even distances: right, left, right, left. They lie behind the content and in its free places, in the margins on wide windows and in the gaps between sections on narrow ones, so they cover nothing and nothing hides them, the laptop included. The places are `beside` and `between` in `PLACES`.
-- **They drift** gently up and down, with about forty pictures a second. After 20 seconds without a scroll or a move of the pointer everything comes to rest.
+- **There at once.** The opening first shows pictures of the objects, loaded with the page. The 3D scene fades in over them, in the same place, when it is ready. Places and angles of both are in `src/data/desk.ts`.
+- **Real 3D, built in code.** The shapes are in `src/lib/shapes.ts`, their surfaces and the studio light in `src/lib/materials.ts`. No model files. The shade in the creases is baked into `public/assets/models/shade.bin`: run `npm run bake` after every change to a shape, then `npm run render` for new pictures. A test fails when the first was forgotten.
+- **Untidy, but in balance.** Every object has its own angle and size, but the left and the right half of the window weigh the same: backpack and laptop, the two heavy ones, stand on either side, and the small ones make up the difference. Weight is the area an object covers. Nothing is cut off.
+- **The laptop stays.** It flies into the hero and is the hero's laptop from then on. It looks almost straight at the visitor, so the code on its screen can be read. That code is a part of the page, laid exactly on the 3D screen. The lid shuts calmly as the visitor scrolls on. `LuxuryLaptop3D.tsx` (section 2) stands in for it when there is no opening.
+- **The rest is thrown out** to the left and the right on the way in, so that only the laptop stays in sight. On the page the objects are simply there, right and left in turn. They lie behind the content and in its free places, in the margins on wide windows and in the gaps between sections on narrow ones, so they cover nothing and nothing hides them.
+- **Nothing trembles.** What belongs to the page is scrolled by the browser, never by script: the objects are pictures in their sections (`DeskObject.tsx`), and once the laptop has landed its canvas lies on the page around it. They drift gently in place and do not turn with the scroll.
 - **They belong to the page.** They throw soft shadows on it, and their light has its colours: teal from the left, violet and pink from the right. On the dark theme dark things are made of a lighter cloth and rubber and get brighter edges, so they never sink into it.
 - **The photo waits** until the visitor is on the page. Then it pops out together with its frame and pen marks.
-- **Smooth before sharp.** Everything is on the graphics card before the scene appears. A device that cannot keep up gets fewer pixels. Nothing is drawn while no object is in sight.
+- **Smooth before sharp.** A device that cannot keep up gets fewer pixels. After the landing nothing is drawn but the lid.
 - **No opening** with `prefers-reduced-motion: reduce`, without JavaScript, or without WebGL: the page starts with the hero.
 
 ---

@@ -1,6 +1,7 @@
 "use client";
 
 import Reveal from "./Reveal";
+import DeskObject from "./DeskObject";
 import SectionMascot from "./SectionMascot";
 import { achievements, type AchievementId } from "@/data/achievements";
 import { uiCopy } from "@/data/translations";
@@ -21,6 +22,8 @@ export default function Badges() {
 
   return (
     <section id="badges" aria-labelledby="badges-heading" className="relative w-full py-10 sm:py-14">
+      <DeskObject name="cable" side="left" down={0.55} width={220} />
+      <DeskObject name="cable" left="85%" down={-0.02} width={104} />
       <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
         <Reveal>
           <h2

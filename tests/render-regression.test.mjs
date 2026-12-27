@@ -252,7 +252,7 @@ test("the opening is only there for visitors who can watch it, and never holds t
 
   assert.match(
     css,
-    /html:not\(\[data-intro\]\) :is\(\[data-opening-stage\], \[data-opening-length\]\) \{\s*display: none;/,
+    /html:not\(\[data-intro\]\) :is\(\[data-opening-stage\], \[data-opening-length\], \[data-desk-poster\]\) \{\s*display: none;/,
     "Without data-intro the page must start with the hero.",
   );
   assert.match(
@@ -275,6 +275,20 @@ test("the opening is only there for visitors who can watch it, and never holds t
 
 test("the shade of the 3D objects is baked for the shapes as they are now", () => {
   execFileSync(process.execPath, ["scripts/bake-shade.mjs", "--check"], { stdio: "pipe" });
+});
+
+test("the objects are on the page from the start, as pictures that scroll with it", async () => {
+  const [html, layout, { DESK_OBJECTS, pictureOf }] = await Promise.all([readHomepage(), readFile(layoutSource, "utf8"), import("../src/data/desk.ts")]);
+
+  assert.match(html, /data-desk-poster/, "The opening needs its pictures in the page itself.");
+  for (const name of DESK_OBJECTS) {
+    for (const theme of ["light", "dark"]) {
+      await access(path.resolve(`public${pictureOf(name, theme)}`));
+      assert.ok(html.includes(pictureOf(name, theme)), `${name} is missing on the ${theme} page.`);
+    }
+  }
+  assert.match(layout, /rel="preload"/, "The pictures must not wait for the style sheet.");
+  assert.doesNotMatch(await readFile(path.resolve("src/lib/openingScene.ts"), "utf8"), /scroll\b.*spot|homes/, "Objects on the page are not drawn by script.");
 });
 
 test("the navigation is a floating bar of glass that is there from the first moment", async () => {
@@ -1117,8 +1131,8 @@ test("stickers and pen marks answer the visitor instead of looping", async () =>
   const loops = [...css.matchAll(/animation:\s*([a-z-]+)[^;]*\binfinite\b/g)].map((match) => match[1]);
   assert.deepEqual(
     [...new Set(loops)].sort(),
-    ["code-cursor-blink", "portrait-orbit", "ribbon-glide"],
-    "Only the cursor on the hero laptop, the light around the photo and the tool row may loop.",
+    ["code-cursor-blink", "desk-drift", "portrait-orbit", "ribbon-glide"],
+    "Only the cursor on the hero laptop, the light around the photo, the tool row and the objects along the page may loop.",
   );
 });
 
