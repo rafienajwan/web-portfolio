@@ -45,11 +45,15 @@ The portfolio of Rafie Najwan Anjasmara (Anjas): **Light Mode default + Dark Mod
 - **How a scene runs:** the lines are typed one after the other, then the result appears, and after 7.8 seconds the next project follows. The end of a scene's own animation starts the next one, so a closed lid or a laptop out of sight simply stops the loop.
 - **Nothing jumps:** all scenes lie in the same place, and text sizes follow the width of the screen. 41 characters and 7 lines fit from a 360px phone up.
 - **Typing never repaints:** each line lies under a cover in the screen's own colour that slides away. While the laptop moves or is shut, the scene stands still and is painted into the lid. It goes on from the same place.
-- **It really shuts.** The laptop swings round while its lid folds down, and the view rises from just below the screen to above the lid. At the end the visitor looks down on a shut laptop: the cover on top, the edge of the base in front, no screen in sight.
-- **Shut and opened in view:**
-  - On phones and tablets each turn plays by itself, because there the page scrolls ahead of the scripts. Scrolling down shuts it low in the window, scrolling up opens it once all of it is below the header. The two points are separate, a trembling finger changes nothing, and Safari's toolbar does not move them. A fast scroll gets a quicker turn, 0.38 to 0.95 seconds.
-  - With a mouse or trackpad the turn follows the scroll. It is shut well before it reaches the header.
+- **It really shuts.** The laptop swings round while its lid folds down, and the view rises from just below the screen to above the lid. At the end the visitor looks down on a shut laptop: the cover on top, the edge of the base in front, no screen in sight. Every plate shows the side the eye really sees, so base, keyboard and lid stay together at any moment of the turn.
+- **Calm, and in view:**
+  - The scroll only says when to turn. The turn plays by itself on every device, from a soft start to a soft landing, and never waits for the page or holds it.
+  - Shutting takes 1.8 seconds, or 1.2 for a visitor who scrolls past. Opening takes 1.2, or 0.8.
+  - It starts to shut 360px of scroll before the shut laptop would reach the header, and not before the page has moved 120px. The visitor has had the open screen in view by then.
+  - While it shuts, it sinks to the end of its section. That keeps it in view longer.
+  - It opens again once all of it would be below the header. Closing and opening have separate points, and a trembling finger changes nothing. A change of mind halfway goes on from where the lid is.
   - At the top of the page it always stands open. After a fast flick past it, it is shut when the visitor comes back.
+  - **To adjust it:** the times and the starting points are in `LAPTOP_TURN` in `src/lib/laptopTurn.ts`.
 - **`prefers-reduced-motion: reduce`:** Static open laptop with one complete scene. Screen readers skip the screen.
 
 ---
@@ -111,7 +115,7 @@ Under the four stack lists every tool glides by in one row, with a pen mark betw
 - **Only `transform` and `opacity` move.** Anything that loops or glides is handed to the browser whole, so it keeps running while the page is busy. This also holds for browsers without scroll-driven animations, such as Safari 18.
 - **One frame loop for the whole page** (`src/lib/frames.ts`). It reads the scroll position once per frame for every part. Sizes and places are measured when the page changes size, never while it scrolls.
 - **Out of sight means stopped.** Parts off screen are skipped and their loops are paused.
-- **One thing at a time.** While the laptop turns on a phone, pen marks and the progress line rest and then catch up. Project pictures are decoded only while the page stands still.
+- **One thing at a time.** While the laptop turns on a phone, pen marks and the arrow back to the top rest and then catch up. Project pictures are decoded only while the page stands still.
 - **No layer wider than about 1000px.** Safari cuts wider ones into tiles that the page has to supply on the way. The tool row therefore moves as four groups per round.
 - **No layer without need.** Sections and headings give theirs back once they have arrived, and the background keeps its size when Safari's toolbar slides away.
 - **Phones get lighter surfaces:** a solid header instead of blurred glass, and a still background on one layer.
