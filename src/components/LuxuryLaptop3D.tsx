@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type Ref } from "react";
+import LaptopScenes from "./LaptopScenes";
 import { addPart, follow, hush } from "@/lib/frames";
 import { laptopPose, shutSpan, type LaptopPose, type LaptopSize } from "@/lib/laptopPose";
 import { tiedRange, turnPoints, turnTime, watchTurn, type TurnPoints } from "@/lib/laptopTurn";
@@ -16,11 +17,6 @@ const SAMPLES = 32;
 const REST = "rotateX(8deg) rotateY(-14deg)";
 const REST_STILL = "rotateX(8deg) rotateY(-12deg)";
 
-/** Hides one line of code and slides off it, so typing is a transform and never repaints the lid. */
-function Cover() {
-  return <span data-code-cover="" className="absolute inset-0 bg-[#0D1021]" />;
-}
-
 /** The inside of the lid with its screen. The shade over the screen dims it as the lid closes. */
 function LaptopLid({ ref, shadeRef }: { ref: Ref<HTMLDivElement>; shadeRef: Ref<HTMLDivElement> }) {
   return (
@@ -29,70 +25,11 @@ function LaptopLid({ ref, shadeRef }: { ref: Ref<HTMLDivElement>; shadeRef: Ref<
       data-laptop-lid=""
       className="relative mx-auto aspect-[16/10] w-[90%] origin-bottom rounded-t-[18px] rounded-b-[5px] border border-[#444A68] bg-gradient-to-br from-[#2F354F] via-[#1C2032] to-[#111422] p-[8px] shadow-[0_24px_56px_-24px_rgba(14,15,45,0.55),inset_0_1px_0_rgba(255,255,255,0.22)] sm:rounded-t-[24px] sm:p-[11px]"
     >
-      {/* Dark OLED screen with CSS-only zero-JS live coding animation */}
-      <div className="relative isolate flex h-full w-full flex-col justify-between overflow-hidden rounded-[11px] bg-[#0D1021] p-4 sm:rounded-[14px] sm:p-6">
-        <div className="relative z-10 flex h-full w-full flex-col justify-between">
-          <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-2">
-            <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#FF5F56]" />
-              <span className="h-2 w-2 rounded-full bg-[#FFBD2E]" />
-              <span className="h-2 w-2 rounded-full bg-[#27C93F]" />
-            </div>
-            <span className="font-mono text-[10px] font-medium tracking-wide text-[#BABCD9] sm:text-[11px]">
-              medini-booking.service.ts
-            </span>
-          </div>
-
-          <div className="relative z-10 my-auto space-y-1.5 py-2 font-mono text-[10px] leading-[1.6] sm:text-[12.5px]">
-            <div data-code-line="1" className="relative overflow-hidden whitespace-nowrap text-[#7D859F]">
-              {"// Multi-branch WhatsApp slot reservation"}
-              <Cover />
-            </div>
-            <div data-code-line="2" className="relative overflow-hidden whitespace-nowrap text-[#E2E8F0]">
-              <span className="text-[#9AA5FF]">export async function </span>
-              <span className="text-[#38BDF8]">reserveSlot</span>(branchId:{" "}
-              <span className="text-[#9AA5FF]">string</span>) {"{"}
-              <Cover />
-            </div>
-            <div data-code-line="3" className="relative overflow-hidden whitespace-nowrap text-[#E2E8F0]">
-              {"  "}
-              <span className="text-[#9AA5FF]">const</span> lock ={" "}
-              <span className="text-[#9AA5FF]">await</span> redis.
-              <span className="text-[#38BDF8]">acquire</span>(branchId,{" "}
-              <span className="text-[#FDA220]">3000</span>);
-              <Cover />
-            </div>
-            <div data-code-line="4" className="relative overflow-hidden whitespace-nowrap text-[#E2E8F0]">
-              {"  "}
-              <span className="text-[#9AA5FF]">if</span> (!lock){" "}
-              <span className="text-[#9AA5FF]">return</span> {"{ status: "}
-              <span className="text-[#57F287]">&apos;slot_taken&apos;</span>
-              {" };"}
-              <Cover />
-            </div>
-            <div data-code-line="5" className="relative overflow-hidden whitespace-nowrap text-[#E2E8F0]">
-              {"  "}
-              <span className="text-[#9AA5FF]">return</span> db.
-              <span className="text-[#38BDF8]">commitAppointment</span>
-              {"({ isolated: "}
-              <span className="text-[#FDA220]">true</span>
-              {" });"}
-              <span
-                data-code-cursor=""
-                className="ml-1 inline-block h-[1.1em] w-[6px] translate-y-[2px] rounded-[1px] bg-[#5865F2]"
-              />
-              <Cover />
-            </div>
-            <div data-code-line="6" className="relative overflow-hidden whitespace-nowrap text-[#E2E8F0]">
-              {"}"}
-              <Cover />
-            </div>
-          </div>
-
-          <div className="relative z-10 flex items-center justify-between rounded-lg border border-[#57F287]/25 bg-[#1B1F30]/90 px-3 py-1.5 font-mono text-[10px] text-[#57F287] sm:text-[11px]">
-            <span>✓ 10,000+ automated tests passed</span>
-          </div>
-        </div>
+      <div
+        data-laptop-screen=""
+        className="relative isolate h-full w-full overflow-hidden rounded-[11px] bg-[#0D1021] sm:rounded-[14px]"
+      >
+        <LaptopScenes />
         {/* The screen's glow lies over the code, so the covers never cut a hole in it. */}
         <div
           className="pointer-events-none absolute -right-8 -top-8 z-20 h-56 w-56 rounded-full sm:-right-6 sm:-top-6"
@@ -157,27 +94,32 @@ function LaptopCover() {
 }
 
 /**
- * Freezes the typing where it is and paints it into the lid, so the lid is one flat picture while it turns.
- * Returns the way back: typing goes on from the same place.
+ * Freezes the scene on the screen where it is and paints it into the lid, so the lid is one flat picture while it turns.
+ * Returns the way back: the scene goes on from the same place, and the loop with it.
  */
-function freezeTyping(root: HTMLElement) {
-  const loops = Array.from(root.querySelectorAll<HTMLElement>("[data-code-cover], [data-code-cursor]"), (node) => ({
-    node,
-    at: node.getAnimations()[0]?.currentTime ?? 0,
-    shift: new DOMMatrix(getComputedStyle(node).transform).m41,
-    cover: node.hasAttribute("data-code-cover"),
-  }));
-  loops.forEach(({ node, shift, cover }) => {
+function freezeScene(root: HTMLElement) {
+  const scene = root.querySelector<HTMLElement>('[data-laptop-scene][data-active="true"]');
+  if (!scene) return () => {};
+  const parts = [scene, ...scene.querySelectorAll<HTMLElement>("[data-code-cover], [data-code-cursor], [data-scene-status]")].map(
+    (node) => {
+      const { opacity, transform } = getComputedStyle(node);
+      return { node, at: node.getAnimations()[0]?.currentTime ?? null, opacity, transform };
+    },
+  );
+  parts.forEach(({ node, opacity, transform }) => {
     node.style.animation = "none";
-    if (!cover) return;
-    node.style.transform = "none";
-    node.style.left = `${shift}px`;
+    if (node.hasAttribute("data-code-cover")) {
+      node.style.transform = "none";
+      node.style.left = `${new DOMMatrix(transform).m41}px`;
+    } else {
+      node.style.opacity = opacity;
+    }
   });
   return () =>
-    loops.forEach(({ node, at }) => {
+    parts.forEach(({ node, at }) => {
       node.removeAttribute("style");
-      const loop = node.getAnimations()[0];
-      if (loop) loop.currentTime = at;
+      const animation = node.getAnimations()[0];
+      if (animation && at !== null) animation.currentTime = at;
     });
 }
 
@@ -245,7 +187,7 @@ export default function LuxuryLaptop3D() {
     const setOpen = (open: boolean) => {
       if (open === !thaw) return;
       if (open) thaw?.();
-      thaw = open ? null : freezeTyping(root);
+      thaw = open ? null : freezeScene(root);
     };
 
     const tied = () => {

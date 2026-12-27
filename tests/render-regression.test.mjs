@@ -530,75 +530,173 @@ test("the laptop shuts and opens in view, at two separate points", async () => {
   }
 });
 
-/** Reads the numbers back from a card's style: sideways place in percent of a card, and opacity. */
-function standing(frame) {
-  const shifts = [...frame.transform.matchAll(/translate3d\((-?[\d.]+)%/g)].map((match) => Number(match[1]));
-  return { x: shifts.reduce((sum, shift) => sum + shift, 0), opacity: Number(frame.opacity) };
+/** The rules of globals.css without comments, and the ones inside one media query. */
+async function readStyles() {
+  return (await readFile(globalsCssSource, "utf8")).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 }
 
-test("the project ring glides on without a rewind and rests in the exact middle", async () => {
-  const { cardFrame, glidePath, positionAt, wrap } = await import("../src/lib/ring.ts");
-  const cards = [0, 1, 2, 3];
+test("the project deck stays inside the column of the header", async () => {
+  const [html, css, showcase, navbar] = await Promise.all([
+    readHomepage(),
+    readStyles(),
+    readFile(projectCardSource, "utf8"),
+    readFile(navbarSource, "utf8"),
+  ]);
+  const { placeOf, slipsBehind } = await import("../src/lib/deck.ts");
 
-  for (const held of [true, false]) {
-    for (const from of [0, 1, 2, 3, 4, 7]) {
-      const paths = cards.map((card) => glidePath(card, from, from + 1, cards.length, held).map((stop) => ({ ...stop, ...standing(stop) })));
-      const inFront = paths.filter((way) => way.at(-1).x === 0);
-      assert.equal(inFront.length, 1, "Exactly one card must end in the exact middle.");
-      assert.equal(inFront[0].at(-1).opacity, 1);
-      assert.ok(inFront[0][0].x > 90, "The next card always comes in from the same side, after the last one too.");
-      for (const way of paths) {
-        assert.equal(way.length, 2, "One step needs nothing but its two ends.");
-        assert.deepEqual([way[0].offset, way[1].offset], [0, 1]);
-        assert.ok(way[1].x < way[0].x, "Every card must move forward, never back.");
-        assert.ok(way[0].x - way[1].x < 130, "No card may cross the front to change sides.");
-      }
-    }
-    for (const card of cards) {
-      assert.deepEqual(cardFrame(wrap(card - 4, 4), held), cardFrame(wrap(card, 4), held), "One round ends where it began.");
-    }
-    assert.equal(standing(cardFrame(2, held)).opacity, 0, "A card changes sides unseen.");
-    assert.equal(standing(cardFrame(-1, held)).x, -standing(cardFrame(1, held)).x, "Both neighbours stand equally far away.");
+  // The same column, with the same gutters.
+  const column = "max-w-[1180px]";
+  assert.ok(navbar.includes(column));
+  assert.match(showcase, /data-gallery=""\s*className="mx-auto w-full max-w-\[1180px\] px-5 sm:px-8 xl:px-0"/, "The gallery needs the column of the header.");
+
+  // Worked out for real widths: the front card and what peeks out beside it never leave the column.
+  assert.match(css, /container-type: inline-size/, "Card sizes follow the column, not the window.");
+  assert.match(css, /--peek: clamp\(4px, calc\(\(100cqw - 400px\) \* 0\.3\), 60px\); --card: min\(572px, calc\(100cqw - 2 \* var\(--peek\)\)\); --behind: 0\.9; --aside: calc\(var\(--card\) \* \(1 - var\(--behind\)\) \/ 2 \+ var\(--peek\)\);/);
+  assert.match(css, /--card: min\(920px, calc\(100cqw - 80px\)\); --peek: calc\(\(100cqw - var\(--card\)\) \/ 2\);/);
+  for (const [window, inner] of [[360, 320], [390, 350], [414, 374], [768, 704], [1024, 960], [1440, 1180], [1920, 1180]]) {
+    const wide = window >= 1024;
+    const small = Math.min(60, Math.max(4, (inner - 400) * 0.3));
+    const card = wide ? Math.min(920, inner - 80) : Math.min(572, inner - 2 * small);
+    const peek = wide ? (inner - card) / 2 : small;
+    const outerEdge = (card * (1 - 0.9)) / 2 + peek + (card * 0.9) / 2;
+    assert.ok(outerEdge <= inner / 2 + 0.01, `${window}px: a neighbour reaches ${outerEdge}px, the column ends at ${inner / 2}px.`);
+    assert.ok(peek >= 4, `${window}px: a neighbour must still peek out.`);
   }
 
-  // Two steps at once: a card that changes sides on the way does so between two stops at the same moment.
-  const around = glidePath(3, 0, 2, 4, false).map((stop) => ({ ...stop, ...standing(stop) }));
-  assert.deepEqual(around.map((stop) => stop.offset), [0, 0.5, 0.5, 1]);
-  assert.ok(around[1].opacity === 0 && around[2].opacity === 0);
-
-  assert.equal(positionAt(0, 4), 0);
-  assert.equal(positionAt(1, 4), 3, "The held page scroll must pass all four projects.");
+  const places = (front) => [0, 1, 2, 3].map((index) => placeOf(index, front, 4));
+  assert.deepEqual(places(0), ["front", "next", "far", "previous"]);
+  assert.deepEqual(places(3), ["next", "far", "previous", "front"], "After the last card comes the first, without a rewind.");
+  assert.deepEqual(
+    getMarkedElements(html, "li", "data-gallery-item").map(({ openingTag }) => getAttribute(openingTag, "data-place")),
+    places(0),
+    "The cards must lie in place before scripts start.",
+  );
+  assert.ok(slipsBehind("front", "previous") && slipsBehind("previous", "next"), "A card changes layers only while it is invisible.");
+  assert.ok(!slipsBehind("next", "front") && !slipsBehind("far", "next"));
 });
 
-test("the project gallery moves by itself but gives way to the visitor", async () => {
-  const [html, css, gallery, showcase, translations] = await Promise.all([
-    readHomepage(),
-    readFile(globalsCssSource, "utf8"),
+test("the page scrolls straight past the project gallery", async () => {
+  const [css, gallery, showcase] = await Promise.all([
+    readStyles(),
     readFile(gallerySource, "utf8"),
     readFile(projectCardSource, "utf8"),
+  ]);
+  for (const [rule, , body] of css.matchAll(/([^{}]*\[data-gallery[^{}]*)\{([^{}]*)\}/g)) {
+    assert.doesNotMatch(body, /position: (?:sticky|fixed)/, `Nothing may be pinned: ${rule.slice(0, 80)}`);
+    assert.doesNotMatch(body, /(?:^|[ ;])(?:min-)?height: [^;]*v(?:h|min|max|b)/, `The gallery is as tall as its cards: ${rule.slice(0, 80)}`);
+    assert.doesNotMatch(body, /scroll-snap|overscroll-behavior|overflow(?:-y)?: (?:auto|scroll|hidden)/, `The page keeps its scroll: ${rule.slice(0, 80)}`);
+  }
+  assert.doesNotMatch(css, /position: sticky|scroll-snap-type/, "Nothing on the page may hold the scroll.");
+  assert.match(css, /touch-action: pan-y pinch-zoom/, "Up-and-down panning on a card must stay with the browser.");
+  for (const source of [gallery, showcase]) {
+    assert.doesNotMatch(source, /scrollY|scrollTo|scrollBy|scrollIntoView|scrollTop|scrollLeft|addPart|"scroll"/, "The gallery neither follows nor moves the page.");
+    assert.doesNotMatch(source, /"(?:wheel|touchmove|touchstart)"|onWheel|onTouch|\.focus\(/, "It must not take the wheel, touches or the focus.");
+  }
+  assert.doesNotMatch(gallery, /preventDefault/);
+});
+
+test("the countdown of the project gallery is its timer, and stands still while anything holds it", async () => {
+  const { createCountdown } = await import("../src/lib/countdown.ts");
+  const [html, css, gallery, translations] = await Promise.all([
+    readHomepage(),
+    readStyles(),
+    readFile(gallerySource, "utf8"),
     readFile(path.resolve("src/data/translations.ts"), "utf8"),
   ]);
 
-  assert.match(gallery, /const REST_MS = 5000;/, "Expected the next project after about five seconds.");
-  for (const reason of ["away", "touch", "pointer", "focus", "hidden", "button", "reduced"]) {
-    assert.match(gallery, new RegExp(`(?:hold\\(|new Set\\(\\[)"${reason}"`), `The timer must wait for: ${reason}.`);
+  // Stands in for the browser's animation of the filling bar.
+  const bars = [];
+  let moved = 0;
+  const countdown = createCountdown(
+    () => {
+      const bar = { running: true, gone: false, onfinish: null, play: () => (bar.running = true), pause: () => (bar.running = false), cancel: () => (bar.gone = true) };
+      bars.push(bar);
+      return bar;
+    },
+    () => {
+      moved += 1;
+      countdown.restart();
+    },
+  );
+  const now = () => bars.at(-1);
+  countdown.restart();
+  assert.ok(now().running, "It counts as soon as nothing holds it.");
+  for (const reason of ["button", "pointer", "focus", "touch", "away", "hidden"]) {
+    const bar = now();
+    countdown.hold(reason, true);
+    assert.ok(!bar.running, `It must stand still while held: ${reason}.`);
+    countdown.hold("another", true);
+    countdown.hold("another", false);
+    assert.ok(!bar.running, "It goes on only when the last reason is gone.");
+    countdown.hold(reason, false);
+    assert.ok(now() === bar && bar.running && !bar.gone, "It goes on from the same place.");
+    assert.match(gallery, new RegExp(`countdown\\.hold\\("${reason}"`), `The gallery must hold it: ${reason}.`);
   }
-  assert.match(gallery, /if \(holds\.size\) return;/, "Nothing may move while anything holds the timer.");
-  assert.doesNotMatch(gallery, /scrollTo|scrollBy|scrollIntoView|scrollTop\s*=|scrollLeft\s*=/, "The gallery must never scroll the page.");
-  assert.doesNotMatch(gallery, /preventDefault|addEventListener\("(?:wheel|touchmove|scroll)"/, "The browser keeps its own scrolling.");
+  now().onfinish();
+  assert.equal(moved, 1, "The card moves when the bar is full.");
+  assert.ok(bars.at(-2).gone && now().running, "The next card starts with an empty bar.");
+  countdown.hold("button", true);
+  countdown.restart();
+  assert.ok(!now().running, "A move by hand empties the bar, but a stopped gallery stays stopped.");
+
+  assert.match(gallery, /const REST_MS = 5000;/, "Expected the next project after about five seconds.");
+  assert.match(gallery, /fills\[front\]\.animate\(\[\{ transform: "scaleX\(0\)" \}, \{ transform: "scaleX\(1\)" \}\], \{ duration: REST_MS/, "The bar fills over exactly the waiting time, by transform only.");
+  assert.doesNotMatch(gallery, /setInterval/, "There must be no second clock.");
+  assert.match(css, /\[data-gallery-fill\] \{ transform: scaleX\(0\); \}/);
+  assert.equal([...html.matchAll(/data-gallery-fill/g)].length, 4, "Every dot has its bar.");
 
   assert.match(html, /<button\b[^>]*data-gallery-pause/, "Content that moves by itself needs a pause button.");
-  assert.match(showcase, /aria-label=\{paused \? copy\.resume : copy\.pause\}/, "The button must say what it will do.");
   for (const word of ["pause", "resume"]) {
     assert.equal([...translations.matchAll(new RegExp(`^      ${word}: "`, "gm"))].length, 2, `Expected "${word}" in both languages.`);
   }
-
   assert.match(html, /dataset\.js=/, "Expected the head script that marks JavaScript as available.");
-  assert.match(css, /html\[data-js\] \[data-gallery-stage\] \{\s*position: sticky/, "The held stage needs JavaScript.");
-  assert.match(css, /touch-action: pan-y/, "Up-and-down panning on a card must stay with the browser.");
   for (const block of css.split("@media").filter((part) => part.includes("html[data-js] [data-gallery-row]"))) {
-    assert.match(block, /^ \(prefers-reduced-motion: no-preference\)/, "Reduced motion must get the plain list.");
+    assert.match(block, /^ \(prefers-reduced-motion: no-preference\)/, "Reduced motion must get the plain list, without a countdown.");
   }
+});
+
+test("the hero laptop goes through one scene per project, then starts again", async () => {
+  const [html, css, source, { laptopScenes }] = await Promise.all([
+    readHomepage(),
+    readStyles(),
+    readFile(path.resolve("src/components/LaptopScenes.tsx"), "utf8"),
+    import("../src/data/laptopScenes.ts"),
+  ]);
+  assert.deepEqual(
+    laptopScenes.map(({ project, file }) => [project, file]),
+    [
+      ["Medini CRM", "visit-billing.service.ts"],
+      ["Kamar Pelajar, eventz", "events.go"],
+      ["BiteWise", "mealHandler.js"],
+      ["Medic E-Commerce", "OrderController.php"],
+      ["Floou API", "ReviewController.php"],
+      ["Mini Orchestrator", "self_healing.py"],
+    ],
+  );
+  const scenes = getMarkedElements(html, "div", "data-laptop-scene");
+  const text = (markup) => markup.replace(/<[^>]*>/g, "").replaceAll("&#x27;", "'").replaceAll("&quot;", '"').replaceAll("&gt;", ">").replaceAll("&lt;", "<").replaceAll("&amp;", "&");
+  assert.deepEqual(scenes.map(({ openingTag }) => getAttribute(openingTag, "data-laptop-scene")), laptopScenes.map(({ id }) => id));
+  assert.deepEqual(scenes.map(({ openingTag }) => getAttribute(openingTag, "data-active")), ["true", "false", "false", "false", "false", "false"]);
+  laptopScenes.forEach((scene, index) => {
+    const shown = text(scenes[index].content);
+    for (const part of [scene.project, scene.file, ...scene.code, scene.status.en]) {
+      assert.ok(shown.includes(part), `${scene.project} must show: ${part}`);
+    }
+    assert.ok(scene.code.length <= 7 && scene.code.every((line) => line.length <= 41), `${scene.project} must fit on the lid at 360px.`);
+    assert.ok(scene.status.id && scene.status.id !== scene.status.en, `${scene.project} needs its status in both languages.`);
+  });
+
+  // The end of a scene starts the next one, and after the last comes the first.
+  assert.match(source, /event\.animationName === "scene-life"\) setActive\(\(active \+ 1\) % laptopScenes\.length\)/);
+  assert.doesNotMatch(source, /setTimeout|setInterval|requestAnimationFrame/, "The scene's animation is its only clock.");
+  assert.match(css, /html\[data-js\] \[data-laptop-scene\]\[data-active="true"\] \{ animation: scene-life [\d.]+s linear both; \}/);
+  // All scenes lie in one cell and only one shows, so nothing changes size between them.
+  assert.match(css, /\[data-laptop-scene\] \{ grid-area: 1 \/ 1;[^}]*visibility: hidden; \}/);
+  assert.match(css, /html\[data-js\] \[data-off-screen\] :is\(\[data-laptop-scene\], \[data-code-cover\], \[data-code-cursor\], \[data-scene-status\]\)[^{]*\{ animation-play-state: paused; \}/, "Out of sight the loop waits.");
+  assert.match(html, /<div[^>]*data-luxury-laptop-3d[^>]*aria-hidden="true"/, "Screen readers must not hear the typing.");
+  // With reduced motion nothing runs: the first scene stands there in full.
+  const moving = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"));
+  assert.ok(css.indexOf("animation: scene-life") > css.indexOf("@media (prefers-reduced-motion: no-preference)") && moving.includes("animation: scene-life"));
 });
 
 test("a light circles the photo frame while the photo stands still", async () => {
@@ -610,7 +708,7 @@ test("a light circles the photo frame while the photo stands still", async () =>
   assert.equal(light.content, "", "The photo must not sit inside the part that turns.");
   assert.match(css, /\[data-portrait-light\] \{\s*animation: portrait-orbit [\d.]+s linear infinite;/, "The light turns slowly and all the time.");
   assert.match(css, /@keyframes portrait-orbit \{\s*to \{\s*transform: rotate\(360deg\);\s*\}\s*\}/, "Only one layer turns, nothing is repainted.");
-  assert.match(css, /\[data-off-screen\] :is\([^)]*\[data-portrait-light\]\)[^{]*\{\s*animation-play-state: paused;/, "It must stop out of sight.");
+  assert.match(css, /\[data-off-screen\] \[data-portrait-light\] \{\s*animation-play-state: paused;/, "It must stop out of sight.");
   const reduced = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
   assert.match(reduced, /\[data-portrait-light\] \{\s*animation: none !important;/, "It must stand still with reduced motion.");
 });
@@ -737,8 +835,8 @@ test("stickers and pen marks answer the visitor instead of looping", async () =>
   const loops = [...css.matchAll(/animation:\s*([a-z-]+)[^;]*\binfinite\b/g)].map((match) => match[1]);
   assert.deepEqual(
     [...new Set(loops)].sort(),
-    ["code-cursor-blink", "code-line-type", "portrait-orbit", "ribbon-glide"],
-    "Only the hero laptop's screen, the light around the photo and the tool row may loop.",
+    ["code-cursor-blink", "portrait-orbit", "ribbon-glide"],
+    "Only the cursor on the hero laptop, the light around the photo and the tool row may loop.",
   );
 });
 

@@ -309,7 +309,128 @@ html[data-theme="dark"] .cta-sheen::before {
   }
 }
 
-/* Live-coding laptop screen */
+/*
+ * Laptop scenes. All of them lie in one cell and only the active one shows. Sizes follow the width of the screen
+ * (cqw), so 41 characters fit in a line and 7 lines on the lid from a 360px phone up.
+ */
+[data-laptop-screen] {
+  container-type: size;
+}
+
+[data-scene-list] {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100%;
+  padding: clamp(8px, 3.9cqw, 22px) clamp(9px, 3.7cqw, 24px);
+  font-size: clamp(9.5px, 3.62cqw, 15px);
+}
+
+[data-laptop-scene] {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  visibility: hidden;
+}
+
+[data-laptop-scene][data-active="true"] {
+  visibility: visible;
+}
+
+[data-scene-head] {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.96em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* Seven lines high in every scene, so shorter ones start at the same height. */
+[data-scene-code] {
+  min-height: calc(7 * 1.42em);
+  line-height: 1.42;
+}
+
+[data-code-line] {
+  position: relative;
+  overflow: hidden;
+  white-space: pre;
+}
+
+/* Without the animation the code simply stands there. */
+[data-code-cover] {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(100%, 0, 0);
+}
+
+[data-code-cursor] {
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 0.35em;
+  vertical-align: -0.16em;
+}
+
+[data-scene-status] {
+  padding: 0.28em 0.8em;
+  border-radius: 0.6em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+@container (min-width: 440px) {
+  [data-scene-code] {
+    min-height: calc(7 * 1.62em);
+    line-height: 1.62;
+  }
+
+  [data-scene-status] {
+    padding: 0.5em 0.95em;
+  }
+}
+
+/* One scene from the moment it appears until it makes room. Its end starts the next one (LaptopScenes.tsx). */
+@keyframes scene-life {
+  0% {
+    opacity: 0;
+  }
+  4%,
+  96% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/*
+ * Typing: a cover in the screen's own colour slides off each line, one line after the other.
+ * A transform, so the graphics chip does it alone. Clipping the text instead would make Safari
+ * repaint the lid 60 times a second.
+ */
+@keyframes code-line-type {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes scene-status {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes code-cursor-blink {
   0%,
   49% {
@@ -319,31 +440,6 @@ html[data-theme="dark"] .cta-sheen::before {
   100% {
     opacity: 0;
   }
-}
-
-/*
- * Typing: a cover in the screen's own colour slides off each line and comes back at the end.
- * A transform, so the graphics chip does it alone. Clipping the text instead would make Safari
- * repaint the lid 60 times a second for as long as the page is open.
- */
-@keyframes code-line-type {
-  0%,
-  6% {
-    transform: translate3d(0, 0, 0);
-  }
-  26%,
-  88% {
-    transform: translate3d(100%, 0, 0);
-  }
-  96%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-/* Without the animation the code simply stands there. */
-[data-code-cover] {
-  transform: translate3d(100%, 0, 0);
 }
 
 /* The light around the photo: one painted disc that turns as a whole. */
@@ -745,36 +841,25 @@ html[data-theme="dark"] .cta-sheen::before {
     animation: none;
   }
 
-  [data-code-cursor] {
+  html[data-js] [data-laptop-scene][data-active="true"] {
+    animation: scene-life 7.8s linear both;
+  }
+
+  html[data-js] [data-active="true"] [data-code-cover] {
+    animation: code-line-type 760ms linear calc(400ms + var(--line) * 420ms) both;
+  }
+
+  html[data-js] [data-active="true"] [data-code-cursor] {
     animation: code-cursor-blink 1s linear infinite;
   }
 
-  [data-code-line="1"] > [data-code-cover] {
-    animation: code-line-type 8s linear 0s infinite;
-  }
-
-  [data-code-line="2"] > [data-code-cover] {
-    animation: code-line-type 8s linear 0.6s infinite;
-  }
-
-  [data-code-line="3"] > [data-code-cover] {
-    animation: code-line-type 8s linear 1.2s infinite;
-  }
-
-  [data-code-line="4"] > [data-code-cover] {
-    animation: code-line-type 8s linear 1.8s infinite;
-  }
-
-  [data-code-line="5"] > [data-code-cover] {
-    animation: code-line-type 8s linear 2.4s infinite;
-  }
-
-  [data-code-line="6"] > [data-code-cover] {
-    animation: code-line-type 8s linear 2.9s infinite;
+  html[data-js] [data-active="true"] [data-scene-status] {
+    animation: scene-status 260ms ease-out 3.9s both;
   }
 
   /* frames.ts marks what is out of sight. */
-  [data-off-screen] :is([data-code-cover], [data-code-cursor], [data-portrait-light]) {
+  html[data-js] [data-off-screen] :is([data-laptop-scene], [data-code-cover], [data-code-cursor], [data-scene-status]),
+  [data-off-screen] [data-portrait-light] {
     animation-play-state: paused;
   }
 
@@ -827,14 +912,21 @@ html[data-theme="dark"] .cta-sheen::before {
 }
 
 /*
- * Project gallery. One markup, three layouts, all chosen here so nothing shifts when scripts start:
+ * Project gallery. One markup, two layouts, both chosen here so nothing shifts when scripts start:
  *  - plain list: the default, and what visitors with reduced motion or without JavaScript get
- *  - ring: phones, tablets and very short windows, turned by the timer, swipes and the controls
- *  - held stage: larger windows, the same ring, which the page scroll turns as well
+ *  - deck: one card in front, its neighbours tucked behind it, all inside the column of the header
+ * It is as tall as its cards and scrolls by with the page. Nothing here is pinned.
  */
 [data-gallery] {
-  --gallery-surface: var(--glass-stack);
+  /* Solid, because the neighbours lie behind the front card. */
+  --gallery-surface: #fdfdff;
+  --gallery-wait: rgba(71, 82, 196, 0.26);
   margin-top: 2rem;
+}
+
+html[data-theme="dark"] [data-gallery] {
+  --gallery-surface: #191c3a;
+  --gallery-wait: rgba(165, 180, 252, 0.3);
 }
 
 [data-gallery-row] {
@@ -975,16 +1067,29 @@ html:not([data-js]) [data-capture-thumb] {
   }
 }
 
-/* Both moving layouts: the cards share one cell, as tall as the tallest, and useGallery.ts turns the ring. */
+/* The deck: all cards share one cell, as tall as the tallest, and useGallery.ts changes their places. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-js] [data-gallery-stage] {
-    overflow-x: clip;
+    /* 100cqw below is the width of the column. */
+    container-type: inline-size;
   }
 
   html[data-js] [data-gallery-row] {
+    /*
+     * How far a neighbour peeks out on its side. On a phone the front card needs the room:
+     * 336px of picture on a 390px phone is what the terminal captures were set for.
+     */
+    --peek: clamp(4px, calc((100cqw - 400px) * 0.3), 60px);
+    --card: min(572px, calc(100cqw - 2 * var(--peek)));
+    --behind: 0.9;
+    /* A smaller card has to move this far to show its outer edge. */
+    --aside: calc(var(--card) * (1 - var(--behind)) / 2 + var(--peek));
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    width: var(--card);
     max-width: none;
-    /* Up and down stays with the browser, sideways turns the ring. */
+    padding: 0;
+    /* Up and down stays with the browser, sideways changes the card. */
     touch-action: pan-y pinch-zoom;
   }
 
@@ -992,136 +1097,64 @@ html:not([data-js]) [data-capture-thumb] {
     grid-area: 1 / 1;
   }
 
-  html[data-js] [data-gallery-item][data-front="false"] {
-    cursor: pointer;
-  }
-
-  /* The card on the far side of the ring is invisible and must not catch clicks. */
-  html[data-js] [data-gallery-item][data-far] {
-    pointer-events: none;
-  }
-
   html[data-js] [data-gallery-card] {
     will-change: transform, opacity;
   }
 
+  html[data-js] [data-place="front"] {
+    z-index: 3;
+  }
+
+  html[data-js] :is([data-place="next"], [data-place="previous"]) {
+    z-index: 2;
+    cursor: pointer;
+  }
+
+  html[data-js] :is([data-place="next"], [data-place="previous"]) > [data-gallery-card] {
+    opacity: 0.62;
+  }
+
+  /* A neighbour shows its picture, not half sentences. On phones hardly anything of it shows anyway. */
+  @media (min-width: 640px) {
+    html[data-js] [data-card-text] {
+      transition: opacity 260ms ease-out;
+    }
+
+    html[data-js] :is([data-place="next"], [data-place="previous"]) [data-card-text] {
+      opacity: 0;
+    }
+  }
+
+  html[data-js] [data-place="next"] > [data-gallery-card] {
+    transform: translate3d(var(--aside), 0, 0) scale(var(--behind));
+  }
+
+  html[data-js] [data-place="previous"] > [data-gallery-card] {
+    transform: translate3d(calc(var(--aside) * -1), 0, 0) scale(var(--behind));
+  }
+
+  /* Out of sight behind the others, and it must not catch clicks. */
+  html[data-js] [data-place="far"] {
+    pointer-events: none;
+  }
+
+  html[data-js] [data-place="far"] > [data-gallery-card] {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.84);
+  }
+
   html[data-js] [data-gallery-controls] {
     display: flex;
-  }
-}
-
-/* Ring on phones, tablets and very short windows */
-@media (prefers-reduced-motion: no-preference) and (max-width: 1023.98px),
-  (prefers-reduced-motion: no-preference) and (max-height: 619.98px) {
-  html[data-js] [data-gallery] {
     margin-top: 1rem;
   }
-
-  html[data-js] [data-gallery-row] {
-    /* 86.2vw of picture: 336px on a 390px phone, the width the terminal captures were set for. */
-    width: min(calc(86.2vw + 12px), 572px);
-    padding: 0.5rem 0 1.25rem;
-  }
-
-  html[data-js] [data-gallery-card] {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    align-items: start;
-    gap: 0.75rem;
-    padding: 0;
-    line-height: 1.45;
-  }
-
-  html[data-js] [data-capture-frame] {
-    padding: 4px;
-    border-radius: 25px 25px 14px 14px;
-  }
-
-  html[data-js] [data-capture] {
-    border-radius: 21px 21px 10px 10px;
-  }
-
-  html[data-js] [data-capture-row] {
-    min-height: 0;
-    margin-top: 0.5rem;
-    padding-inline: 1rem;
-  }
-
-  html[data-js] [data-capture-row]:empty {
-    display: none;
-  }
-
-  html[data-js] [data-card-text] {
-    padding: 0 1.125rem 0.5rem;
-  }
-
-  /* Where the cards stand before the script takes over: one in front, one peeking in on each side. */
-  html[data-js] [data-gallery-item]:not(:first-child) > [data-gallery-card] {
-    opacity: 0;
-  }
-
-  html[data-js] [data-gallery-item]:nth-child(2) > [data-gallery-card] {
-    opacity: 0.6;
-    transform: translate3d(101.7%, 0, 0) perspective(1100px) translate3d(-6%, 0, -70px) rotateY(-10deg);
-  }
-
-  html[data-js] [data-gallery-item]:last-child > [data-gallery-card] {
-    opacity: 0.6;
-    transform: translate3d(-101.7%, 0, 0) perspective(1100px) translate3d(6%, 0, -70px) rotateY(10deg);
-  }
-
-  html[data-js] [data-gallery-card] > [data-section-mascot] {
-    right: 1rem;
-    left: auto;
-    width: 52px;
-    height: 52px;
-  }
 }
 
-/* Held stage */
-@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 620px) {
-  html[data-js] [data-gallery] {
-    /* About two thirds of the window: 960px at 1440, which leaves air and shows the neighbours. */
-    --gallery-width: clamp(912px, calc(35.4vw + 450px), 1130px);
-    /* 558px of frame is 540px of picture, so the terminal captures stay readable. */
-    --gallery-media: min(max(558px, calc(var(--gallery-width) * 0.585)), calc((100svh - 282px) * 1.6 + 18px));
-    /* About two screens of scrolling for all four projects. */
-    height: calc(100svh - 72px + clamp(1500px, 210svh, 2300px));
-    margin-top: 0;
-  }
-
-  html[data-js] [data-gallery-stage] {
-    position: sticky;
-    top: 72px;
-    display: grid;
-    /* The card and its controls are centred together in the space below the header. */
-    align-content: center;
-    gap: 1.25rem;
-    height: calc(100svh - 72px);
-  }
-
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
   html[data-js] [data-gallery-row] {
-    width: var(--gallery-width);
-    padding: 0;
-  }
-
-  html[data-js] [data-gallery-card] {
-    min-height: calc(var(--gallery-media) * 0.625 + 122px);
-  }
-
-  /* Where the cards stand before the script takes over: one in front, one peeking in on each side. */
-  html[data-js] [data-gallery-item]:not(:first-child) > [data-gallery-card] {
-    opacity: 0;
-  }
-
-  html[data-js] [data-gallery-item]:nth-child(2) > [data-gallery-card] {
-    opacity: 0.6;
-    transform: perspective(1400px) translate3d(110%, 0, -140px) rotateY(-14deg);
-  }
-
-  html[data-js] [data-gallery-item]:last-child > [data-gallery-card] {
-    opacity: 0.6;
-    transform: perspective(1400px) translate3d(-110%, 0, -140px) rotateY(14deg);
+    --card: min(920px, calc(100cqw - 80px));
+    --peek: calc((100cqw - var(--card)) / 2);
+    /* 534px of frame is 516px of picture, so the terminal captures stay readable. */
+    --gallery-media: max(534px, calc(var(--card) * 0.6));
   }
 }
 
@@ -1132,13 +1165,22 @@ html:not([data-js]) [data-capture-thumb] {
   }
 }
 
-/* The bar grows out of the dot of the card in front. */
+/* The bar grows out of the dot of the card in front, and fills up until the next card comes (useGallery.ts). */
+[data-gallery-fill] {
+  transform: scaleX(0);
+}
+
 [data-gallery-mark] {
   opacity: 0;
   transform: scaleX(0.25);
   transition:
     transform 420ms var(--ease-out-expo),
     opacity 200ms ease-out;
+}
+
+/* The dot itself makes room for its bar. */
+[data-gallery-dot][aria-current="true"] > :first-child {
+  opacity: 0;
 }
 
 [data-gallery-dot][aria-current="true"] > [data-gallery-mark] {
