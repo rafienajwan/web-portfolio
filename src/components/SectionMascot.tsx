@@ -12,7 +12,8 @@ export type MascotVariant =
   | "sprout"
   | "booking"
   | "letter"
-  | "medal";
+  | "medal"
+  | "decoy";
 
 const INK = "#1c2032";
 const INDIGO = "#8b95f8";
@@ -205,6 +206,28 @@ const art: Record<MascotVariant, React.ReactNode> = {
         />
         <Face x={48} y={51.6} />
         <path d="M33.4 64c2.8 3.8 6.4 6.2 11 7.2" stroke="#fff" strokeWidth="2.4" />
+      </g>
+    </>
+  ),
+  decoy: (
+    <>
+      <Legs left={43} right={60} y={77.6} />
+      <Shape
+        fill={PALE_INDIGO}
+        d="M17.4 51.4c9.6-4.4 20.6-5 31.8-3.2c8.2 1 15.2-.6 21.2-4.6c4.4-3 8-6.6 11-10.6c5.2 9.8 6 21.4 1.4 31c-4.8 10-15.4 15-31.6 15c-21.2.2-36-8.4-33.8-27.6Z"
+      />
+      <path d="M50 60.6c5.2 6.4 14.4 6.4 20.4-.6" />
+      <g data-trick="nod">
+        <Shape
+          fill={GREEN}
+          d="M36.4 12.6c12-.2 20.4 8.2 20.4 19.8c0 8.4-3.2 14.6-5.6 22.4c-9.6 2.6-19.4 2.8-29 .4c-2.6-8-5.8-14.4-5.8-22.6c0-11.6 8.2-19.8 20-20Z"
+        />
+        <Face x={36.4} y={29.4} />
+        <Shape
+          fill={ORANGE}
+          d="M25.6 37.2c7-2.8 14.4-2.8 21.4 0c1.8 4.4-2.8 8.8-10.8 9c-7.8-.2-12.4-4.6-10.6-9Z"
+        />
+        <path d="M28.8 40.8c5 1.5 10.2 1.5 15 0" />
       </g>
     </>
   ),

@@ -1,6 +1,5 @@
+import type { MascotVariant } from "@/components/SectionMascot";
 import type { Locale } from "@/lib/locale";
-
-export type ProjectId = "medic" | "orchestrator" | "bitewise" | "floou";
 
 /** A real capture from the running project, stored under /public/assets/projects. */
 export interface ProjectMedia {
@@ -11,66 +10,86 @@ export interface ProjectMedia {
 }
 
 export interface Project {
-  id: ProjectId;
+  id: string;
   name: string;
+  type: Record<Locale, string>;
+  period: Record<Locale, string>;
+  /** What it does, and what was built. */
+  about: Record<Locale, string>;
+  /** Only when it was made with others. */
+  team?: Record<Locale, string>;
   tech: string[];
+  /** The longer list on the home page, where it differs. */
+  cardTech?: string[];
   repo: string;
-  /** Without captures, the card shows the project's system outline instead. */
-  media?: ProjectMedia[];
-  /** Shown under the captures when someone else made what they show. */
-  mediaCredit?: Record<Locale, string>;
+  /** The first one stands for the project on the projects page. */
+  media: ProjectMedia[];
+  /** Stands with the captures when they need a word: who made what they show, or where its data comes from. */
+  caption?: Record<Locale, string>;
+  sticker?: MascotVariant;
 }
 
-export interface OutlineNode {
-  role: string;
-  tech: string;
-}
+/** The cards of the home page, in their order. Each also needs a text in translations.ts. */
+export const galleryIds = ["medic", "orchestrator", "bitewise", "floou", "mirage"] as const;
+export type GalleryId = (typeof galleryIds)[number];
 
-export interface ProjectOutline {
-  nodes: [OutlineNode, OutlineNode, OutlineNode];
-  note?: string;
-}
-
-// Each outline restates facts from the project's tech list; nothing here is invented.
-export const projectOutlines: Record<ProjectId, ProjectOutline> = {
-  medic: {
-    nodes: [
-      { role: "UI", tech: "Inertia.js, Vue.js" },
-      { role: "App", tech: "Laravel 12, Jetstream" },
-      { role: "Data", tech: "PostgreSQL" },
-    ],
-  },
-  orchestrator: {
-    nodes: [
-      { role: "Controller", tech: "FastAPI" },
-      { role: "Workers", tech: "Docker SDK" },
-      { role: "Services", tech: "Containers" },
-    ],
-    note: "Also uses Redis, Nginx, and Docker Compose",
-  },
-  bitewise: {
-    nodes: [
-      { role: "Client", tech: "Capstone app" },
-      { role: "API", tech: "Node.js" },
-      { role: "Data", tech: "Firestore" },
-    ],
-    note: "Built for Google Cloud Platform",
-  },
-  floou: {
-    nodes: [
-      { role: "Client", tech: "API consumers" },
-      { role: "API", tech: "Laravel 12, Sanctum" },
-      { role: "Data", tech: "MySQL" },
-    ],
-  },
-};
-
-/** Strongest first: the first project opens the gallery. */
+/** Every project of the projects page, strongest first. A new one is one more entry here. */
 export const projects: Project[] = [
+  {
+    id: "mirage",
+    name: "MIRAGE",
+    type: { en: "API security prototype", id: "Prototipe keamanan API" },
+    period: { en: "May 2026 - November 2026", id: "Mei 2026 - November 2026" },
+    about: {
+      en: "A gateway that scores incoming API requests and sends suspicious ones to a decoy, with a live security dashboard. Built the whole gateway and most of the dashboard, with one teammate.",
+      id: "Gateway yang menilai permintaan API dan mengalihkan yang mencurigakan ke sistem umpan, dengan dashboard keamanan langsung. Membangun seluruh gateway dan sebagian besar dashboard, bersama satu rekan.",
+    },
+    team: { en: "With one teammate", id: "Bersama satu rekan" },
+    tech: ["Python", "FastAPI", "PostgreSQL", "Next.js", "Docker"],
+    repo: "https://github.com/rafienajwan/mirage",
+    media: [
+      {
+        src: "/assets/projects/mirage-dashboard.webp",
+        width: 1600,
+        height: 1000,
+        alt: {
+          en: "MIRAGE security dashboard with request totals, decoy redirects, a traffic chart, and a risk score",
+          id: "Dashboard keamanan MIRAGE berisi jumlah permintaan, pengalihan ke sistem umpan, grafik trafik, dan skor risiko",
+        },
+      },
+      {
+        src: "/assets/projects/mirage-triage.webp",
+        width: 1200,
+        height: 750,
+        alt: {
+          en: "List of suspicious actors to review, grouped by the paths they asked for",
+          id: "Daftar pelaku mencurigakan untuk ditinjau, dikelompokkan menurut path yang mereka minta",
+        },
+      },
+      {
+        src: "/assets/projects/mirage-activity.webp",
+        width: 1200,
+        height: 750,
+        alt: {
+          en: "Recent requests with their risk, the decoy environments, and alerts about redirects to a decoy",
+          id: "Permintaan terbaru beserta risikonya, lingkungan umpan, dan peringatan tentang pengalihan ke umpan",
+        },
+      },
+    ],
+    caption: { en: "Dashboard with local test traffic", id: "Dashboard dengan trafik uji lokal" },
+    sticker: "decoy",
+  },
   {
     id: "medic",
     name: "Medic E-Commerce",
-    tech: ["Laravel 12", "Inertia.js", "Vue.js", "PostgreSQL", "Jetstream", "Sanctum"],
+    type: { en: "Laravel and Vue marketplace", id: "Marketplace Laravel dan Vue" },
+    period: { en: "November 2025 - June 2026", id: "November 2025 - Juni 2026" },
+    about: {
+      en: "A marketplace for medical equipment where customers, vendors, and admins each have their own pages. Covers the catalog, checkout with stock checks, PDF invoices, and sales reports.",
+      id: "Marketplace alat kesehatan dengan halaman sendiri untuk pembeli, vendor, dan admin. Mencakup katalog, checkout dengan pengecekan stok, invoice PDF, dan laporan penjualan.",
+    },
+    tech: ["Laravel", "Vue.js", "Inertia.js", "PostgreSQL", "Tailwind CSS"],
+    cardTech: ["Laravel 12", "Inertia.js", "Vue.js", "PostgreSQL", "Jetstream", "Sanctum"],
     repo: "https://github.com/rafienajwan/medic-ecommerce",
     media: [
       {
@@ -101,11 +120,19 @@ export const projects: Project[] = [
         },
       },
     ],
+    sticker: "parcel",
   },
   {
     id: "orchestrator",
     name: "Mini Orchestrator",
-    tech: ["Python 3.12", "FastAPI", "Docker SDK", "Redis", "Docker Compose", "Nginx"],
+    type: { en: "Thesis prototype", id: "Prototipe skripsi" },
+    period: { en: "April 2026 - June 2026", id: "April 2026 - Juni 2026" },
+    about: {
+      en: "Schedules containers across workers and watches their health. Restarts a service that fails, or moves it to another worker.",
+      id: "Menjadwalkan container ke beberapa worker dan memantau kesehatannya. Layanan yang gagal dijalankan ulang atau dipindahkan ke worker lain.",
+    },
+    tech: ["Python", "FastAPI", "Docker", "Redis", "Nginx"],
+    cardTech: ["Python 3.12", "FastAPI", "Docker SDK", "Redis", "Docker Compose", "Nginx"],
     repo: "https://github.com/rafienajwan/orchestrator-thesis",
     media: [
       {
@@ -118,28 +145,19 @@ export const projects: Project[] = [
         },
       },
     ],
-  },
-  {
-    id: "bitewise",
-    name: "BiteWise",
-    tech: ["Node.js", "JavaScript", "Firestore", "Google Cloud Platform"],
-    repo: "https://github.com/rafienajwan/BiteWise-C242-PS475",
-    media: [
-      {
-        src: "/assets/projects/bitewise-food-log.webp",
-        width: 1920,
-        height: 1200,
-        alt: {
-          en: "Terminal showing the BiteWise API logging grilled chicken to lunch and returning daily nutrient totals",
-          id: "Terminal menampilkan API BiteWise mencatat ayam panggang ke makan siang dan menghitung total nutrisi harian",
-        },
-      },
-    ],
+    sticker: "container",
   },
   {
     id: "floou",
     name: "Floou API",
-    tech: ["Laravel 12", "PHP", "Laravel Sanctum", "MySQL", "RESTful API"],
+    type: { en: "Laravel REST API", id: "REST API Laravel" },
+    period: { en: "June 2025 - June 2026", id: "Juni 2025 - Juni 2026" },
+    about: {
+      en: "The API behind an online plant store: products, orders, reviews, and admin tools. The store and its admin pages use the same API.",
+      id: "API untuk toko tanaman daring: produk, pesanan, ulasan, dan alat admin. Toko dan halaman adminnya memakai API yang sama.",
+    },
+    tech: ["Laravel", "PHP", "Sanctum", "MySQL"],
+    cardTech: ["Laravel 12", "PHP", "Laravel Sanctum", "MySQL", "RESTful API"],
     repo: "https://github.com/rafienajwan/floou",
     media: [
       {
@@ -170,6 +188,40 @@ export const projects: Project[] = [
         },
       },
     ],
-    mediaCredit: { en: "Web client by the Floou team", id: "Klien web oleh tim Floou" },
+    caption: { en: "Web client by the Floou team", id: "Klien web oleh tim Floou" },
+    sticker: "sprout",
+  },
+  {
+    id: "bitewise",
+    name: "BiteWise",
+    type: { en: "Node.js API", id: "API Node.js" },
+    period: { en: "November 2024 - January 2025", id: "November 2024 - Januari 2025" },
+    about: {
+      en: "A team app for logging meals and following nutrition targets. Built its backend: profiles, meals, and daily nutrient totals.",
+      id: "Aplikasi tim untuk mencatat makanan dan mengikuti target nutrisi. Membangun backend-nya: profil, makanan, dan total nutrisi harian.",
+    },
+    team: { en: "Team capstone", id: "Capstone tim" },
+    tech: ["Node.js", "Hapi", "Firestore"],
+    cardTech: ["Node.js", "JavaScript", "Firestore", "Google Cloud Platform"],
+    repo: "https://github.com/rafienajwan/BiteWise-C242-PS475/tree/cloud-computing",
+    media: [
+      {
+        src: "/assets/projects/bitewise-food-log.webp",
+        width: 1920,
+        height: 1200,
+        alt: {
+          en: "Terminal showing the BiteWise API logging grilled chicken to lunch and returning daily nutrient totals",
+          id: "Terminal menampilkan API BiteWise mencatat ayam panggang ke makan siang dan menghitung total nutrisi harian",
+        },
+      },
+    ],
+    sticker: "bowl",
   },
 ];
+
+export const galleryProjects = galleryIds.map((id) => {
+  const project = projects.find((item) => item.id === id);
+  if (!project) throw new Error(`Missing project data for "${id}".`);
+  return { ...project, id };
+});
+export type GalleryProject = (typeof galleryProjects)[number];

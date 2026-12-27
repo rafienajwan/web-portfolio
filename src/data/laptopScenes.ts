@@ -102,4 +102,18 @@ export const laptopScenes: LaptopScene[] = [
     ],
     status: { en: "Service healthy again", id: "Layanan pulih kembali" },
   },
+  {
+    id: "mirage",
+    project: "MIRAGE",
+    file: "proxy.py",
+    code: [
+      "async def proxy_request(request):",
+      "    result = await inspect(request)",
+      "    target = settings.real_app_url",
+      "    if result.decision == TO_DECOY:",
+      "        target = settings.decoy_url",
+      "    return await forward(request, target)",
+    ],
+    status: { en: "Suspicious request sent to decoy", id: "Permintaan mencurigakan dialihkan" },
+  },
 ];

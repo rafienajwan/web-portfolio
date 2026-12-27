@@ -6,6 +6,7 @@ import path from "node:path";
 import test from "node:test";
 
 const homepageArtifact = path.resolve(".next/server/app/index.html");
+const projectsPageArtifact = path.resolve(".next/server/app/projects.html");
 const globalsCssSource = path.resolve("src/app/globals.css");
 const layoutSource = path.resolve("src/app/layout.tsx");
 const pageSource = path.resolve("src/app/page.tsx");
@@ -17,7 +18,6 @@ const experienceSectionSource = path.resolve("src/components/WorkExperience.tsx"
 const badgesSource = path.resolve("src/components/Badges.tsx");
 const contactSource = path.resolve("src/components/Contact.tsx");
 const projectCardSource = path.resolve("src/components/ProjectShowcase.tsx");
-const projectPreviewSource = path.resolve("src/components/ProjectPreview.tsx");
 const gallerySource = path.resolve("src/lib/useGallery.ts");
 
 function getMarkedList(html, tagName, marker) {
@@ -157,13 +157,23 @@ function contrastRatio(firstHex, secondHex) {
   return (luminances[0] + 0.05) / (luminances[1] + 0.05);
 }
 
-async function readHomepage() {
-  return readFile(homepageArtifact, "utf8").catch((error) => {
+async function readHomepage(artifact = homepageArtifact) {
+  return readFile(artifact, "utf8").catch((error) => {
     throw new Error("Build artifact is missing. Run npm run build first.", {
       cause: error,
     });
   });
 }
+
+/** Text of some markup the way a visitor reads it. */
+const textOf = (markup) =>
+  markup
+    .replace(/<[^>]*>/g, "")
+    .replaceAll("&#x27;", "'")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&gt;", ">")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&amp;", "&");
 
 test("the homepage uses the Anjas Software Engineer & Fullstack identity and contact", async () => {
   const html = await readHomepage();
@@ -350,9 +360,17 @@ test("both Light and Dark theme tokens meet WCAG AA text contrast including dire
 
 test("navigation preserves theme & language switchers, backdrop z-order, drawer scroll, and documentElement scroll lock", async () => {
   const source = await readFile(navbarSource, "utf8");
-  const hrefs = [...source.matchAll(/\{ href: "(#[^"]+)", label:/g)].map((m) => m[1]);
-
-  assert.deepEqual(hrefs, ["#projects", "#experience", "#about", "#contact"]);
+  const entries = (html) => {
+    const [nav] = getMarkedElements(html, "nav", "aria-label");
+    return [...nav.content.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map((match) => match[1]);
+  };
+  // The first one is the name of the site.
+  assert.deepEqual(entries(await readHomepage()), ["#hero", "#projects", "#experience", "#about", "#contact"]);
+  assert.deepEqual(
+    entries(await readHomepage(projectsPageArtifact)),
+    ["/", "/#projects", "/#experience", "/#about", "#contact"],
+    "From any other page the entries lead to the sections of the home page.",
+  );
   assert.match(source, /surface-panel fixed!/, "Drawer must stay fixed: .surface-panel sets position: relative.");
   assert.match(source, /data-theme-switcher/, "Expected segmented Light | Dark switcher in header.");
   assert.match(source, /data-locale-switcher/, "Expected segmented EN | ID language switcher in header.");
@@ -464,31 +482,115 @@ test("badges and certifications have a section of their own, right after work ex
   assert.match(work, /data-experience-entry="bangkit" class="[^"]*\blast:border-b-0\b/);
 });
 
-test("all four projects stay on the page, each with real captures or its system outline", async () => {
-  const [html, showcaseSrc, previewSrc] = await Promise.all([
-    readHomepage(),
-    readFile(projectCardSource, "utf8"),
-    readFile(projectPreviewSource, "utf8"),
-  ]);
-
+test("the gallery has five projects, each with real captures, and a button to all of them", async () => {
+  const [html, showcaseSrc] = await Promise.all([readHomepage(), readFile(projectCardSource, "utf8")]);
   const cards = getMarkedElements(html, "article", "data-project-card");
 
   assert.match(html, /data-luxury-laptop-3d/, "Expected 3D live-coding luxury laptop in Hero.");
   assert.deepEqual(
     cards.map((card) => getAttribute(card.openingTag, "data-project-card")),
-    ["medic", "orchestrator", "bitewise", "floou"],
+    ["medic", "orchestrator", "bitewise", "floou", "mirage"],
   );
   for (const card of cards) {
-    const outlines = getMarkedElements(card.content, "div", "data-project-preview").length;
-    const captures = getMarkedElements(card.content, "div", "data-project-media-stage").length;
-    assert.equal(outlines + captures, 1, "Expected either captures or one system outline per project.");
+    assert.equal(getMarkedElements(card.content, "div", "data-project-media-stage").length, 1, "Expected captures for every project.");
     assert.match(card.content, /href="https:\/\/github\.com\/rafienajwan\//, "Expected a code link per project.");
     assert.doesNotMatch(card.openingTag, /aria-hidden/, "Every project must be readable, not hidden.");
   }
   assert.doesNotMatch(showcaseSrc, /setInterval|requestAnimationFrame|autoplay/i, "Projects must not rotate by themselves.");
-  assert.match(previewSrc, /outline\.note/, "Expected outline.note rendered visibly to match aria-label.");
-  assert.doesNotMatch(previewSrc, /whitespace-nowrap/, "Mobile preview labels must not overflow.");
+
+  const [button] = getMarkedElements(html, "a", "data-view-all");
+  assert.equal(getAttribute(button.openingTag, "href"), "/projects");
+  assert.equal(textOf(button.content), "View all projects");
+  assert.match(getAttribute(button.openingTag, "class"), /\bmin-h-12\b/);
+  assert.ok(html.indexOf("data-view-all") > html.indexOf("data-gallery-controls"), "The button stands below the controls.");
 });
+
+test("the projects page shows every project in both languages, with its code", async () => {
+  const [html, { projects }] = await Promise.all([readHomepage(projectsPageArtifact), import("../src/data/projects.ts")]);
+  const approved = {
+    mirage: [
+      "https://github.com/rafienajwan/mirage",
+      "A gateway that scores incoming API requests and sends suspicious ones to a decoy, with a live security dashboard. Built the whole gateway and most of the dashboard, with one teammate.",
+      "Gateway yang menilai permintaan API dan mengalihkan yang mencurigakan ke sistem umpan, dengan dashboard keamanan langsung. Membangun seluruh gateway dan sebagian besar dashboard, bersama satu rekan.",
+    ],
+    medic: [
+      "https://github.com/rafienajwan/medic-ecommerce",
+      "A marketplace for medical equipment where customers, vendors, and admins each have their own pages. Covers the catalog, checkout with stock checks, PDF invoices, and sales reports.",
+      "Marketplace alat kesehatan dengan halaman sendiri untuk pembeli, vendor, dan admin. Mencakup katalog, checkout dengan pengecekan stok, invoice PDF, dan laporan penjualan.",
+    ],
+    orchestrator: [
+      "https://github.com/rafienajwan/orchestrator-thesis",
+      "Schedules containers across workers and watches their health. Restarts a service that fails, or moves it to another worker.",
+      "Menjadwalkan container ke beberapa worker dan memantau kesehatannya. Layanan yang gagal dijalankan ulang atau dipindahkan ke worker lain.",
+    ],
+    floou: [
+      "https://github.com/rafienajwan/floou",
+      "The API behind an online plant store: products, orders, reviews, and admin tools. The store and its admin pages use the same API.",
+      "API untuk toko tanaman daring: produk, pesanan, ulasan, dan alat admin. Toko dan halaman adminnya memakai API yang sama.",
+    ],
+    bitewise: [
+      "https://github.com/rafienajwan/BiteWise-C242-PS475/tree/cloud-computing",
+      "A team app for logging meals and following nutrition targets. Built its backend: profiles, meals, and daily nutrient totals.",
+      "Aplikasi tim untuk mencatat makanan dan mengikuti target nutrisi. Membangun backend-nya: profil, makanan, dan total nutrisi harian.",
+    ],
+  };
+  assert.deepEqual(projects.map(({ id }) => id), Object.keys(approved), "The strongest comes first.");
+
+  const entries = getMarkedElements(html, "li", "data-project-entry");
+  assert.deepEqual(entries.map(({ openingTag }) => getAttribute(openingTag, "data-project-entry")), Object.keys(approved));
+  assert.deepEqual(entries.map(({ openingTag }) => getAttribute(openingTag, "data-size")), ["lead", "large", "small", "small", "large"]);
+
+  for (const [index, project] of projects.entries()) {
+    const { name, type, period, about, team, tech, repo, media, caption } = project;
+    assert.deepEqual([repo, about.en, about.id], approved[project.id]);
+    const { content } = entries[index];
+    const shown = textOf(content);
+    for (const part of [name, type.en, period.en, about.en, team?.en ?? "", tech.join(", "), caption?.en ?? ""]) {
+      assert.ok(shown.includes(part), `${name} must show: ${part}`);
+    }
+    for (const part of [type, period, about, team, caption]) {
+      if (part) assert.ok(part.en && part.id, `${name} needs every text in both languages.`);
+    }
+    assert.deepEqual([...content.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map((match) => match[1]), [repo]);
+    assert.ok(content.includes(`alt="${media[0].alt.en}"`), `${name} needs its picture.`);
+    for (const { src } of media) {
+      const picture = await readFile(path.join("public", src));
+      assert.ok(picture.length > 20_000, `${src} is still a placeholder.`);
+    }
+  }
+  assert.match(projects[0].caption.en + projects[0].caption.id, /local test traffic.*trafik uji lokal/, "The MIRAGE pictures do not show real traffic, and say so.");
+  for (const { alt } of projects[0].media) assert.doesNotMatch(alt.en + alt.id, /\d/, "No numbers from the pictures.");
+  for (const id of ["mirage", "bitewise"]) {
+    assert.ok(projects.find((project) => project.id === id).team, `${id} was made with others, and the page says so.`);
+  }
+
+  const [back] = getMarkedElements(html, "a", "data-back-home");
+  assert.equal(getAttribute(back.openingTag, "href"), "/");
+  assert.equal(textOf(back.content), "Back to the home page");
+  for (const part of ["data-navigation-shell", "data-locale-switcher", "data-theme-switcher", 'id="contact"']) {
+    assert.ok(html.includes(part), `The page needs the same frame as the home page: ${part}`);
+  }
+  assert.match(html, /<title>All projects \| Anjas<\/title>/);
+  for (const tag of ['name="description"', 'property="og:title"', 'property="og:description"', 'property="og:image"', 'name="twitter:title"']) {
+    assert.match(html, new RegExp(`<meta ${tag} content="[^"]+"`), `Expected ${tag} for shared links.`);
+  }
+});
+
+test("the site links only to the repositories that are meant to be seen", async () => {
+  const { projects } = await import("../src/data/projects.ts");
+  // A list of what is allowed, so a private repository never has to be named here.
+  const allowed = new Set(["https://github.com/rafienajwan", ...projects.map(({ repo }) => repo)]);
+  const pages = await Promise.all([readHomepage(), readHomepage(projectsPageArtifact)]);
+  const scripts = (await readdir(".next/static", { recursive: true })).filter((file) => file.endsWith(".js"));
+  const texts = await Promise.all(scripts.map((file) => readFile(path.join(".next/static", file), "utf8")));
+
+  const links = pages.flatMap((page) => [...page.matchAll(/href="(https?:\/\/(?:www\.)?github\.com[^"]*)"/g)].map((match) => match[1]));
+  // The scripts also hold links of the framework, so there only addresses of the owner count.
+  const written = [...pages, ...texts].flatMap((text) => text.match(/https?:\/\/github\.com\/rafienajwan[\w./-]*/g) ?? []);
+  assert.ok(links.length >= 12 && written.length > 0, "The check itself must find links.");
+  assert.deepEqual([...new Set([...links, ...written])].filter((link) => !allowed.has(link)), []);
+});
+
 
 /** Turns written into a transform: the whole laptop first, then the lid on its hinge. */
 const tilts = (transform) => [...transform.matchAll(/rotateX\((-?[\d.]+)deg\)/g)].map((match) => Number(match[1]));
@@ -654,9 +756,9 @@ test("the project deck stays inside the column of the header", async () => {
     assert.ok(peek >= 4, `${window}px: a neighbour must still peek out.`);
   }
 
-  const places = (front) => [0, 1, 2, 3].map((index) => placeOf(index, front, 4));
-  assert.deepEqual(places(0), ["front", "next", "far", "previous"]);
-  assert.deepEqual(places(3), ["next", "far", "previous", "front"], "After the last card comes the first, without a rewind.");
+  const places = (front) => [0, 1, 2, 3, 4].map((index) => placeOf(index, front, 5));
+  assert.deepEqual(places(0), ["front", "next", "far", "far", "previous"]);
+  assert.deepEqual(places(4), ["next", "far", "far", "previous", "front"], "After the last card comes the first, without a rewind.");
   assert.deepEqual(
     getMarkedElements(html, "li", "data-gallery-item").map(({ openingTag }) => getAttribute(openingTag, "data-place")),
     places(0),
@@ -734,7 +836,7 @@ test("the countdown of the project gallery is its timer, and stands still while 
   assert.match(gallery, /fills\[front\]\.animate\(\[\{ transform: "scaleX\(0\)" \}, \{ transform: "scaleX\(1\)" \}\], \{ duration: REST_MS/, "The bar fills over exactly the waiting time, by transform only.");
   assert.doesNotMatch(gallery, /setInterval/, "There must be no second clock.");
   assert.match(css, /\[data-gallery-fill\] \{ transform: scaleX\(0\); \}/);
-  assert.equal([...html.matchAll(/data-gallery-fill/g)].length, 4, "Every dot has its bar.");
+  assert.equal([...html.matchAll(/data-gallery-fill/g)].length, 5, "Every dot has its bar.");
 
   assert.match(html, /<button\b[^>]*data-gallery-pause/, "Content that moves by itself needs a pause button.");
   for (const word of ["pause", "resume"]) {
@@ -762,14 +864,14 @@ test("the hero laptop goes through one scene per project, then starts again", as
       ["Medic E-Commerce", "OrderController.php"],
       ["Floou API", "ReviewController.php"],
       ["Mini Orchestrator", "self_healing.py"],
+      ["MIRAGE", "proxy.py"],
     ],
   );
   const scenes = getMarkedElements(html, "div", "data-laptop-scene");
-  const text = (markup) => markup.replace(/<[^>]*>/g, "").replaceAll("&#x27;", "'").replaceAll("&quot;", '"').replaceAll("&gt;", ">").replaceAll("&lt;", "<").replaceAll("&amp;", "&");
   assert.deepEqual(scenes.map(({ openingTag }) => getAttribute(openingTag, "data-laptop-scene")), laptopScenes.map(({ id }) => id));
-  assert.deepEqual(scenes.map(({ openingTag }) => getAttribute(openingTag, "data-active")), ["true", "false", "false", "false", "false", "false"]);
+  assert.deepEqual(scenes.map(({ openingTag }) => getAttribute(openingTag, "data-active")), ["true", "false", "false", "false", "false", "false", "false"]);
   laptopScenes.forEach((scene, index) => {
-    const shown = text(scenes[index].content);
+    const shown = textOf(scenes[index].content);
     for (const part of [scene.project, scene.file, ...scene.code, scene.status.en]) {
       assert.ok(shown.includes(part), `${scene.project} must show: ${part}`);
     }
@@ -795,7 +897,7 @@ test("the built site only says what is true of the projects, in both languages",
   const scripts = (await readdir(".next/static", { recursive: true })).filter((file) => file.endsWith(".js"));
   assert.ok(scripts.length > 0, "Wording regression: expected the scripts of a fresh build.");
   const texts = await Promise.all(scripts.map((file) => readFile(path.join(".next/static", file), "utf8")));
-  const site = [await readHomepage(), ...texts].join("\n");
+  const site = [await readHomepage(), await readHomepage(projectsPageArtifact), ...texts].join("\n");
 
   for (const claim of ["10,000", "10.000", "Firebase", "redis.acquire", "medini-booking", "went live", "launched Medini"]) {
     assert.ok(!site.includes(claim), `Wording regression: "${claim}" is back on the site.`);
@@ -962,7 +1064,7 @@ test("Instagram stands with the email address, with its name for screen readers"
 test("stickers and pen marks answer the visitor instead of looping", async () => {
   const [html, css] = await Promise.all([readHomepage(), readFile(globalsCssSource, "utf8")]);
 
-  for (const sticker of ["laptop", "parcel", "container", "bowl", "sprout", "booking", "letter", "medal"]) {
+  for (const sticker of ["laptop", "parcel", "container", "bowl", "sprout", "booking", "letter", "medal", "decoy"]) {
     assert.match(html, new RegExp(`data-section-mascot="${sticker}"`), `Expected the ${sticker} sticker.`);
   }
   const loops = [...css.matchAll(/animation:\s*([a-z-]+)[^;]*\binfinite\b/g)].map((match) => match[1]);
