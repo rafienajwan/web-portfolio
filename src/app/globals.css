@@ -1705,12 +1705,11 @@ html:not([data-js]) [data-capture-thumb] {
 
   [data-size="lead"] > [data-reveal] {
     grid-column: span 8;
-    margin-top: 2.5rem;
   }
 
   [data-size="lead"] > [data-entry-text] {
     grid-column: span 4;
-    margin-top: 2.5rem;
+    margin-top: 5rem;
   }
 
   [data-size="large"] h2 {

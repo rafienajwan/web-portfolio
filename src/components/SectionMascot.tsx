@@ -160,7 +160,7 @@ const GAP = 10;
 /** Anything shorter is no walk: the toy steps on the spot. */
 const SHORTEST_WALK = 24;
 
-/** How far the toy can walk to the left and to the right without standing in front of text, pictures or buttons. */
+/** How far the toy can walk to the left and to the right without standing in front of text, pictures, buttons or desk objects. */
 function freeWay(node: HTMLElement, onFloor: boolean) {
   const home = node.getBoundingClientRect();
   const ground = node.offsetParent?.getBoundingClientRect();
@@ -184,6 +184,8 @@ function freeWay(node: HTMLElement, onFloor: boolean) {
     for (const line of range.getClientRects()) avoid(line);
   }
   around.querySelectorAll("a, button, img").forEach((element) => avoid(element.getBoundingClientRect()));
+  // The objects on the page often belong to the section before. A card hides those behind it.
+  if (!onFloor) document.querySelectorAll("[data-desk-object]").forEach((element) => avoid(element.getBoundingClientRect()));
 
   return { left: Math.min(0, (left - home.left) / scale), right: Math.max(0, (right - home.right) / scale) };
 }

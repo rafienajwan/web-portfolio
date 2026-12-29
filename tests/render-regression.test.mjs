@@ -1130,6 +1130,7 @@ test("the toys walk, and pen marks answer the visitor instead of looping", async
   }
   const { FIGURES } = await import("../src/data/figures.ts");
   const mascots = await readFile(path.resolve("src/components/SectionMascot.tsx"), "utf8");
+  assert.match(mascots, /querySelectorAll\("\[data-desk-object\]"\)/, "A toy must turn back before a desk object.");
   for (const [name, layers] of Object.entries(FIGURES)) {
     await access(path.resolve(`public/assets/figures/${name}.webp`));
     for (const layer of layers) {
