@@ -74,7 +74,7 @@ One small family of die-cut laptop stickers and a handful of hand-drawn pen mark
   8. **Badges and certifications:** a medal on its ribbon. This one stands on the line above the entries.
   9. **MIRAGE:** a decoy duck, for the decoy that suspicious requests are sent to.
 - **Pen marks** (leaf, plus, pulse, tick, cursor, star) sit beside the Projects heading, around the portrait and between the names in the tool row.
-- **The toys walk to and fro:** on the edge or floor they stand on, at a calm 26px a second, with stepping feet and a slight sway. `SectionMascot.tsx` measures the free way when the page changes size, so a toy turns back before any text, picture or button. Where there is hardly any room it steps on the spot. The duck looks where it goes. They stand still for a trick, and rest out of sight and while the cards move. Every moving piece is a layer of its own, so walking paints nothing.
+- **The toys walk to and fro:** on the edge or floor they stand on, at a calm 26px a second, with stepping feet and a slight sway. `SectionMascot.tsx` measures the free way when the page changes size, so a toy turns back before any text, picture or button. Where there is hardly any room it steps on the spot. At each end they turn around like a figure on a stand, and they look and lean where they go. They stand still for a trick, and rest out of sight and while the cards move. Every moving piece is a layer of its own, so walking paints nothing.
 - **The rest answers the visitor, then settles:** stickers climb up when scrolled into view, watch the pointer, and do one short trick on hover, tap or focus. A trick waits until the page and the cards stand still. Pen marks beside the heading and the portrait sway with the scroll and step away from the pointer. None of these marks loop.
 - **`prefers-reduced-motion: reduce`:** every sticker stands still in its finished pose.
 
@@ -188,10 +188,11 @@ A floating bar of liquid glass, 880px wide at most, that is there from the first
 
 ---
 
-## 14. Glass Panels
+## 14. Glass
 
-Work experience, Core focus and Contact are sheets of frosted glass, from the same family as the navigation bar.
+Frosted panels in front, clear glass behind, from the same family as the navigation bar.
 
-- **What makes it glass:** a surface about two thirds opaque, a 22px blur, a soft light from the top left and a bright rim. The washes and the desk objects glow through, never sharp enough to disturb the text.
-- **Where it stops:** the gallery cards stay solid, because their neighbours lie right behind them. There is no pattern on the background: the Petal Arc washes are what the glass has to show.
-- **Phones keep a nearly solid panel** without blur, so scrolling stays light.
+- **The motif:** four tilted sheets and two discs of clear glass overlap at the edges of the window (`PetalArcBackdrop.tsx`), with a sheen from the top left and a fine bright rim. They lie on the layers of the washes and move with them. No rays, no flowers, no rows of tiles.
+- **The panels:** Work experience, Core focus and Contact are about two thirds opaque with a 22px blur. The motif and the desk objects glow through, never sharp enough to disturb the text.
+- **Where it stops:** the gallery cards stay solid, because their neighbours lie right behind them.
+- **Phones** get smaller shapes that stand still, and denser panels without blur. The shapes are plain gradients everywhere, so they cost no blur.

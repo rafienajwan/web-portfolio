@@ -1140,7 +1140,7 @@ test("the toys walk, and pen marks answer the visitor instead of looping", async
   const loops = [...css.matchAll(/animation:\s*([a-z-]+)[^;]*\binfinite\b/g)].map((match) => match[1]);
   assert.deepEqual(
     [...new Set(loops)].sort(),
-    ["code-cursor-blink", "desk-drift", "portrait-orbit", "ribbon-glide", "step", "stroll", "turn-around", "waddle"],
+    ["code-cursor-blink", "desk-drift", "portrait-orbit", "ribbon-glide", "step", "stroll", "waddle"],
     "Only the cursor on the hero laptop, the light around the photo, the tool row, the objects along the page and the walking toys may loop.",
   );
 });

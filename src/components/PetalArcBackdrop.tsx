@@ -50,6 +50,8 @@ export default function PetalArcBackdrop() {
               "radial-gradient(circle at 46% 46%, var(--arc-teal) 0%, transparent 66%)",
           }}
         />
+        <div data-glass="sheet" className="-left-[70px] top-[15%] h-[230px] w-[190px] -rotate-[18deg] md:-left-[7vw] md:h-[31vw] md:w-[25vw]" />
+        <div data-glass="sheet" className="left-[52px] top-[35%] h-[120px] w-[104px] rotate-[10deg] md:left-[10vw] md:top-[52%] md:h-[14vw] md:w-[12vw]" />
       </div>
       <div ref={layerBRef} className="absolute inset-0">
         <div
@@ -60,6 +62,8 @@ export default function PetalArcBackdrop() {
               "radial-gradient(circle at 50% 45%, var(--arc-violet) 0%, transparent 66%)",
           }}
         />
+        <div data-glass="sheet" className="-right-[84px] top-[44%] h-[240px] w-[190px] rotate-[16deg] md:-right-[8vw] md:top-[38%] md:h-[32vw] md:w-[25vw]" />
+        <div data-glass="disc" className="right-[44px] top-[36%] w-[120px] md:right-[11vw] md:top-[20%] md:w-[15vw]" />
       </div>
       <div ref={layerCRef} className="absolute inset-0">
         <div
@@ -70,6 +74,8 @@ export default function PetalArcBackdrop() {
               "radial-gradient(circle at 50% 50%, var(--arc-pink) 0%, transparent 68%)",
           }}
         />
+        <div data-glass="disc" className="-left-[46px] bottom-[5%] w-[170px] md:left-[3vw] md:bottom-[-9%] md:w-[19vw]" />
+        <div data-glass="sheet" className="bottom-[12%] left-[92px] h-[54px] w-[150px] -rotate-[12deg] md:bottom-[7%] md:left-[17vw] md:h-[6vw] md:w-[18vw]" />
       </div>
     </div>
   );

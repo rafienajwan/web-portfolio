@@ -171,6 +171,8 @@ export async function createOpening(canvas: HTMLCanvasElement, touch: boolean) {
       quality = Math.max(1.25, quality * 0.8);
       slow = 0;
       resize(width, height);
+      // A new size empties the canvas, so without this the objects would be gone for a frame.
+      renderer.render(scene, camera);
     }
     return lidAt !== shut;
   };

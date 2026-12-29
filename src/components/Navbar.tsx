@@ -92,6 +92,8 @@ function LiquidLens({ target }: { target: React.RefObject<HTMLElement | null> })
 /** On any other page than the home page, the entries lead back to its sections. The contact section is on every page. */
 export default function Navbar({ onHome = true }: { onHome?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  /** Closed, but still sliding out of the window. */
+  const [menuLeaves, setMenuLeaves] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
   const locale = useLocale();
   const copy = uiCopy[locale].nav;
@@ -202,6 +204,7 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
           ? logoRef.current
           : toggleRef.current;
     setMobileOpen(false);
+    setMenuLeaves(true);
   };
 
   const toggleMobileMenu = () => {
@@ -211,6 +214,7 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
     }
 
     returnFocusRef.current = toggleRef.current;
+    setMenuLeaves(false);
     setMobileOpen(true);
   };
 
@@ -234,6 +238,7 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
         event.preventDefault();
         returnFocus.current = toggleRef.current;
         setMobileOpen(false);
+        setMenuLeaves(true);
         return;
       }
 
@@ -428,10 +433,11 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
         </nav>
       </header>
 
-      {mobileOpen && (
+      {(mobileOpen || menuLeaves) && (
         <>
           <div
             data-mobile-menu-backdrop
+            data-leaves={mobileOpen ? undefined : ""}
             aria-hidden="true"
             className="fixed inset-0 z-40 cursor-default bg-black/40 backdrop-blur-sm md:hidden"
             onClick={() => closeMobileMenu()}
@@ -440,6 +446,12 @@ export default function Navbar({ onHome = true }: { onHome?: boolean }) {
           <div
             ref={dialogRef}
             id="mobile-menu"
+            data-mobile-menu=""
+            data-leaves={mobileOpen ? undefined : ""}
+            inert={!mobileOpen}
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget) setMenuLeaves(false);
+            }}
             role="dialog"
             aria-modal="true"
             aria-labelledby="mobile-menu-title"

@@ -21,7 +21,8 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
   const railRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
   const cometRef = useRef<HTMLSpanElement>(null);
-  const [reachedCount, setReachedCount] = useState(1);
+  /** The first entry the light has not left behind yet. */
+  const [firstLit, setFirstLit] = useState(0);
 
   useEffect(() => {
     const listNode = listRef.current;
@@ -61,14 +62,15 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
         const target = first + (last - first) * way;
         at = at < 0 || Math.abs(at - target) < 0.5 ? target : follow(at, target, elapsed, LAG_MS);
         const down = at - railTop;
-        fillNode.style.transform = `scaleY(${Math.max(0, down / railHeight).toFixed(4)})`;
+        const below = Math.max(0, railHeight - down);
+        fillNode.style.transform = `scaleY(${Math.min(1, below / railHeight).toFixed(4)})`;
         if (cometNode) {
           cometNode.style.transform = `translate3d(-50%, ${down.toFixed(1)}px, 0)`;
-          // No tail above the beginning of the rail.
-          if (down < 110) cometNode.style.setProperty("--behind", `${Math.max(0, down).toFixed(0)}px`);
-          else cometNode.style.removeProperty("--behind");
+          // No glow beyond the end of the rail.
+          if (below < 110) cometNode.style.setProperty("--below", `${below.toFixed(0)}px`);
+          else cometNode.style.removeProperty("--below");
         }
-        setReachedCount(dots.filter((dot) => dot <= at + 1).length);
+        setFirstLit(dots.filter((dot) => dot < at - 1).length);
         return at !== target;
       },
     }).remove;
@@ -76,7 +78,8 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
 
   return (
     <div className="relative mt-8 pl-6 sm:pl-8">
-      {/* The rail (center x = 6px). A light with a tail runs down it with the scroll, from the latest role to the first. */}
+      {/* The rail (center x = 6px). It is filled from the first role at the bottom up to the light, and the light goes back in
+          time with the scroll: from the latest role down to the first, leaving the rail above it empty. */}
       <div
         ref={railRef}
         aria-hidden="true"
@@ -85,16 +88,16 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
         <div
           ref={fillRef}
           data-timeline-progress
-          className="h-full w-full origin-top rounded-full bg-accent"
-          style={{ transform: "scaleY(0)" }}
+          className="h-full w-full origin-bottom rounded-full bg-accent"
+          style={{ transform: "scaleY(1)" }}
         />
         <span
           ref={cometRef}
           className="absolute left-1/2 top-0"
           style={{ transform: "translate3d(-50%, 20px, 0)" }}
         >
-          {/* The tail points up to where the light has come from. */}
-          <span className="absolute bottom-0 left-1/2 h-24 max-h-[var(--behind,6rem)] w-[6px] -translate-x-1/2 rounded-full bg-gradient-to-t from-accent to-transparent opacity-80 blur-[2px]" />
+          {/* The glow lies on the filled part, below the light. */}
+          <span className="absolute left-1/2 top-0 h-24 max-h-[var(--below,6rem)] w-[6px] -translate-x-1/2 rounded-full bg-gradient-to-b from-accent to-transparent opacity-80 blur-[2px]" />
           <span className="absolute left-1/2 top-0 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_14px_4px_var(--accent-text)]" />
         </span>
       </div>
@@ -105,7 +108,7 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
             key={exp.id}
             exp={exp}
             index={index}
-            reached={index < reachedCount}
+            reached={index >= firstLit}
           />
         ))}
       </ol>

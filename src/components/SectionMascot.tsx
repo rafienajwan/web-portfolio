@@ -211,6 +211,13 @@ export default function SectionMascot({
     if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const walker = node.firstElementChild as HTMLElement;
+    /** Every second way leads back to the right. Asked of the walk itself, so it is true again after any pause. */
+    const face = () => {
+      const [stroll] = walker.getAnimations();
+      const way = stroll?.effect?.getComputedTiming().currentIteration ?? 0;
+      node.toggleAttribute("data-back", way % 2 === 1);
+    };
+    walker.addEventListener("animationiteration", face);
     // Nothing to draw: the browser runs the walk, and the frame loop marks the toy when it is out of sight.
     const walk = addPart(node, {
       measure: () => {
@@ -223,6 +230,7 @@ export default function SectionMascot({
         // It sets off from its own place.
         node.style.setProperty("--way-done", (length ? way.right / length : 0).toFixed(3));
       },
+      arrive: face,
       draw: () => {},
     });
     const host = node.closest<HTMLElement>("[data-mascot-host]") ?? node;
@@ -257,7 +265,8 @@ export default function SectionMascot({
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         const box = walker.getBoundingClientRect();
-        const dx = event.clientX - (box.left + box.width / 2);
+        // Its left is on the right while it walks back.
+        const dx = (event.clientX - (box.left + box.width / 2)) * (node.hasAttribute("data-back") ? -1 : 1);
         const dy = event.clientY - (box.top + box.height / 2);
         const distance = Math.hypot(dx, dy) || 1;
         const reach = Math.min(1, distance / 140) * 3.2;
@@ -290,6 +299,7 @@ export default function SectionMascot({
 
     return () => {
       walk.remove();
+      walker.removeEventListener("animationiteration", face);
       observer.disconnect();
       window.clearTimeout(trickTimer);
       window.clearTimeout(climbTimer);
