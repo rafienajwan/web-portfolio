@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import CleanAddress from "@/components/CleanAddress";
 import { DESK_OBJECTS } from "@/data/desk";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -55,6 +56,13 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * A reload starts at the top of the page, with an address without a section. From the visitor's first move on the browser remembers places again,
+ * so that Back still returns to where the visitor was. Chrome returns to the old place even when told
+ * not to, hence the listener.
+ */
+const reloadScript = `(function(){try{if(performance.getEntriesByType("navigation")[0].type!=="reload")return;history.scrollRestoration="manual";if(location.hash)history.replaceState(history.state,"",location.pathname+location.search);var top=function(){if(scrollY)scrollTo({top:0,behavior:"instant"})},moves=["wheel","touchstart","pointerdown","keydown"],free=function(){removeEventListener("scroll",top);moves.forEach(function(n){removeEventListener(n,free)});history.scrollRestoration="auto"};addEventListener("scroll",top);moves.forEach(function(n){addEventListener(n,free,{passive:true})});}catch(e){}})();`;
+
 /** Runs before the first paint. The objects of the opening wait for the last of their pictures, so they appear together. */
 const initScript = `(function(){document.documentElement.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="loading";try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=(t==="dark"||t==="light")?t:"light";var l=localStorage.getItem("portfolio-locale");if(l==="id"||l==="en"){document.documentElement.dataset.locale=l;document.documentElement.lang=l;}if(document.documentElement.dataset.intro&&location.pathname==="/"){var r=function(){document.documentElement.dataset.desk="ready"};setTimeout(r,3000);Promise.all(${JSON.stringify(DESK_OBJECTS)}.map(function(n){var k=document.createElement("link");k.rel="preload";k.as="image";k.type="image/webp";k.href="/assets/desk/"+n+"-"+document.documentElement.dataset.theme+".webp";document.head.appendChild(k);var i=new Image();i.src=k.href;return i.decode().catch(function(){});})).then(r);}}catch(e){document.documentElement.dataset.desk="ready";document.documentElement.dataset.theme="light";}})();`;
 
@@ -73,9 +81,12 @@ export default function RootLayout({
       className={`scroll-smooth ${plusJakarta.variable} ${bricolage.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: initScript }} />
+        <script dangerouslySetInnerHTML={{ __html: reloadScript + initScript }} />
       </head>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        <CleanAddress />
+      </body>
     </html>
   );
 }

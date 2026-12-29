@@ -415,6 +415,13 @@ test("both Light and Dark theme tokens meet WCAG AA text contrast including dire
   }
 });
 
+test("a reload starts at the top, and no section stays in the address", async () => {
+  for (const html of [await readHomepage(), await readHomepage(projectsPageArtifact)]) {
+    assert.match(html, /type!=="reload"\)return;history\.scrollRestoration="manual"/);
+  }
+  assert.match(await readFile(layoutSource, "utf8"), /<CleanAddress \/>/);
+});
+
 test("navigation preserves theme & language switchers, backdrop z-order, drawer scroll, and documentElement scroll lock", async () => {
   const source = await readFile(navbarSource, "utf8");
   const entries = (html) => {
@@ -1059,7 +1066,12 @@ test("motion stays cheap on phones", async () => {
   const sources = (await readdir(path.resolve("src"), { recursive: true })).filter((file) => /\.tsx?$/.test(file));
   for (const file of sources) {
     if (path.basename(file) === "frames.ts") continue;
-    const source = await readFile(path.resolve("src", file), "utf8");
+    let source = await readFile(path.resolve("src", file), "utf8");
+    // After a reload one listener holds the page at the top until the visitor's first move, which also removes it.
+    if (file === path.join("app", "layout.tsx")) {
+      assert.match(source, /free=function\(\)\{removeEventListener\("scroll",top\)/);
+      source = source.replace('addEventListener("scroll",top);moves.forEach', "");
+    }
     assert.doesNotMatch(source, /addEventListener\(\s*"scroll"/, `${file} must use the shared frame loop.`);
   }
 
