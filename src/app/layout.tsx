@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { DESK_OBJECTS } from "@/data/desk";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
   },
 };
 
-const initScript = `(function(){document.documentElement.dataset.js="";try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=(t==="dark"||t==="light")?t:"light";var l=localStorage.getItem("portfolio-locale");if(l==="id"||l==="en"){document.documentElement.dataset.locale=l;document.documentElement.lang=l;}}catch(e){document.documentElement.dataset.theme="light";}})();`;
+const initScript = `(function(){document.documentElement.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="loading";try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=(t==="dark"||t==="light")?t:"light";var l=localStorage.getItem("portfolio-locale");if(l==="id"||l==="en"){document.documentElement.dataset.locale=l;document.documentElement.lang=l;}if(document.documentElement.dataset.intro&&location.pathname==="/")${JSON.stringify(DESK_OBJECTS)}.forEach(function(n){var k=document.createElement("link");k.rel="preload";k.as="image";k.type="image/webp";k.href="/assets/desk/"+n+"-"+document.documentElement.dataset.theme+".webp";document.head.appendChild(k);});}catch(e){document.documentElement.dataset.theme="light";}})();`;
 
 export default function RootLayout({
   children,

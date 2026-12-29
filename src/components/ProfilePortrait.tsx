@@ -30,6 +30,7 @@ export default function ProfilePortrait() {
   return (
     <div
       ref={fieldRef}
+      data-portrait-field=""
       className="relative inline-flex shrink-0 items-center justify-center p-5 sm:p-6"
     >
       {/* Two loose pen loops around the photo. They turn as the page scrolls. */}

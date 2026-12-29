@@ -2,12 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Experience } from "@/data/experience";
-import { addPart } from "@/lib/frames";
+import { addPart, follow } from "@/lib/frames";
 import ExperienceCard from "./ExperienceCard";
 
 interface ExperienceTimelineProps {
   experiences: Experience[];
 }
+
+/** From the top of an entry to the middle of its dot, see ExperienceCard.tsx. */
+const DOT_MIDDLE = 44;
+/** Where in the window the light is at the first and at the last dot, as shares of its height. */
+const STARTS_AT = 0.36;
+const ENDS_AT = 0.78;
+const LAG_MS = 90;
 
 export default function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
   const listRef = useRef<HTMLOListElement>(null);
@@ -26,43 +33,50 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mediaQuery.matches) {
       fillNode.style.transform = "scaleY(1)";
-      if (cometNode) cometNode.style.opacity = "0";
+      if (cometNode) cometNode.style.display = "none";
       return;
     }
 
     // Places on the page, so scrolling needs no layout reads.
-    let top = 0;
-    let height = 1;
-    let railHeight = 0;
-    let entries: number[] = [];
+    let railTop = 0;
+    let railHeight = 1;
+    let dots: number[] = [];
+    let at = -1;
 
     return addPart(listNode, {
       measure: ({ scroll }) => {
-        const box = listNode.getBoundingClientRect();
-        top = box.top + scroll;
-        height = Math.max(1, box.height);
-        railHeight = railNode.offsetHeight;
-        entries = Array.from(
+        railTop = railNode.getBoundingClientRect().top + scroll;
+        railHeight = Math.max(1, railNode.offsetHeight);
+        dots = Array.from(
           listNode.querySelectorAll("[data-experience-entry]"),
-          (item) => item.getBoundingClientRect().top + scroll,
+          (item) => item.getBoundingClientRect().top + scroll + DOT_MIDDLE,
         );
       },
-      draw: ({ scroll, height: windowHeight }) => {
-        const trigger = scroll + windowHeight * 0.68;
-        const ratio = Math.min(1, Math.max(0, (trigger - top) / height));
-        fillNode.style.transform = `scaleY(${ratio.toFixed(4)})`;
+      draw: ({ scroll, height, elapsed }) => {
+        // From the latest role down to the first one. The light also sinks in the window, from STARTS_AT to ENDS_AT, so it
+        // is seen to run downwards and not to stand still while the page moves up.
+        const [first, last] = [dots[0] ?? 0, dots[dots.length - 1] ?? 1];
+        const [from, to] = [first - height * STARTS_AT, last - height * ENDS_AT];
+        const way = Math.min(1, Math.max(0, (scroll - from) / Math.max(1, to - from)));
+        const target = first + (last - first) * way;
+        at = at < 0 || Math.abs(at - target) < 0.5 ? target : follow(at, target, elapsed, LAG_MS);
+        const down = at - railTop;
+        fillNode.style.transform = `scaleY(${Math.max(0, down / railHeight).toFixed(4)})`;
         if (cometNode) {
-          cometNode.style.transform = `translate3d(-50%, ${(ratio * railHeight).toFixed(1)}px, 0)`;
-          cometNode.style.opacity = ratio > 0.02 && ratio < 0.99 ? "1" : "0";
+          cometNode.style.transform = `translate3d(-50%, ${down.toFixed(1)}px, 0)`;
+          // No tail above the beginning of the rail.
+          if (down < 110) cometNode.style.setProperty("--behind", `${Math.max(0, down).toFixed(0)}px`);
+          else cometNode.style.removeProperty("--behind");
         }
-        setReachedCount(entries.filter((entry) => entry <= trigger).length);
+        setReachedCount(dots.filter((dot) => dot <= at + 1).length);
+        return at !== target;
       },
     }).remove;
   }, []);
 
   return (
     <div className="relative mt-8 pl-6 sm:pl-8">
-      {/* Scroll-driven vertical timeline rail (center x = 6px) with traveling comet tip */}
+      {/* The rail (center x = 6px). A light with a tail runs down it with the scroll, from the latest role to the first. */}
       <div
         ref={railRef}
         aria-hidden="true"
@@ -76,9 +90,13 @@ export default function ExperienceTimeline({ experiences }: ExperienceTimelinePr
         />
         <span
           ref={cometRef}
-          className="absolute left-1/2 top-0 h-2.5 w-2.5 -mt-1 rounded-full bg-accent shadow-[0_0_10px_2px_var(--accent-text)] transition-opacity duration-200"
-          style={{ transform: "translate3d(-50%, 0, 0)", opacity: 0.01 }}
-        />
+          className="absolute left-1/2 top-0"
+          style={{ transform: "translate3d(-50%, 20px, 0)" }}
+        >
+          {/* The tail points up to where the light has come from. */}
+          <span className="absolute bottom-0 left-1/2 h-24 max-h-[var(--behind,6rem)] w-[6px] -translate-x-1/2 rounded-full bg-gradient-to-t from-accent to-transparent opacity-80 blur-[2px]" />
+          <span className="absolute left-1/2 top-0 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_14px_4px_var(--accent-text)]" />
+        </span>
       </div>
 
       <ol ref={listRef} data-experience-timeline>

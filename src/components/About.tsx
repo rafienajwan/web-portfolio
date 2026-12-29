@@ -1,5 +1,6 @@
 "use client";
 
+import DeskObject from "./DeskObject";
 import GlassSpotlight from "./GlassSpotlight";
 import Reveal from "./Reveal";
 import SectionMascot from "./SectionMascot";
@@ -18,6 +19,9 @@ export default function About() {
       aria-labelledby="focus-heading"
       className="relative w-full py-10 sm:py-14"
     >
+      <DeskObject name="mouse" side="right" down={0.3} width={170} fit={1.4} />
+      <DeskObject name="drive" side="left" down={0.85} width={240} />
+      <DeskObject name="hub" left="19%" down={0} width={136} tilt={8} />
       <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 xl:px-0">
         <Reveal>
           <div data-mascot-host="" className="relative">

@@ -1,6 +1,6 @@
 # Web Portfolio: Dual Theme, 3D Live-Coding Laptop and Project Stickers
 
-The portfolio of Rafie Najwan Anjasmara (Anjas): **Light Mode default + Dark Mode toggle**, a **CSS 3D Luxury Laptop** with a **live coding animation** that closes its lid as you scroll down, a photo with a **light that circles its frame**, a **deck of project cards that moves by itself**, and **hand-drawn project stickers and pen marks** standing on each section's edge.
+The portfolio of Rafie Najwan Anjasmara (Anjas): **Light Mode default + Dark Mode toggle**, a **CSS 3D Luxury Laptop** with a **live coding animation** that closes its lid as you scroll down, a photo with a **light that circles its frame**, a **deck of project cards that moves by itself**, and **project characters as small vinyl toys and hand-drawn pen marks** standing on each section's edge.
 
 **Default Theme:** Light (`#F5F6FC` bright airy canvas) + Full Cosmic Dark Mode (`#0E0F2D`)  
 **Liveliness Dial:** `ENERGY 3 / RHYTHM 3 / MOTION 3`
@@ -120,7 +120,7 @@ Under the four stack lists every tool glides by in one row, with a pen mark betw
 
 - **On its own, in one direction,** at a calm 36px or so a second, the same on every screen and in both languages. The page scroll does not move it.
 - **No seam.** Two equal lists move by the width of one, so the end looks exactly like the start. The row waits for the fonts before it sets off, so names never change width on the way.
-- **The visitor can stop it.** It rests while pointed at or held. A tap on the row, or the small pause mark at its end, stops and starts it. The mark is also there for the keyboard.
+- **The visitor can stop it.** It rests while pointed at or held. A tap on the row stops and starts it. There is no pause mark: the button for it only comes into sight with the keyboard.
 - **It rests out of sight,** and both ends fade out.
 - **`prefers-reduced-motion: reduce` or no JavaScript:** all names stand still, wrapped over a few lines, without copies.
 
@@ -152,10 +152,35 @@ A section of its own between Work experience and Core focus.
 - **One thing at a time.** While the laptop turns on a phone, pen marks and the arrow back to the top rest and then catch up. Project pictures are decoded only while the page stands still.
 - **No layer wider than about 1000px.** Safari cuts wider ones into tiles that the page has to supply on the way. The tool row therefore moves as four groups per round.
 - **No layer without need.** Sections and headings give theirs back once they have arrived, and the background keeps its size when Safari's toolbar slides away.
-- **Phones get lighter surfaces:** a solid header instead of blurred glass, and a still background on one layer.
+- **Phones get lighter surfaces:** a nearly solid bar instead of blurred glass, and a still background on one layer.
 
 ---
 
 ## 11. Going Live
 
 `vercel.json` lets `main` go live only when its newest commit is a merged pull request: `Merge pull request #N ...`, or a squash title that ends in `(#N)`. Any other commit on `main` is skipped. Every other branch gets a preview.
+
+---
+
+## 12. The Opening and the Objects
+
+The home page opens with the things on a developer's desk, floating in front of it: laptop, backpack, headphones, keyboard, mouse, hub, drive and cable. Scrolling or "Enter the site" leads in. `src/components/Opening.tsx` runs it, `src/lib/openingScene.ts` moves it.
+
+- **There at once.** The opening first shows pictures of the objects, loaded with the page. The 3D scene fades in over them, in the same place, when it is ready. Places and angles of both are in `src/data/desk.ts`.
+- **Real 3D, built in code.** The shapes are in `src/lib/shapes.ts`, their surfaces and the studio light in `src/lib/materials.ts`. No model files. The shade in the creases is baked into `public/assets/models/shade.bin`: run `npm run bake` after every change to a shape, then `npm run render` for new pictures. A test fails when the first was forgotten.
+- **Untidy, but in balance.** Every object has its own angle and size, but the left and the right half of the window weigh the same: backpack and laptop, the two heavy ones, stand on either side, and the small ones make up the difference. Weight is the area an object covers. Nothing is cut off.
+- **The laptop stays.** It flies into the hero and is the hero's laptop from then on. It looks almost straight at the visitor, so the code on its screen can be read. That code is a part of the page, laid exactly on the 3D screen. The lid shuts calmly as the visitor scrolls on. `LuxuryLaptop3D.tsx` (section 2) stands in for it when there is no opening.
+- **The rest is thrown out** to the left and the right on the way in, so that only the laptop stays in sight. On the page the objects are simply there, right and left in turn. They lie behind the content and in its free places, in the margins on wide windows and in the gaps between sections on narrow ones, so they cover nothing and nothing hides them.
+- **Nothing trembles.** What belongs to the page is scrolled by the browser, never by script: the objects are pictures in their sections (`DeskObject.tsx`), and once the laptop has landed its canvas lies on the page around it. They drift gently in place and do not turn with the scroll.
+- **They belong to the page.** They throw soft shadows on it, and their light has its colours: teal from the left, violet and pink from the right. On the dark theme dark things are made of a lighter cloth and rubber and get brighter edges, so they never sink into it.
+- **The photo waits** until the visitor is on the page. Then it pops out together with its frame and pen marks.
+- **Smooth before sharp.** A device that cannot keep up gets fewer pixels. After the landing nothing is drawn but the lid.
+- **No opening** with `prefers-reduced-motion: reduce`, without JavaScript, or without WebGL: the page starts with the hero.
+
+- **The characters are vinyl toys** in the same light, on the edges where the drawn stickers stood. `scripts/figures.mjs` models them and `npm run render` takes their pictures, layer by layer, so eyes, leaves, flaps and pens still move on their own (`SectionMascot.tsx`).
+
+---
+
+## 13. Navigation
+
+A floating bar of liquid glass, 880px wide at most, that is there from the first moment. It never changes its looks while the page scrolls, so nothing about it has to appear. In Chromium its rim bends what passes behind it. A drop of the same glass marks the current section. On phones the bar is nearly solid and has no blur.

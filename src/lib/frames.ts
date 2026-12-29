@@ -7,6 +7,8 @@ export interface View {
   /** When the page last scrolled, on the same clock as `now`. */
   scrolledAt: number;
   height: number;
+  /** Where the page itself begins: at the hero, below the opening. */
+  start: number;
   /** The furthest the page can scroll. */
   end: number;
   /** Something large is moving. Decoration that follows the scroll rests until it is done. */
@@ -22,7 +24,7 @@ interface Part {
   draw: (view: View) => boolean | void;
 }
 
-const view: View = { now: 0, elapsed: 0, scroll: 0, scrolledAt: 0, height: 1, end: 1, quiet: false };
+const view: View = { now: 0, elapsed: 0, scroll: 0, scrolledAt: 0, height: 1, start: 0, end: 1, quiet: false };
 const parts = new Set<{ part: Part; seen: boolean; arriving: boolean; awake: boolean }>();
 let width = 0;
 let frame = 0;
@@ -38,6 +40,7 @@ function run(now: number) {
 
   if (stale) {
     stale = false;
+    view.start = document.getElementById("hero")?.offsetTop ?? 0;
     view.end = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     parts.forEach(({ part }) => part.measure?.(view));
   }

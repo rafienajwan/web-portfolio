@@ -18,6 +18,9 @@ export interface UiCopy {
     dark: string;
     languageLabel: string;
   };
+  opening: {
+    enter: string;
+  };
   hero: {
     headline: string;
     intro: string;
@@ -98,6 +101,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
       light: "Light",
       dark: "Dark",
       languageLabel: "Language",
+    },
+    opening: {
+      enter: "Enter the site",
     },
     hero: {
       headline: "Software engineer building fullstack apps, APIs, and cloud systems.",
@@ -187,6 +193,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
       light: "Terang",
       dark: "Gelap",
       languageLabel: "Bahasa",
+    },
+    opening: {
+      enter: "Masuk ke halaman",
     },
     hero: {
       headline: "Software engineer untuk aplikasi web, API, dan sistem cloud.",

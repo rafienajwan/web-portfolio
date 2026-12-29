@@ -1,5 +1,6 @@
 import PetalArcBackdrop from "@/components/PetalArcBackdrop";
 import Navbar from "@/components/Navbar";
+import Opening from "@/components/Opening";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 import WorkExperience from "@/components/WorkExperience";
@@ -14,6 +15,7 @@ export default function Home() {
       <PetalArcBackdrop />
       <Navbar />
       <main data-i18n-stage="" className="relative z-10">
+        <Opening />
         <Hero />
         <FeaturedProjects />
         <WorkExperience />
