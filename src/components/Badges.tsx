@@ -32,11 +32,12 @@ export default function Badges() {
           >
             {copy.heading}
           </h2>
-          <p className="mt-2 max-w-[52ch] pr-20 text-[15px] leading-relaxed text-foreground-muted sm:pr-0 sm:text-base">
+          <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-foreground-muted sm:text-base">
             {copy.subtitle}
           </p>
 
-          <div data-mascot-host="" className="relative mt-6">
+          {/* On a phone the medal needs a row of its own to walk in: it is 64px tall. */}
+          <div data-mascot-host="" className="relative mt-[68px] sm:mt-6">
             <SectionMascot variant="medal" className="right-1 sm:right-9" />
             <ul
               data-badges=""

@@ -415,6 +415,13 @@ test("both Light and Dark theme tokens meet WCAG AA text contrast including dire
   }
 });
 
+test("a reload starts at the top, and no section stays in the address", async () => {
+  for (const html of [await readHomepage(), await readHomepage(projectsPageArtifact)]) {
+    assert.match(html, /type!=="reload"\)return;history\.scrollRestoration="manual"/);
+  }
+  assert.match(await readFile(layoutSource, "utf8"), /<CleanAddress \/>/);
+});
+
 test("navigation preserves theme & language switchers, backdrop z-order, drawer scroll, and documentElement scroll lock", async () => {
   const source = await readFile(navbarSource, "utf8");
   const entries = (html) => {
@@ -1059,7 +1066,12 @@ test("motion stays cheap on phones", async () => {
   const sources = (await readdir(path.resolve("src"), { recursive: true })).filter((file) => /\.tsx?$/.test(file));
   for (const file of sources) {
     if (path.basename(file) === "frames.ts") continue;
-    const source = await readFile(path.resolve("src", file), "utf8");
+    let source = await readFile(path.resolve("src", file), "utf8");
+    // After a reload one listener holds the page at the top until the visitor's first move, which also removes it.
+    if (file === path.join("app", "layout.tsx")) {
+      assert.match(source, /free=function\(\)\{removeEventListener\("scroll",top\)/);
+      source = source.replace('addEventListener("scroll",top);moves.forEach', "");
+    }
     assert.doesNotMatch(source, /addEventListener\(\s*"scroll"/, `${file} must use the shared frame loop.`);
   }
 
@@ -1122,7 +1134,7 @@ test("Instagram stands with the email address, with its name for screen readers"
   assert.ok(email < instagram && instagram < divider, "It belongs with the ways to reach Anjas, not with the profile links below.");
 });
 
-test("stickers and pen marks answer the visitor instead of looping", async () => {
+test("the toys walk, and pen marks answer the visitor instead of looping", async () => {
   const [html, css] = await Promise.all([readHomepage(), readFile(globalsCssSource, "utf8")]);
 
   for (const sticker of ["laptop", "parcel", "container", "bowl", "sprout", "booking", "letter", "medal", "decoy"]) {
@@ -1130,18 +1142,19 @@ test("stickers and pen marks answer the visitor instead of looping", async () =>
   }
   const { FIGURES } = await import("../src/data/figures.ts");
   const mascots = await readFile(path.resolve("src/components/SectionMascot.tsx"), "utf8");
+  assert.match(mascots, /querySelectorAll\("\[data-desk-object\]"\)/, "A toy must turn back before a desk object.");
   for (const [name, layers] of Object.entries(FIGURES)) {
     await access(path.resolve(`public/assets/figures/${name}.webp`));
     for (const layer of layers) {
-      const used = layer === "eyes" ? `<Eyes of="${name}"` : `of="${name}" name="${layer}"`;
+      const used = layer === "eyes" ? `<Eyes of="${name}"` : layer === "legs" ? 'indexOf("legs")' : `of="${name}" name="${layer}"`;
       assert.ok(mascots.includes(used), `The ${layer} of the ${name} is rendered but never shown.`);
     }
   }
   const loops = [...css.matchAll(/animation:\s*([a-z-]+)[^;]*\binfinite\b/g)].map((match) => match[1]);
   assert.deepEqual(
     [...new Set(loops)].sort(),
-    ["code-cursor-blink", "desk-drift", "portrait-orbit", "ribbon-glide"],
-    "Only the cursor on the hero laptop, the light around the photo, the tool row and the objects along the page may loop.",
+    ["code-cursor-blink", "desk-drift", "portrait-orbit", "ribbon-glide", "step", "stroll", "waddle"],
+    "Only the cursor on the hero laptop, the light around the photo, the tool row, the objects along the page and the walking toys may loop.",
   );
 });
 

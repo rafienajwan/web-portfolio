@@ -65,9 +65,12 @@ function wakeAll() {
   request();
 }
 
+/** Safari bounces past the top of the page and then reports less than 0, which no part has to expect. */
+const scrolled = () => Math.max(0, window.scrollY);
+
 // Read in the event, before any part has written a style for this frame, so it never forces a layout.
 function onScroll() {
-  view.scroll = window.scrollY;
+  view.scroll = scrolled();
   view.scrolledAt = performance.now();
   wakeAll();
 }
@@ -94,7 +97,7 @@ function remeasure() {
 export function addPart(node: Element, part: Part, near = "0px") {
   const entry = { part, seen: false, arriving: false, awake: true };
   if (!parts.size) {
-    view.scroll = window.scrollY;
+    view.scroll = scrolled();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
     resized = new ResizeObserver(remeasure);

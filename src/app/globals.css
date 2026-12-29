@@ -44,6 +44,18 @@
   --liquid-well: rgba(14, 16, 24, 0.07);
   --liquid-drop: rgba(255, 255, 255, 0.82);
 
+  --panel-frost: rgba(255, 255, 255, 0.62);
+  --panel-sheet: rgba(255, 255, 255, 0.84);
+  --shape-light: rgba(255, 255, 255, 0.72);
+  --shape-clear: rgba(255, 255, 255, 0.1);
+  --shape-mid: rgba(255, 255, 255, 0.36);
+  --shape-rim: rgba(255, 255, 255, 0.95);
+  --shape-rim-low: rgba(88, 101, 242, 0.2);
+  --shape-glow: rgba(255, 255, 255, 0.4);
+  --shape-shadow: rgba(52, 60, 160, 0.38);
+  --panel-shine: rgba(255, 255, 255, 0.6);
+  --panel-edge: rgba(255, 255, 255, 0.8);
+
   --shadow-glass: 0 18px 42px -26px rgba(14, 16, 24, 0.18);
   --shadow-stack: 0 24px 56px -26px rgba(14, 16, 24, 0.22);
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
@@ -89,6 +101,18 @@ html[data-theme="dark"] {
   --liquid-edge: rgba(255, 255, 255, 0.1);
   --liquid-well: rgba(255, 255, 255, 0.08);
   --liquid-drop: rgba(255, 255, 255, 0.17);
+
+  --panel-frost: rgba(20, 23, 56, 0.66);
+  --panel-sheet: rgba(20, 23, 56, 0.86);
+  --shape-light: rgba(165, 180, 252, 0.2);
+  --shape-clear: rgba(165, 180, 252, 0.03);
+  --shape-mid: rgba(165, 180, 252, 0.1);
+  --shape-rim: rgba(200, 208, 255, 0.34);
+  --shape-rim-low: rgba(200, 208, 255, 0.12);
+  --shape-glow: rgba(165, 180, 252, 0.07);
+  --shape-shadow: rgba(2, 3, 16, 0.7);
+  --panel-shine: rgba(165, 180, 252, 0.09);
+  --panel-edge: rgba(200, 208, 255, 0.15);
 
   --shadow-glass: 0 22px 50px -28px rgba(0, 0, 0, 0.72);
   --shadow-stack: 0 30px 64px -26px rgba(0, 0, 0, 0.84);
@@ -210,6 +234,48 @@ html[data-theme="dark"] {
   }
 }
 
+/* The menu on phones slides in from its side and out again. Two layers move, and nothing is painted on the way. */
+[data-mobile-menu] {
+  animation: menu-slide 300ms var(--ease-out-expo);
+}
+
+[data-mobile-menu-backdrop] {
+  animation: menu-fade 240ms ease-out;
+}
+
+[data-mobile-menu][data-leaves] {
+  animation: menu-slide-out 200ms ease-in forwards;
+}
+
+[data-mobile-menu-backdrop][data-leaves] {
+  animation: menu-fade-out 200ms ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes menu-slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes menu-slide-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes menu-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes menu-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 /* A drop of the same glass marks where the visitor is. */
 .liquid-drop {
   border-radius: 999px;
@@ -230,6 +296,45 @@ html[data-theme="dark"] {
   transition:
     background-color 220ms var(--ease-out-expo),
     border-color 220ms var(--ease-out-expo);
+}
+
+/* The section panels are frosted glass: the shapes on the background and the desk objects glow through, never sharp enough
+   to disturb the text. Phones get a denser sheet without blur, because blur behind a scrolling page is dear there. */
+:is(section, footer) .surface-panel {
+  background:
+    linear-gradient(135deg, var(--panel-shine), transparent 38%),
+    var(--panel-sheet);
+  border-color: var(--panel-edge);
+  box-shadow:
+    inset 0 1px 0 var(--liquid-rim),
+    inset 0 -1px 0 var(--liquid-rim-low),
+    0 30px 60px -36px rgba(14, 16, 60, 0.34);
+}
+
+@media (min-width: 768px) {
+  :is(section, footer) .surface-panel {
+    --panel-sheet: var(--panel-frost);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+  }
+}
+
+/* The motif of the background: large sheets and discs of clear glass that overlap at the edges of the window. They lie on
+   the layers of the washes and are plain gradients, so they cost no blur and no layer of their own. */
+[data-glass] {
+  position: absolute;
+  border-radius: clamp(28px, 3.4vw, 56px);
+  background: linear-gradient(135deg, var(--shape-light), var(--shape-clear) 46%, var(--shape-mid));
+  box-shadow:
+    inset 1.5px 1.5px 0 var(--shape-rim),
+    inset -1px -1px 0 var(--shape-rim-low),
+    inset 0 0 44px var(--shape-glow),
+    0 34px 60px -30px var(--shape-shadow);
+}
+
+[data-glass="disc"] {
+  aspect-ratio: 1;
+  border-radius: 50%;
 }
 
 /* Crisp lightweight control button/switcher (zero per-button backdrop-filter GPU cost) */
@@ -298,6 +403,15 @@ html[data-intro="loading"] [data-opening-stage] {
 /* The pictures leave only when the 3D scene has faded in over them. */
 [data-desk-poster] {
   transition: opacity 200ms linear 380ms;
+}
+
+/* All of them at once: layout.tsx sets data-desk when every picture is there. */
+html[data-intro="loading"] [data-desk-poster] {
+  transition: opacity 320ms var(--ease-out-expo);
+}
+
+html[data-intro="loading"]:not([data-desk="ready"]) [data-desk-poster] {
+  opacity: 0;
 }
 
 html[data-intro]:not([data-intro="loading"]) [data-desk-poster] {
@@ -782,21 +896,75 @@ html[data-theme="dark"] .cta-sheen::before {
 }
 
 /*
- * Characters and pen marks. Nothing here loops: every movement answers the visitor
+ * Characters and pen marks. The toys walk to and fro. Everything else answers the visitor
  * (scroll, pointer, tap or focus) and then settles.
  */
-[data-section-mascot] {
-  /* The parent's top edge hides whatever has not climbed up yet. */
+/* A little more to the front than to the back, so a toy leans into its walk. */
+@keyframes waddle {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+/* SectionMascot.tsx measures the way, so that no toy ever stands in front of text. */
+@keyframes stroll {
+  from {
+    transform: translateX(var(--way-right));
+  }
+  to {
+    transform: translateX(var(--way-left));
+  }
+}
+
+/* A foot swings up for one half of the time and stands for the other. No steps() here: browsers run those on the main thread. */
+@keyframes step {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-4px);
+  }
+}
+
+/* The parent's top edge hides whatever has not climbed up yet. */
+[data-climb] > [data-stroll] {
   clip-path: inset(-40px -40px 0 -40px);
 }
 
-[data-section-mascot] > svg {
+[data-body] {
   filter: drop-shadow(0 1.5px 1.5px rgba(14, 16, 24, 0.24));
+}
+
+[data-figure] {
   transform-origin: 50% 100%;
 }
 
+[data-waddle] {
+  transform-origin: 50% 100%;
+}
+
+/* At the end of its way a toy turns around like a figure on a stand. SectionMascot.tsx sets data-back for the way back. */
+[data-turn] {
+  transform: perspective(260px) rotateY(0deg);
+}
+
+[data-back] > [data-stroll] > [data-turn] {
+  transform: perspective(260px) rotateY(180deg);
+}
+
+/* It looks where it goes until a pointer draws its eyes away. */
+[data-walks] {
+  --ahead: -2.4px;
+}
+
 [data-gaze] {
-  transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px));
+  transform: translate(var(--gaze-x, var(--ahead, 0px)), var(--gaze-y, 0px));
 }
 
 /* Every layer turns around a point of the drawing field, which SectionMascot.tsx sets. */
@@ -1000,15 +1168,57 @@ html[data-theme="dark"] .cta-sheen::before {
     transition: transform 140ms ease-out;
   }
 
-  [data-section-mascot] > svg {
+  [data-waddle] {
+    animation: waddle 840ms ease-in-out infinite;
+  }
+
+  [data-walks] > [data-stroll] {
+    animation: stroll var(--way-time) linear calc(var(--way-time) * var(--way-done) * -1) infinite alternate;
+  }
+
+  [data-turn] {
+    transition: transform 520ms ease-in-out;
+  }
+
+  [data-foot] {
+    animation: step 840ms ease-in-out infinite;
+  }
+
+  [data-foot="left"] {
+    animation-delay: -420ms;
+  }
+
+  /* They stand still for a trick and while the cards move. */
+  :is([data-moving] [data-section-mascot], [data-playing] [data-section-mascot])
+    :is([data-stroll], [data-waddle], [data-foot]) {
+    animation-play-state: paused;
+  }
+
+  /* Out of sight there is no animation at all, because even paused ones keep a phone busy. That goes for the cards
+     behind the front one too. Only the walk is kept, so that a toy is still where it was. */
+  :is([data-section-mascot][data-off-screen], [data-gallery-item]:not([data-place="front"]) [data-section-mascot]) {
+    & [data-stroll] {
+      animation-play-state: paused;
+    }
+
+    & :is([data-waddle], [data-foot]) {
+      animation: none;
+    }
+  }
+
+  [data-playing] [data-foot] {
+    animation: none;
+  }
+
+  [data-figure] {
     transition: transform 520ms cubic-bezier(0.34, 1.4, 0.64, 1);
   }
 
-  [data-section-mascot][data-climb="waiting"] > svg {
+  [data-climb="waiting"] [data-figure] {
     transform: translateY(108%);
   }
 
-  [data-playing] [data-section-mascot] > svg {
+  [data-playing] [data-figure] {
     animation: sticker-hop 620ms ease-in-out;
   }
 
@@ -1495,12 +1705,11 @@ html:not([data-js]) [data-capture-thumb] {
 
   [data-size="lead"] > [data-reveal] {
     grid-column: span 8;
-    margin-top: 2.5rem;
   }
 
   [data-size="lead"] > [data-entry-text] {
     grid-column: span 4;
-    margin-top: 2.5rem;
+    margin-top: 5rem;
   }
 
   [data-size="large"] h2 {
@@ -1546,7 +1755,11 @@ html:not([data-js]) [data-capture-thumb] {
   [data-reveal],
   [data-milestone-ripple],
   [data-copy-pop],
-  [data-section-mascot] > svg,
+  [data-figure],
+  [data-stroll],
+  [data-turn],
+  [data-waddle],
+  [data-foot],
   [data-doodle],
   [data-gaze],
   [data-eyes],
