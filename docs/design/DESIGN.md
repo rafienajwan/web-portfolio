@@ -74,7 +74,8 @@ One small family of die-cut laptop stickers and a handful of hand-drawn pen mark
   8. **Badges and certifications:** a medal on its ribbon. This one stands on the line above the entries.
   9. **MIRAGE:** a decoy duck, for the decoy that suspicious requests are sent to.
 - **Pen marks** (leaf, plus, pulse, tick, cursor, star) sit beside the Projects heading, around the portrait and between the names in the tool row.
-- **Motion answers the visitor, then settles:** stickers climb up when scrolled into view, watch the pointer, and do one short trick on hover, tap or focus. A trick waits until the page and the cards stand still. Pen marks beside the heading and the portrait sway with the scroll and step away from the pointer. None of these loop.
+- **The toys walk on the spot:** their two feet step in turn and they sway from side to side, but they never leave their place. Now and then the duck turns to walk the other way. They stand still for a trick, and rest out of sight and while the cards move.
+- **The rest answers the visitor, then settles:** stickers climb up when scrolled into view, watch the pointer, and do one short trick on hover, tap or focus. A trick waits until the page and the cards stand still. Pen marks beside the heading and the portrait sway with the scroll and step away from the pointer. None of these marks loop.
 - **`prefers-reduced-motion: reduce`:** every sticker stands still in its finished pose.
 
 ---
@@ -184,3 +185,13 @@ The home page opens with the things on a developer's desk, floating in front of 
 ## 13. Navigation
 
 A floating bar of liquid glass, 880px wide at most, that is there from the first moment. It never changes its looks while the page scrolls, so nothing about it has to appear. In Chromium its rim bends what passes behind it. A drop of the same glass marks the current section. On phones the bar is nearly solid and has no blur.
+
+---
+
+## 14. Glass Panels
+
+Work experience, Core focus and Contact are sheets of frosted glass, from the same family as the navigation bar.
+
+- **What makes it glass:** a surface about two thirds opaque, a 22px blur, a soft light from the top left and a bright rim. The washes and the desk objects glow through, never sharp enough to disturb the text.
+- **Where it stops:** the gallery cards stay solid, because their neighbours lie right behind them. There is no pattern on the background: the Petal Arc washes are what the glass has to show.
+- **Phones keep a nearly solid panel** without blur, so scrolling stays light.

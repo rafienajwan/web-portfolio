@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 import { FIGURE_EDGE, FIGURES, type FigureName } from "@/data/figures";
-import { pageIsStill } from "@/lib/frames";
+import { addPart, pageIsStill } from "@/lib/frames";
 
 /* Vinyl toys, each one an object from Anjas's own projects. Same face and feet throughout. */
 export type MascotVariant = FigureName;
@@ -22,6 +22,24 @@ function Layer({ of, name, trick, from = "48px 48px" }: { of: FigureName; name: 
       </svg>
     </g>
   );
+}
+
+/** The two feet are one picture, shown in halves so that they can step in turn. */
+function Legs({ of }: { of: FigureName }) {
+  const layers: readonly string[] = FIGURES[of];
+  return [0, 0.5].map((half) => (
+    <g key={half} data-foot={half ? "right" : "left"}>
+      <svg
+        x={-FIGURE_EDGE + half * TILE}
+        y={-FIGURE_EDGE}
+        width={TILE / 2}
+        height={TILE}
+        viewBox={`${layers.indexOf("legs") + half} 0 0.5 1`}
+      >
+        <image href={`/assets/figures/${of}.webp`} width={layers.length} height="1" preserveAspectRatio="none" />
+      </svg>
+    </g>
+  ));
 }
 
 /** They follow the pointer and blink around their own middle. */
@@ -53,7 +71,7 @@ function Drawn({ of, name, line, trick }: { of: FigureName; name: string; line: 
 const art: Record<FigureName, React.ReactNode> = {
   laptop: (
     <>
-      <Layer of="laptop" name="legs" />
+      <Legs of="laptop" />
       <g data-trick="nod" style={{ transformOrigin: "48px 69px" }}>
         <Layer of="laptop" name="lid" />
         <Eyes of="laptop" y={44} />
@@ -63,7 +81,7 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   parcel: (
     <>
-      <Layer of="parcel" name="legs" />
+      <Legs of="parcel" />
       <Layer of="parcel" name="box" />
       <Layer of="parcel" name="cross" trick="pop" from="48px 18px" />
       <Layer of="parcel" name="left" trick="flap-left" from="23px 45px" />
@@ -73,7 +91,7 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   container: (
     <>
-      <Layer of="container" name="legs" />
+      <Legs of="container" />
       <Layer of="container" name="box" />
       <Eyes of="container" y={48.6} />
       <Drawn of="container" name="pulse" trick="draw" line="M31 67l9 0l3-6l4 10l4-8l2 3h13" />
@@ -81,7 +99,7 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   bowl: (
     <>
-      <Layer of="bowl" name="legs" />
+      <Legs of="bowl" />
       <Layer of="bowl" name="leaf" trick="hop" from="40px 46px" />
       <Layer of="bowl" name="carrot" trick="hop-late" from="63px 50px" />
       <Layer of="bowl" name="bowl" />
@@ -90,7 +108,7 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   sprout: (
     <>
-      <Layer of="sprout" name="legs" />
+      <Legs of="sprout" />
       <Layer of="sprout" name="pot" />
       <Layer of="sprout" name="plant" trick="grow" from="48px 50px" />
       <Eyes of="sprout" y={65.2} />
@@ -98,7 +116,7 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   booking: (
     <>
-      <Layer of="booking" name="legs" />
+      <Legs of="booking" />
       <Layer of="booking" name="book" />
       <Eyes of="booking" y={39} />
       <Drawn of="booking" name="tick" trick="draw" line="M31 60l8 8l13-14" />
@@ -107,7 +125,7 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   letter: (
     <>
-      <Layer of="letter" name="legs" />
+      <Legs of="letter" />
       <Layer of="letter" name="back" />
       <g data-trick="slide">
         <Layer of="letter" name="paper" />
@@ -118,7 +136,7 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   medal: (
     <>
-      <Layer of="medal" name="legs" />
+      <Legs of="medal" />
       <g data-trick="nod" style={{ transformOrigin: "48px 78px" }}>
         <Layer of="medal" name="medal" />
         <Eyes of="medal" y={52} />
@@ -127,7 +145,7 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   decoy: (
     <>
-      <Layer of="decoy" name="legs" />
+      <Legs of="decoy" />
       <Layer of="decoy" name="body" />
       <g data-trick="nod" style={{ transformOrigin: "38px 52px" }}>
         <Layer of="decoy" name="head" />
@@ -147,7 +165,7 @@ interface SectionMascotProps {
 }
 
 /**
- * Stands on an edge of its parent. It climbs up once when scrolled into view, watches the
+ * Walks on the spot on an edge of its parent. It climbs up once when scrolled into view, watches the
  * pointer, and does its trick when the visitor enters, taps or tabs into the nearest [data-mascot-host].
  */
 export default function SectionMascot({
@@ -161,6 +179,8 @@ export default function SectionMascot({
     const node = ref.current;
     if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    // Nothing to draw: the browser runs the steps, and the frame loop marks the toy when it is out of sight.
+    const steps = addPart(node, { draw: () => {} });
     const host = node.closest<HTMLElement>("[data-mascot-host]") ?? node;
     let trickTimer = 0;
     let climbTimer = 0;
@@ -224,6 +244,7 @@ export default function SectionMascot({
     host.addEventListener("focusin", play);
 
     return () => {
+      steps.remove();
       observer.disconnect();
       window.clearTimeout(trickTimer);
       window.clearTimeout(climbTimer);
@@ -246,9 +267,13 @@ export default function SectionMascot({
         stand === "edge" ? "top-px -translate-y-full" : "bottom-0"
       } ${className}`}
     >
-      <svg viewBox="0 0 96 93" className="h-full w-full overflow-visible">
-        {art[variant]}
-      </svg>
+      <div data-turn="" className="h-full">
+        <div data-waddle="">
+          <svg viewBox="0 0 96 93" className="h-full w-full overflow-visible">
+            {art[variant]}
+          </svg>
+        </div>
+      </div>
     </div>
   );
 }
