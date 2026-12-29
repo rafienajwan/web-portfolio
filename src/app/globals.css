@@ -807,7 +807,7 @@ html[data-theme="dark"] .cta-sheen::before {
 }
 
 /*
- * Characters and pen marks. The toys walk on the spot. Everything else answers the visitor
+ * Characters and pen marks. The toys walk to and fro. Everything else answers the visitor
  * (scroll, pointer, tap or focus) and then settles.
  */
 @keyframes waddle {
@@ -820,41 +820,53 @@ html[data-theme="dark"] .cta-sheen::before {
   }
 }
 
-/* The duck is seen from its left side, so now and then it turns to walk the other way. */
+/* SectionMascot.tsx measures the way, so that no toy ever stands in front of text. */
+@keyframes stroll {
+  from {
+    transform: translateX(var(--way-right));
+  }
+  to {
+    transform: translateX(var(--way-left));
+  }
+}
+
+/* The duck is seen from its left side, so it turns at both ends of its way. */
 @keyframes turn-around {
-  0%,
-  48% {
+  0% {
     transform: scaleX(1);
   }
   50%,
-  98% {
+  100% {
     transform: scaleX(-1);
   }
 }
 
-/* A foot is up or down with nothing between, so the drawing is painted only when a step is taken. */
+/* A foot swings up for one half of the time and stands for the other. No steps() here: browsers run those on the main thread. */
 @keyframes step {
-  0% {
-    transform: translateY(-4px);
-  }
+  0%,
   50%,
   100% {
-    transform: none;
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-4px);
   }
 }
 
-[data-section-mascot] {
-  /* The parent's top edge hides whatever has not climbed up yet. */
+/* The parent's top edge hides whatever has not climbed up yet. */
+[data-climb] > [data-stroll] {
   clip-path: inset(-40px -40px 0 -40px);
 }
 
-[data-waddle] > svg {
+[data-body] {
   filter: drop-shadow(0 1.5px 1.5px rgba(14, 16, 24, 0.24));
+}
+
+[data-figure] {
   transform-origin: 50% 100%;
 }
 
 [data-waddle] {
-  height: 100%;
   transform-origin: 50% 100%;
 }
 
@@ -1067,36 +1079,53 @@ html[data-theme="dark"] .cta-sheen::before {
     animation: waddle 840ms ease-in-out infinite;
   }
 
-  [data-section-mascot="decoy"] > [data-turn] {
-    animation: turn-around 9s ease-in-out infinite;
+  [data-walks] > [data-stroll] {
+    animation: stroll var(--way-time) linear calc(var(--way-time) * var(--way-done) * -1) infinite alternate;
+  }
+
+  [data-section-mascot="decoy"][data-walks] [data-turn] {
+    animation: turn-around calc(var(--way-time) * 2) step-end calc(var(--way-time) * var(--way-done) * -1) infinite;
   }
 
   [data-foot] {
-    animation: step 840ms step-end infinite;
+    animation: step 840ms ease-in-out infinite;
   }
 
   [data-foot="left"] {
     animation-delay: -420ms;
   }
 
-  /* They rest out of sight and while the cards move, and stand on both feet for a trick. */
-  :is([data-section-mascot][data-off-screen], [data-moving] [data-section-mascot]) :is([data-turn], [data-waddle], [data-foot]) {
+  /* They stand still for a trick and while the cards move. */
+  :is([data-moving] [data-section-mascot], [data-playing] [data-section-mascot])
+    :is([data-stroll], [data-turn], [data-waddle], [data-foot]) {
     animation-play-state: paused;
+  }
+
+  /* Out of sight there is no animation at all, because even paused ones keep a phone busy. That goes for the cards
+     behind the front one too. Only the walk is kept, so that a toy is still where it was. */
+  :is([data-section-mascot][data-off-screen], [data-gallery-item]:not([data-place="front"]) [data-section-mascot]) {
+    & [data-stroll] {
+      animation-play-state: paused;
+    }
+
+    & :is([data-turn], [data-waddle], [data-foot]) {
+      animation: none;
+    }
   }
 
   [data-playing] [data-foot] {
     animation: none;
   }
 
-  [data-waddle] > svg {
+  [data-figure] {
     transition: transform 520ms cubic-bezier(0.34, 1.4, 0.64, 1);
   }
 
-  [data-climb="waiting"] [data-waddle] > svg {
+  [data-climb="waiting"] [data-figure] {
     transform: translateY(108%);
   }
 
-  [data-playing] [data-waddle] > svg {
+  [data-playing] [data-figure] {
     animation: sticker-hop 620ms ease-in-out;
   }
 
@@ -1634,7 +1663,8 @@ html:not([data-js]) [data-capture-thumb] {
   [data-reveal],
   [data-milestone-ripple],
   [data-copy-pop],
-  [data-waddle] > svg,
+  [data-figure],
+  [data-stroll],
   [data-turn],
   [data-waddle],
   [data-foot],

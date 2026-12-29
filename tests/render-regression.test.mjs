@@ -1122,7 +1122,7 @@ test("Instagram stands with the email address, with its name for screen readers"
   assert.ok(email < instagram && instagram < divider, "It belongs with the ways to reach Anjas, not with the profile links below.");
 });
 
-test("the toys walk on the spot, and pen marks answer the visitor instead of looping", async () => {
+test("the toys walk, and pen marks answer the visitor instead of looping", async () => {
   const [html, css] = await Promise.all([readHomepage(), readFile(globalsCssSource, "utf8")]);
 
   for (const sticker of ["laptop", "parcel", "container", "bowl", "sprout", "booking", "letter", "medal", "decoy"]) {
@@ -1133,15 +1133,15 @@ test("the toys walk on the spot, and pen marks answer the visitor instead of loo
   for (const [name, layers] of Object.entries(FIGURES)) {
     await access(path.resolve(`public/assets/figures/${name}.webp`));
     for (const layer of layers) {
-      const used = layer === "eyes" ? `<Eyes of="${name}"` : layer === "legs" ? `<Legs of="${name}"` : `of="${name}" name="${layer}"`;
+      const used = layer === "eyes" ? `<Eyes of="${name}"` : layer === "legs" ? 'indexOf("legs")' : `of="${name}" name="${layer}"`;
       assert.ok(mascots.includes(used), `The ${layer} of the ${name} is rendered but never shown.`);
     }
   }
   const loops = [...css.matchAll(/animation:\s*([a-z-]+)[^;]*\binfinite\b/g)].map((match) => match[1]);
   assert.deepEqual(
     [...new Set(loops)].sort(),
-    ["code-cursor-blink", "desk-drift", "portrait-orbit", "ribbon-glide", "step", "turn-around", "waddle"],
-    "Only the cursor on the hero laptop, the light around the photo, the tool row, the objects along the page and the toys walking on the spot may loop.",
+    ["code-cursor-blink", "desk-drift", "portrait-orbit", "ribbon-glide", "step", "stroll", "turn-around", "waddle"],
+    "Only the cursor on the hero laptop, the light around the photo, the tool row, the objects along the page and the walking toys may loop.",
   );
 });
 

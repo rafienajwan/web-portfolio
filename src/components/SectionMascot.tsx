@@ -24,21 +24,26 @@ function Layer({ of, name, trick, from = "48px 48px" }: { of: FigureName; name: 
   );
 }
 
-/** The two feet are one picture, shown in halves so that they can step in turn. */
-function Legs({ of }: { of: FigureName }) {
+/**
+ * The two feet are one picture, shown in halves so that they can step in turn. Each half moves in
+ * a box of its own around the drawing: only then does the graphics chip do the work, and nothing is painted again.
+ */
+function Feet({ of }: { of: FigureName }) {
   const layers: readonly string[] = FIGURES[of];
   return [0, 0.5].map((half) => (
-    <g key={half} data-foot={half ? "right" : "left"}>
-      <svg
-        x={-FIGURE_EDGE + half * TILE}
-        y={-FIGURE_EDGE}
-        width={TILE / 2}
-        height={TILE}
-        viewBox={`${layers.indexOf("legs") + half} 0 0.5 1`}
-      >
-        <image href={`/assets/figures/${of}.webp`} width={layers.length} height="1" preserveAspectRatio="none" />
+    <div key={half} data-foot={half ? "right" : "left"} className="absolute inset-0">
+      <svg viewBox="0 0 96 93" className="h-full w-full overflow-visible">
+        <svg
+          x={-FIGURE_EDGE + half * TILE}
+          y={-FIGURE_EDGE}
+          width={TILE / 2}
+          height={TILE}
+          viewBox={`${layers.indexOf("legs") + half} 0 0.5 1`}
+        >
+          <image href={`/assets/figures/${of}.webp`} width={layers.length} height="1" preserveAspectRatio="none" />
+        </svg>
       </svg>
-    </g>
+    </div>
   ));
 }
 
@@ -71,7 +76,6 @@ function Drawn({ of, name, line, trick }: { of: FigureName; name: string; line: 
 const art: Record<FigureName, React.ReactNode> = {
   laptop: (
     <>
-      <Legs of="laptop" />
       <g data-trick="nod" style={{ transformOrigin: "48px 69px" }}>
         <Layer of="laptop" name="lid" />
         <Eyes of="laptop" y={44} />
@@ -81,7 +85,6 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   parcel: (
     <>
-      <Legs of="parcel" />
       <Layer of="parcel" name="box" />
       <Layer of="parcel" name="cross" trick="pop" from="48px 18px" />
       <Layer of="parcel" name="left" trick="flap-left" from="23px 45px" />
@@ -91,7 +94,6 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   container: (
     <>
-      <Legs of="container" />
       <Layer of="container" name="box" />
       <Eyes of="container" y={48.6} />
       <Drawn of="container" name="pulse" trick="draw" line="M31 67l9 0l3-6l4 10l4-8l2 3h13" />
@@ -99,7 +101,6 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   bowl: (
     <>
-      <Legs of="bowl" />
       <Layer of="bowl" name="leaf" trick="hop" from="40px 46px" />
       <Layer of="bowl" name="carrot" trick="hop-late" from="63px 50px" />
       <Layer of="bowl" name="bowl" />
@@ -108,7 +109,6 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   sprout: (
     <>
-      <Legs of="sprout" />
       <Layer of="sprout" name="pot" />
       <Layer of="sprout" name="plant" trick="grow" from="48px 50px" />
       <Eyes of="sprout" y={65.2} />
@@ -116,7 +116,6 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   booking: (
     <>
-      <Legs of="booking" />
       <Layer of="booking" name="book" />
       <Eyes of="booking" y={39} />
       <Drawn of="booking" name="tick" trick="draw" line="M31 60l8 8l13-14" />
@@ -125,7 +124,6 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   letter: (
     <>
-      <Legs of="letter" />
       <Layer of="letter" name="back" />
       <g data-trick="slide">
         <Layer of="letter" name="paper" />
@@ -136,7 +134,6 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   medal: (
     <>
-      <Legs of="medal" />
       <g data-trick="nod" style={{ transformOrigin: "48px 78px" }}>
         <Layer of="medal" name="medal" />
         <Eyes of="medal" y={52} />
@@ -145,7 +142,6 @@ const art: Record<FigureName, React.ReactNode> = {
   ),
   decoy: (
     <>
-      <Legs of="decoy" />
       <Layer of="decoy" name="body" />
       <g data-trick="nod" style={{ transformOrigin: "38px 52px" }}>
         <Layer of="decoy" name="head" />
@@ -157,6 +153,41 @@ const art: Record<FigureName, React.ReactNode> = {
 
 const TRICK_MS = 1100;
 
+/** Pixels a second. */
+const PACE = 26;
+/** Clear space between a toy and the text beside its way. */
+const GAP = 10;
+/** Anything shorter is no walk: the toy steps on the spot. */
+const SHORTEST_WALK = 24;
+
+/** How far the toy can walk to the left and to the right without standing in front of text, pictures or buttons. */
+function freeWay(node: HTMLElement, onFloor: boolean) {
+  const home = node.getBoundingClientRect();
+  const ground = node.offsetParent?.getBoundingClientRect();
+  const scale = home.width / node.offsetWidth;
+  if (!ground || !scale) return { left: 0, right: 0 };
+
+  let left = ground.left + GAP * scale;
+  let right = ground.right - GAP * scale;
+  const avoid = (box: DOMRect) => {
+    if (box.width < 2 || box.bottom <= home.top || box.top >= home.bottom - 2) return;
+    if (box.right <= home.left) left = Math.max(left, box.right + GAP * scale);
+    else if (box.left >= home.right) right = Math.min(right, box.left - GAP * scale);
+  };
+
+  const around = (onFloor ? node.offsetParent : node.closest("section, footer, main")) ?? node;
+  const words = document.createTreeWalker(around, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (words.nextNode()) {
+    if (!words.currentNode.nodeValue?.trim()) continue;
+    range.selectNodeContents(words.currentNode);
+    for (const line of range.getClientRects()) avoid(line);
+  }
+  around.querySelectorAll("a, button, img").forEach((element) => avoid(element.getBoundingClientRect()));
+
+  return { left: Math.min(0, (left - home.left) / scale), right: Math.max(0, (right - home.right) / scale) };
+}
+
 interface SectionMascotProps {
   variant: MascotVariant;
   /** "edge" stands on top of the parent, "floor" stands inside it on its bottom edge. */
@@ -165,7 +196,7 @@ interface SectionMascotProps {
 }
 
 /**
- * Walks on the spot on an edge of its parent. It climbs up once when scrolled into view, watches the
+ * Walks to and fro on an edge of its parent, as far as nothing is in its way. It climbs up once when scrolled into view, watches the
  * pointer, and does its trick when the visitor enters, taps or tabs into the nearest [data-mascot-host].
  */
 export default function SectionMascot({
@@ -179,8 +210,21 @@ export default function SectionMascot({
     const node = ref.current;
     if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Nothing to draw: the browser runs the steps, and the frame loop marks the toy when it is out of sight.
-    const steps = addPart(node, { draw: () => {} });
+    const walker = node.firstElementChild as HTMLElement;
+    // Nothing to draw: the browser runs the walk, and the frame loop marks the toy when it is out of sight.
+    const walk = addPart(node, {
+      measure: () => {
+        const way = freeWay(node, stand === "floor");
+        const length = way.right - way.left;
+        node.toggleAttribute("data-walks", length >= SHORTEST_WALK);
+        node.style.setProperty("--way-left", `${way.left.toFixed(0)}px`);
+        node.style.setProperty("--way-right", `${way.right.toFixed(0)}px`);
+        node.style.setProperty("--way-time", `${(length / PACE).toFixed(1)}s`);
+        // It sets off from its own place.
+        node.style.setProperty("--way-done", (length ? way.right / length : 0).toFixed(3));
+      },
+      draw: () => {},
+    });
     const host = node.closest<HTMLElement>("[data-mascot-host]") ?? node;
     let trickTimer = 0;
     let climbTimer = 0;
@@ -202,6 +246,7 @@ export default function SectionMascot({
 
     // A trick redraws the character, so it waits until nothing else on the page is moving.
     const playWhenStill = () => {
+      delete node.dataset.climb;
       if (pageIsStill() && !host.closest("[data-moving]")) play();
       else climbTimer = window.setTimeout(playWhenStill, 300);
     };
@@ -211,7 +256,7 @@ export default function SectionMascot({
       if (frame || (event.type === "pointermove" && (event as PointerEvent).pointerType !== "mouse")) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
-        const box = node.getBoundingClientRect();
+        const box = walker.getBoundingClientRect();
         const dx = event.clientX - (box.left + box.width / 2);
         const dy = event.clientY - (box.top + box.height / 2);
         const distance = Math.hypot(dx, dy) || 1;
@@ -244,7 +289,7 @@ export default function SectionMascot({
     host.addEventListener("focusin", play);
 
     return () => {
-      steps.remove();
+      walk.remove();
       observer.disconnect();
       window.clearTimeout(trickTimer);
       window.clearTimeout(climbTimer);
@@ -256,7 +301,7 @@ export default function SectionMascot({
       host.removeEventListener("focusin", play);
       delete host.dataset.playing;
     };
-  }, []);
+  }, [stand]);
 
   return (
     <div
@@ -267,11 +312,16 @@ export default function SectionMascot({
         stand === "edge" ? "top-px -translate-y-full" : "bottom-0"
       } ${className}`}
     >
-      <div data-turn="" className="h-full">
-        <div data-waddle="">
-          <svg viewBox="0 0 96 93" className="h-full w-full overflow-visible">
-            {art[variant]}
-          </svg>
+      <div data-stroll="" className="h-full">
+        <div data-turn="" className="h-full">
+          <div data-waddle="" className="h-full">
+            <div data-figure="" className="relative h-full">
+              <Feet of={variant} />
+              <svg data-body="" viewBox="0 0 96 93" className="relative h-full w-full overflow-visible">
+                {art[variant]}
+              </svg>
+            </div>
+          </div>
         </div>
       </div>
     </div>

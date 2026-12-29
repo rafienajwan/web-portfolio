@@ -74,7 +74,7 @@ One small family of die-cut laptop stickers and a handful of hand-drawn pen mark
   8. **Badges and certifications:** a medal on its ribbon. This one stands on the line above the entries.
   9. **MIRAGE:** a decoy duck, for the decoy that suspicious requests are sent to.
 - **Pen marks** (leaf, plus, pulse, tick, cursor, star) sit beside the Projects heading, around the portrait and between the names in the tool row.
-- **The toys walk on the spot:** their two feet step in turn and they sway from side to side, but they never leave their place. Now and then the duck turns to walk the other way. They stand still for a trick, and rest out of sight and while the cards move.
+- **The toys walk to and fro:** on the edge or floor they stand on, at a calm 26px a second, with stepping feet and a slight sway. `SectionMascot.tsx` measures the free way when the page changes size, so a toy turns back before any text, picture or button. Where there is hardly any room it steps on the spot. The duck looks where it goes. They stand still for a trick, and rest out of sight and while the cards move. Every moving piece is a layer of its own, so walking paints nothing.
 - **The rest answers the visitor, then settles:** stickers climb up when scrolled into view, watch the pointer, and do one short trick on hover, tap or focus. A trick waits until the page and the cards stand still. Pen marks beside the heading and the portrait sway with the scroll and step away from the pointer. None of these marks loop.
 - **`prefers-reduced-motion: reduce`:** every sticker stands still in its finished pose.
 
