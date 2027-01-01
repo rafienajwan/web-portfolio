@@ -597,12 +597,17 @@ test("the projects page shows every project in both languages, with its code", a
       "A team app for logging meals and following nutrition targets. Built its backend: profiles, meals, and daily nutrient totals.",
       "Aplikasi tim untuk mencatat makanan dan mengikuti target nutrisi. Membangun backend-nya: profil, makanan, dan total nutrisi harian.",
     ],
+    wedding: [
+      "https://github.com/jettt017/WeddingInvitations",
+      "A digital invitation for a real wedding, with the couple's story, event details, a gallery, and guest wishes. Built the main story screens and the read-only archive that keeps it open after the event, with one teammate.",
+      "Undangan digital untuk pernikahan sungguhan, dengan cerita pasangan, detail acara, galeri, dan ucapan tamu. Membangun layar cerita utama dan arsip baca-saja yang membuatnya tetap bisa dibuka setelah acara, bersama satu rekan.",
+    ],
   };
   assert.deepEqual(projects.map(({ id }) => id), Object.keys(approved), "The strongest comes first.");
 
   const entries = getMarkedElements(html, "li", "data-project-entry");
   assert.deepEqual(entries.map(({ openingTag }) => getAttribute(openingTag, "data-project-entry")), Object.keys(approved));
-  assert.deepEqual(entries.map(({ openingTag }) => getAttribute(openingTag, "data-size")), ["lead", "large", "small", "small", "large"]);
+  assert.deepEqual(entries.map(({ openingTag }) => getAttribute(openingTag, "data-size")), ["lead", "large", "small", "small", "large", "lead"]);
 
   for (const [index, project] of projects.entries()) {
     const { name, type, period, about, team, tech, repo, media, caption } = project;
@@ -624,7 +629,7 @@ test("the projects page shows every project in both languages, with its code", a
   }
   assert.match(projects[0].caption.en + projects[0].caption.id, /local test traffic.*trafik uji lokal/, "The MIRAGE pictures do not show real traffic, and say so.");
   for (const { alt } of projects[0].media) assert.doesNotMatch(alt.en + alt.id, /\d/, "No numbers from the pictures.");
-  for (const id of ["mirage", "bitewise"]) {
+  for (const id of ["mirage", "bitewise", "wedding"]) {
     assert.ok(projects.find((project) => project.id === id).team, `${id} was made with others, and the page says so.`);
   }
 

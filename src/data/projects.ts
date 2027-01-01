@@ -217,6 +217,31 @@ export const projects: Project[] = [
     ],
     sticker: "bowl",
   },
+  {
+    id: "wedding",
+    name: "Wedding Invitation",
+    type: { en: "Next.js website", id: "Situs web Next.js" },
+    period: { en: "July 2026 - September 2026", id: "Juli 2026 - September 2026" },
+    about: {
+      en: "A digital invitation for a real wedding, with the couple's story, event details, a gallery, and guest wishes. Built the main story screens and the read-only archive that keeps it open after the event, with one teammate.",
+      id: "Undangan digital untuk pernikahan sungguhan, dengan cerita pasangan, detail acara, galeri, dan ucapan tamu. Membangun layar cerita utama dan arsip baca-saja yang membuatnya tetap bisa dibuka setelah acara, bersama satu rekan.",
+    },
+    team: { en: "With one teammate", id: "Bersama satu rekan" },
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    repo: "https://github.com/jettt017/WeddingInvitations",
+    media: [
+      {
+        src: "/assets/projects/wedding-main.webp",
+        width: 1600,
+        height: 1000,
+        alt: {
+          en: "Main screen of the wedding invitation on a desktop, a phone-shaped page framed by leaves and flowers",
+          id: "Layar utama undangan pernikahan di desktop, halaman berbentuk ponsel berbingkai daun dan bunga",
+        },
+      },
+    ],
+    caption: { en: "The archived site, after the event", id: "Situs arsip, setelah acara" },
+  },
 ];
 
 export const galleryProjects = galleryIds.map((id) => {
